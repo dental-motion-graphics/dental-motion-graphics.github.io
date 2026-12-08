@@ -1,0 +1,1937 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><!-- site bar: injected by build.py at the top of every page of dist/site/. {{CUR}} marks the current page. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
+<style>
+.dsnav{position:relative;z-index:40;background:#07090c;border-bottom:1px solid #1d232a;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#e8ebee}
+.dsnav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.dsnav .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f1dc9c;flex:none;font:italic 600 22px "Cormorant Garamond",serif;white-space:nowrap;direction:ltr}
+.dsnav .home svg{width:26px;height:26px}
+.dsnav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;min-width:0}
+.dsnav .links::-webkit-scrollbar{display:none}
+.dsnav .links a{flex:none;text-decoration:none;color:#9aa4ae;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap;min-height:20px}
+.dsnav .links a:hover{color:#fff;background:#141a20}
+.dsnav .links a[aria-current=page]{color:#07090c;background:#d9b45a;font-weight:600}
+.dsnav a:focus-visible{outline:2px solid #d9b45a;outline-offset:2px}
+@media(max-width:640px){.dsnav .in{flex-wrap:wrap;gap:6px}.dsnav .links{margin-inline-start:0;width:100%}.dsnav .home{font-size:20px}}
+</style>
+<nav class="dsnav" dir="rtl" aria-label="أدوات الموقع"><div class="in">
+  <a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z" fill="#d9b45a"/></svg>Dr. Abdullah ElSayed</a>
+  <div class="links">
+    <a href="index.html" >الرئيسية</a>
+    <a href="smile-design-studio.html" aria-current="page">تصميم الابتسامة</a>
+    <a href="endo-reel-studio.html" >العصب</a>
+    <a href="cavity-reel-studio.html" >الحشو</a>
+    <a href="scaling-reel-studio.html" >الجير</a>
+    <a href="whitening-reel-studio.html" >التبييض وقبل/بعد</a>
+    <a href="motion-templates.html" >قوالب موشن</a>
+  </div>
+</div></nav>
+<title>Smile Design Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap">
+<style>
+/* Layout: one narrow phone-style column — sticky header with 4 steps, a shared photo viewer for analysis/design, cards below, sticky action bar.
+   Single dark theme on purpose (operatory monitor look, matches Endo Reel Studio). Gold = brand, porcelain = design overlays, caption yellow = measurements. */
+:root{
+  --bg:#0a0c0f; --panel:#12161b; --panel2:#181d23; --line:#262d35; --fg:#e8ebee; --muted:#8d97a2;
+  --gold:#d9b45a; --gold2:#f1dc9c; --cap:#f6e71c; --porc:#f4efe4; --cyan:#59d0e6; --ok:#47c98a; --warn:#e8a33d; --bad:#ef6b6b;
+  --ui:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --brand:"Cormorant Garamond","Times New Roman",serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.55;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:linear-gradient(var(--bg) 82%,rgba(10,12,15,0));padding-block:14px 10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand h1{font-family:var(--brand);font-style:italic;font-weight:600;font-size:30px;margin:0;color:var(--gold2);letter-spacing:.3px;direction:ltr;white-space:nowrap}
+.brand small{color:var(--muted);font-size:12px;text-align:left}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.steps button{all:unset;cursor:pointer;text-align:center;padding:7px 4px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13px}
+.steps button b{display:block;font-family:var(--brand);font-style:italic;font-size:18px;line-height:1;color:var(--muted)}
+.steps button[aria-current="step"]{border-color:var(--gold);color:var(--fg);background:var(--panel2)}
+.steps button[aria-current="step"] b{color:var(--gold)}
+.steps button.done b{color:var(--ok)}
+.steps button[disabled]{opacity:.4;pointer-events:none}
+.steps button:focus-visible,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{display:grid;gap:14px;padding-top:6px}
+section[data-step]{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;min-width:0}
+.card h2{margin:0;font-size:15px;font-weight:600}
+.card h3{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:14px;direction:ltr;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:#111;background:var(--gold)}
+.chip.ar{direction:rtl}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:500;text-align:center}
+.btn.primary{background:var(--gold);color:#16130b;border-color:var(--gold);font-weight:600}
+.btn.small{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+input[type=text],input[type=number],textarea{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%;box-sizing:border-box}
+textarea{min-height:76px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.msg.err{border-color:#7a2f2f;color:#ffb4b4}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(217,180,90,.15);color:var(--gold2);border:1px solid rgba(217,180,90,.35)}
+.note{font-size:12px;color:var(--muted);border-inline-start:2px solid var(--gold);padding-inline-start:10px;margin:0}
+
+/* step 1 */
+.hero{display:grid;gap:12px;justify-items:center;text-align:center;padding:18px 14px}
+.hero svg{width:100%;max-width:420px;height:auto}
+.hero p{margin:0;color:var(--muted);font-size:14px;max-width:40ch}
+.photo-prev{position:relative;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.photo-prev img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.tips{margin:0;padding-inline-start:18px;display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.tips b{color:var(--fg);font-weight:500}
+
+/* viewer */
+.vwrap{position:relative;border-radius:14px;overflow:hidden;background:#05070a;border:1px solid var(--line);touch-action:none}
+#vw{display:block;width:100%;height:min(54vh,560px);touch-action:none;cursor:crosshair}
+.vtools{position:absolute;bottom:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+.vtools .btn{width:38px;height:38px;padding:0;border-radius:50%;background:rgba(18,22,27,.85);font-size:16px}
+.vtop{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:6px;justify-content:flex-start;flex-wrap:wrap;pointer-events:none}
+.vtop .btn{pointer-events:auto;background:rgba(18,22,27,.85);padding:6px 10px;font-size:12px;border-radius:999px}
+.hold{position:absolute;bottom:10px;right:10px}
+.hold .btn{background:rgba(18,22,27,.85);border-radius:999px;padding:8px 14px;font-size:13px;user-select:none;-webkit-user-select:none;touch-action:none}
+
+/* step 2 */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:7px 4px;border-radius:9px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--gold)}
+.lm{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.lm svg{width:96px;height:auto;background:#0d1014;border-radius:10px;border:1px solid var(--line)}
+.lm .t{display:grid;gap:2px;min-width:0}
+.lm .t b{font-size:15px}
+.lm .t span{font-size:12px;color:var(--muted);direction:ltr;text-align:right}
+.lm .t p{margin:0;font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--gold)}.dots i.cur{background:var(--cap);box-shadow:0 0 0 2px rgba(246,231,28,.25)}.dots i.skip{background:#3a3f46;outline:1px dashed var(--muted)}
+.rows{display:grid;gap:0}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow .k{font-size:14px}
+.arow .k small{color:var(--muted);font-size:11px;direction:ltr;display:inline-block;margin-inline-start:6px}
+.arow .v{font-variant-numeric:tabular-nums;direction:ltr;font-weight:600;display:flex;gap:6px;align-items:center}
+.arow .n{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.st{width:8px;height:8px;border-radius:50%;display:inline-block}
+.st.ok{background:var(--ok)}.st.warn{background:var(--warn)}.st.bad{background:var(--bad)}.st.info{background:var(--muted)}
+
+.autohead{display:flex;align-items:center;gap:10px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:sp 0.9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.lmchips{display:flex;flex-wrap:wrap;gap:6px}
+.lmchips button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.lmchips button b{font-weight:600;direction:ltr;font-size:11px;color:var(--gold2)}
+.lmchips button.low{border-color:var(--warn)}
+.lmchips button.low b{color:var(--warn)}
+.lmchips button.off{opacity:.55;border-style:dashed}
+.lmchips button[aria-pressed="true"]{background:var(--gold);color:#16130b;border-color:var(--gold)}
+.lmchips button[aria-pressed="true"] b{color:#16130b}
+.lmchips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* step 3 */
+.autonote{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:2px 2px}
+#p1Status .spin{display:inline-block;vertical-align:-3px;margin-inline-end:6px}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.tpl svg{width:30px;height:40px}
+.tpl svg path{fill:var(--porc);opacity:.85}
+.tpl[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tpl[aria-pressed="true"] svg path{opacity:1;fill:#fffaf0}
+.tpl small{color:var(--muted);direction:ltr;font-size:10px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.sl label{font-size:13px}
+.sl output{font-variant-numeric:tabular-nums;direction:ltr;font-size:13px;color:var(--gold2);min-width:64px;text-align:left}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--gold);margin:0}
+.shades{display:flex;flex-wrap:wrap;gap:6px}
+.shade{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:11px;direction:ltr;width:42px}
+.shade i{width:30px;height:30px;border-radius:50%;display:block;border:2px solid transparent;box-shadow:inset 0 -6px 10px rgba(0,0,0,.18)}
+.shade[aria-pressed="true"] i{border-color:var(--gold)}
+.shade[aria-pressed="true"]{color:var(--gold2)}
+.tbl{overflow-x:auto;direction:ltr}
+.tbl table{border-collapse:collapse;font-size:12px;direction:ltr;font-variant-numeric:tabular-nums;min-width:100%}
+.tbl th,.tbl td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{color:var(--muted);font-weight:500}
+.tbl td.sel{color:var(--gold2)}
+.ai{border-color:#3a3322;background:linear-gradient(180deg,#16140f,var(--panel))}
+.ai h2{display:flex;align-items:center;gap:8px}
+.ai h2 .spark{color:var(--gold)}
+.ai ul{margin:0;padding-inline-start:18px;display:grid;gap:3px;font-size:13px}
+.ai .sum{font-size:14px;margin:0}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips span{font-size:12px;direction:ltr;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.toothp{border-color:var(--gold)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px}
+.toggle input{accent-color:var(--gold);width:18px;height:18px}
+
+/* step 4 */
+.film-wrap{display:grid;place-items:center;background:#000;border-radius:14px;border:1px solid var(--line);padding:8px}
+#film{display:block;height:min(64vh,640px);width:auto;aspect-ratio:9/16;max-width:100%;border-radius:8px;background:#000}
+.player{display:flex;gap:10px;align-items:center}
+.player input{flex:1;accent-color:var(--gold);min-width:0}
+.player span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;direction:ltr;min-width:72px;text-align:center}
+progress{width:100%;height:10px;accent-color:var(--gold)}
+.result video{width:100%;max-height:60vh;border-radius:10px;background:#000}
+.rep img{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
+
+.bar{position:fixed;inset:auto 0 0 0;z-index:20;background:linear-gradient(rgba(10,12,15,0),var(--bg) 30%);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:18px}
+.bar .in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px}
+.bar .btn{flex:1}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header>
+    <div class="brand"><h1>Smile Design Studio</h1><small id="tag">تصميم ابتسامة رقمي</small></div>
+    <nav class="steps" aria-label="الخطوات">
+      <button data-go="1" aria-current="step"><b>1</b>الصورة</button>
+      <button data-go="2"><b>2</b>التحليل</button>
+      <button data-go="3"><b>3</b>التصميم</button>
+      <button data-go="4"><b>4</b>التصدير</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- shared viewer for steps 2 and 3 -->
+    <div class="vwrap" id="vwrap" hidden>
+      <canvas id="vw"></canvas>
+      <div class="vtop" id="vtop"></div>
+      <div class="vtools"><button class="btn" id="zin" aria-label="تكبير">+</button><button class="btn" id="zout" aria-label="تصغير">−</button><button class="btn" id="zfit" aria-label="الوش كله">⤢</button><button class="btn" id="zmouth" aria-label="تكبير على الابتسامة">◡</button></div>
+      <div class="hold" id="holdWrap" hidden><button class="btn" id="hold">اضغط وشوف قبل</button></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section data-step="1">
+      <div class="card hero" id="hero">
+        <svg id="heroArt" viewBox="0 0 420 220" role="img" aria-label="رسم توضيحي لتحليل الابتسامة"></svg>
+        <p>ارفع صورة أمامية لوش المريض وهو بيبتسم. الموقع بيحدد نقاط التحليل لوحده وانت بتراجعها، وبعدين يصمم الأسنان على الصورة ويطلعلك فيديو قبل وبعد وتقرير للمعمل.</p>
+        <button class="btn primary" id="pick">اختار صورة الابتسامة</button>
+        <div id="p1Msg" class="msg err" hidden></div>
+      </div>
+      <div class="card" id="photoCard" hidden>
+        <h2>صورة المريض</h2>
+        <div class="photo-prev"><img id="prev" alt="صورة المريض"></div>
+        <div class="row"><button class="btn small" id="rot">لف 90°</button><button class="btn small" id="mir">اعكس يمين/شمال (سيلفي)</button><button class="btn small" id="repick">صورة تانية</button></div>
+        <div id="p1Status" class="msg" hidden></div>
+      </div>
+      <div class="card">
+        <h2>علشان التحليل يطلع مظبوط</h2>
+        <ul class="tips">
+          <li><b>صورة أمامية</b> والكاميرا في مستوى الفم، والوش مش مايل.</li>
+          <li><b>ابتسامة طبيعية عريضة</b> والأسنان العلوية باينة لحد الضروس الصغيرة.</li>
+          <li><b>إضاءة كويسة</b> من غير فلتر أو تجميل.</li>
+          <li>صورة السيلفي بتبقى معكوسة — استخدم زر العكس علشان يمين المريض يبقى على شمال الصورة.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>البيانات</h2>
+        <div class="grid2">
+          <label class="f">اسم/كود المريض (اختياري)<input id="patient" type="text" placeholder="مثلاً: Case 12"></label>
+          <label class="f">اسمك على الفيديو (بعد Dr.)<input id="name" type="text" dir="ltr"></label>
+        </div>
+        <label class="f">المسافة بين الحدقتين (mm) — بتستخدم لحساب المقاسات<input id="ipd" type="number" min="50" max="75" step="0.5" dir="ltr" inputmode="decimal"></label>
+        <p class="hint">المتوسط 63 mm. لو قستها للمريض اكتبها، المقاسات هتبقى أدق.</p>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section data-step="2" hidden>
+      <div class="seg" role="group" aria-label="مراحل التحليل"><button data-m="points" aria-pressed="true">النقاط</button><button data-m="lips" aria-pressed="false">حدود الشفايف</button><button data-m="results" aria-pressed="false">النتائج</button></div>
+      <div class="card" id="autoCard" hidden>
+        <div class="autohead"><span class="spin" id="autoSpin" hidden></span><h2 id="autoTitle"></h2></div>
+        <p class="hint" id="autoHint"></p>
+        <div class="lmchips" id="lmChips"></div>
+        <div class="row"><button class="btn small" id="reAuto">حدد تلقائي تاني</button><button class="btn small" id="aiLoc" hidden>✦ حدد بـ Claude</button><button class="btn small" id="manual">حدد يدوي</button></div>
+      </div>
+      <div class="card" id="pointsCard" hidden>
+        <div class="lm"><svg id="guide" viewBox="0 0 96 80" aria-hidden="true"></svg>
+          <div class="t"><b id="lmName"></b><span id="lmEn"></span><p id="lmTip"></p></div></div>
+        <div class="dots" id="dots"></div>
+        <div class="row"><button class="btn small" id="undo">تراجع</button><button class="btn small" id="skip">تخطي</button><button class="btn small" id="redo">ابدأ النقاط من الأول</button><button class="btn small" id="toAuto">رجّع التحديد التلقائي</button></div>
+        <p class="hint">المس مكان النقطة على الصورة، وبعدين اسحبها لو محتاجة تتظبط (هيظهرلك مكبّر). صباعين للتكبير.</p>
+      </div>
+      <div class="card" id="lipsCard" hidden>
+        <h2>الحد الداخلي للشفايف</h2>
+        <p class="hint">الخط اللبني لازم يمشي على الحد الداخلي للشفة العليا والسفلى — ده الشباك اللي الأسنان الجديدة هتظهر جواه. اسحب أي نقطة علشان تظبطه.</p>
+        <div class="row"><button class="btn small" id="lipAuto">التقاط تلقائي من الصورة</button><button class="btn small" id="lipReset">رجّع الشكل الافتراضي</button></div>
+      </div>
+      <div class="card" id="resCard" hidden>
+        <h2>تحليل الابتسامة</h2>
+        <div class="rows" id="rows"></div>
+        <p class="note">المقاسات تقريبية ومحسوبة من صورة واحدة على أساس مسافة الحدقتين.</p>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section data-step="3" hidden>
+      <div class="autonote" id="autoNote"><span>✓ التحليل والتصميم اتعملوا تلقائي من الصورة.</span><button class="btn small" id="toReview">راجع النقاط</button></div>
+      <div class="card ai" id="aiCard" hidden>
+        <h2><span class="spark">✦</span> اقتراح Claude</h2>
+        <p class="hint" id="aiHint">Claude يشوف الصورة والتحليل ويقترح شكل الأسنان والنسب واللون المناسب لوش المريض.</p>
+        <div class="row"><button class="btn primary" id="aiGo">اقترح تصميم من الصورة</button><button class="btn" id="aiStop" hidden>إيقاف</button></div>
+        <div id="aiOut" hidden></div>
+      </div>
+
+      <div class="card toothp" id="toothCard" hidden>
+        <div class="row" style="justify-content:space-between"><h2 id="tTitle"></h2><button class="btn small" id="tClose">تم</button></div>
+        <div class="sl"><label for="tw">العرض</label><output id="tw_o"></output><input id="tw" type="range" min="-1.5" max="1.5" step="0.05"></div>
+        <div class="sl"><label for="ti">الحافة القاطعة (+ أطول)</label><output id="ti_o"></output><input id="ti" type="range" min="-2" max="2" step="0.05"></div>
+        <div class="sl"><label for="tc">اللثة (+ لفوق)</label><output id="tc_o"></output><input id="tc" type="range" min="-2" max="2" step="0.05"></div>
+        <div class="sl"><label for="ta">الميل</label><output id="ta_o"></output><input id="ta" type="range" min="-8" max="8" step="0.5"></div>
+        <div class="row"><label class="toggle"><input type="checkbox" id="tSym" checked> نفس التعديل على السنة المقابلة</label><button class="btn small" id="tReset">رجّع السنة</button></div>
+      </div>
+
+      <div class="card">
+        <h2>شكل الأسنان</h2>
+        <div class="tpls" id="tpls"></div>
+      </div>
+      <div class="card">
+        <h2>النسب والعدد</h2>
+        <div class="row" id="props"></div>
+        <div class="row" id="counts"></div>
+        <p class="hint" id="propHint"></p>
+      </div>
+      <div class="card">
+        <h2>الأبعاد</h2>
+        <div class="sl"><label for="sW">عرض الثنية</label><output id="sW_o"></output><input id="sW" type="range" min="6.8" max="10.5" step="0.1"></div>
+        <div class="sl"><label for="sI">الحافة القاطعة (+ تطويل)</label><output id="sI_o"></output><input id="sI" type="range" min="-2.5" max="3.5" step="0.1"></div>
+        <div class="sl"><label for="sC">خط اللثة (+ crown lengthening)</label><output id="sC_o"></output><input id="sC" type="range" min="-1.5" max="3.5" step="0.1"></div>
+        <div class="sl"><label for="sM">منتصف التصميم</label><output id="sM_o"></output><input id="sM" type="range" min="-3" max="3" step="0.1"></div>
+        <div class="sl"><label for="sA">انحناء قوس الابتسامة</label><output id="sA_o"></output><input id="sA" type="range" min="0" max="1.6" step="0.05"></div>
+        <p class="hint">المس أي سنة على الصورة علشان تعدلها لوحدها.</p>
+      </div>
+      <div class="card">
+        <h2>اللون</h2>
+        <div class="shades" id="shades"></div>
+        <label class="toggle"><input type="checkbox" id="whiten" checked> بيّض باقي الأسنان الظاهرة</label>
+        <div class="row" id="lowSeg" role="group" aria-label="الأسنان السفلية"><span class="hint" style="margin-inline-end:4px">الأسنان السفلية:</span><button class="chip ar" data-low="design" aria-pressed="true">ضمن الـ DSD</button><button class="chip ar" data-low="shade" aria-pressed="false">زي ما هي في ظل</button><button class="chip ar" data-low="hide" aria-pressed="false">إخفاء</button><button class="chip ar" data-low="keep" aria-pressed="false">زي الصورة</button></div>
+        <div class="sl"><label for="sB">إضاءة الأسنان على الصورة</label><output id="sB_o"></output><input id="sB" type="range" min="-20" max="20" step="1"></div>
+      </div>
+      <div class="card">
+        <h2>مقاسات التصميم</h2>
+        <div class="tbl"><table id="tbl"></table></div>
+        <p class="note">محاكاة مبدئية ثنائية الأبعاد. لازم wax-up و mock-up في بق المريض قبل أي تحضير.</p>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section data-step="4" hidden>
+      <div class="film-wrap"><canvas id="film" width="1080" height="1920"></canvas></div>
+      <div class="player" dir="ltr"><button class="btn small" id="play">تشغيل</button><input id="scrub" type="range" min="0" max="30" step="0.01" value="0" aria-label="الوقت"><span id="tcode">0.0 / 0.0</span></div>
+      <div class="card">
+        <h2>الفيديو</h2>
+        <label class="toggle"><input type="checkbox" id="rMeas" checked> اعرض القياسات والتحليل في الفيديو</label>
+        <div class="row"><img id="meThumb" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px;background:#000"><div class="row"><button class="btn small" id="meUp">صورتك في الآخر</button><button class="btn small" id="meRm">من غير صورة</button></div></div>
+        <div class="row"><button class="chip" data-q="1080" aria-pressed="true">1080 × 1920</button><button class="chip" data-q="720" aria-pressed="false">720 × 1280 (أسرع)</button></div>
+        <div class="row"><button class="btn primary" id="exp">اعمل الفيديو</button><button class="btn" id="cancel" hidden>إلغاء</button></div>
+        <progress id="prog" max="1" value="0" hidden></progress>
+        <div id="expMsg" class="msg" hidden></div>
+        <div class="result" id="result" hidden><video id="outVid" controls playsinline></video><div class="row" style="margin-top:8px"><button class="btn primary" id="save">احفظ الفيديو على الجهاز</button></div></div>
+      </div>
+      <div class="card rep">
+        <h2>تقرير المعمل</h2>
+        <label class="f">ملاحظاتك للمعمل<textarea id="notes" placeholder="مثلاً: E.max veneers 13–23, minimal prep, BL2 with natural incisal translucency"></textarea></label>
+        <div class="row"><button class="btn primary" id="repBtn">احفظ تقرير المعمل (PNG)</button><button class="btn" id="baBtn">صورة قبل/بعد (PNG)</button></div>
+        <div id="repMsg" class="msg" hidden></div>
+        <img id="repPrev" alt="معاينة تقرير المعمل" hidden>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="bar"><div class="in"><button class="btn" id="back">رجوع</button><button class="btn primary" id="next">التالي</button></div></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<input type="file" id="meIn" accept="image/*" hidden>
+
+<script>
+const ASSET={me:''};
+</script>
+<script>
+/* ================= Smile Design Studio — engine (geometry, analysis, design, rendering) ================= */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const eio=u=>{u=clamp(u,0,1);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2};
+const eout=u=>1-Math.pow(1-clamp(u,0,1),3);
+const sstep=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const DEG=180/Math.PI;
+
+/* ---------- landmarks (patient's right = image left) ---------- */
+const LMS=[
+  {k:'pR',g:'face',ar:'حدقة العين اليمين',en:'Right pupil',tip:'مركز حدقة عين المريض اليمين — على شمال الصورة.'},
+  {k:'pL',g:'face',ar:'حدقة العين الشمال',en:'Left pupil',tip:'مركز حدقة عين المريض الشمال — على يمين الصورة.'},
+  {k:'ph',g:'face',ar:'منتصف الشفة العليا',en:'Philtrum',tip:'نقرة الـ philtrum تحت الأنف مباشرة. منها بيتحدد الـ facial midline.'},
+  {k:'cR',g:'mouth',ar:'زاوية الفم اليمين',en:'Right commissure',tip:'الزاوية الداخلية للفم على شمال الصورة.'},
+  {k:'cL',g:'mouth',ar:'زاوية الفم الشمال',en:'Left commissure',tip:'الزاوية الداخلية للفم على يمين الصورة.'},
+  {k:'uL',g:'mouth',ar:'حد الشفة العليا',en:'Upper lip line',tip:'الحد الداخلي للشفة العليا في المنتصف (فوق الثنايا).'},
+  {k:'lL',g:'mouth',ar:'حد الشفة السفلى',en:'Lower lip line',tip:'الحد الداخلي للشفة السفلى في المنتصف.'},
+  {k:'dm',g:'mouth',ar:'منتصف الأسنان الحالي',en:'Dental midline',tip:'نقطة التلامس بين 11 و21 عند الحافة القاطعة.'},
+  {k:'iR',g:'mouth',ar:'الحافة القاطعة 11',en:'Incisal edge 11',tip:'منتصف الحافة القاطعة للثنية 11 (على شمال الصورة).'},
+  {k:'iL',g:'mouth',ar:'الحافة القاطعة 21',en:'Incisal edge 21',tip:'منتصف الحافة القاطعة للثنية 21.'},
+  {k:'zR',g:'mouth',opt:1,ar:'Zenith الثنية 11',en:'Zenith 11',tip:'أعلى نقطة في حافة اللثة حوالين 11. تخطّى لو الشفة مغطياها.'},
+  {k:'zL',g:'mouth',opt:1,ar:'Zenith الثنية 21',en:'Zenith 21',tip:'أعلى نقطة في حافة اللثة حوالين 21. تخطّى لو الشفة مغطياها.'},
+  {k:'kR',g:'mouth',opt:1,ar:'طرف الناب 13',en:'Canine tip 13',tip:'طرف الـ cusp للناب 13. بيستخدم لتحليل الـ smile arc.'},
+  {k:'kL',g:'mouth',opt:1,ar:'طرف الناب 23',en:'Canine tip 23',tip:'طرف الـ cusp للناب 23.'},
+];
+
+/* ---------- face frame: x along interpupillary line (to patient's left), y down, origin at philtrum, mm ---------- */
+function mkFrame(S){
+  const L=S.L,ipx=dist(L.pR,L.pL)||1;
+  let u=[(L.pL[0]-L.pR[0])/ipx,(L.pL[1]-L.pR[1])/ipx];
+  if(S.href==='photo')u=[1,0];
+  const v=[-u[1],u[0]],pxmm=ipx/S.ipd,O=L.ph;
+  return{u,v,O,pxmm,ang:Math.atan2(u[1],u[0]),
+    px:(x,y)=>[O[0]+(x*u[0]+y*v[0])*pxmm,O[1]+(x*u[1]+y*v[1])*pxmm],
+    mm:p=>{const dx=p[0]-O[0],dy=p[1]-O[1];return[(dx*u[0]+dy*u[1])/pxmm,(dx*v[0]+dy*v[1])/pxmm]}};
+}
+
+/* ---------- splines ---------- */
+function crPt(p0,p1,p2,p3,u){const u2=u*u,u3=u2*u;return[0,1].map(i=>.5*((2*p1[i])+(-p0[i]+p2[i])*u+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*u2+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*u3))}
+function spline(P,k=14){const n=P.length,o=[];for(let i=0;i<n-1;i++){const p0=i?P[i-1]:[2*P[0][0]-P[1][0],2*P[0][1]-P[1][1]],p3=i+2<n?P[i+2]:[2*P[n-1][0]-P[n-2][0],2*P[n-1][1]-P[n-2][1]];for(let j=0;j<k;j++)o.push(crPt(p0,P[i],P[i+1],p3,j/k))}o.push(P[n-1]);return o}
+function yAtX(poly,x){ // poly in mm sorted roughly by x
+  for(let i=0;i<poly.length-1;i++){const a=poly[i],b=poly[i+1];if((x-a[0])*(x-b[0])<=0&&a[0]!==b[0])return lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}
+  return x<poly[0][0]?poly[0][1]:poly[poly.length-1][1];
+}
+
+/* ---------- lips ---------- */
+function lipDefault(S){
+  const F=mkFrame(S),L=S.L,cR=F.mm(L.cR),cL=F.mm(L.cL),U=F.mm(L.uL),D=F.mm(L.lL);
+  const mk=(C,P,t,p)=>F.px(lerp(P[0],C[0],t),P[1]+(C[1]-P[1])*Math.pow(t,p));
+  return{u:[mk(cR,U,.68,2.4),mk(cR,U,.36,2.4),mk(cL,U,.36,2.4),mk(cL,U,.68,2.4)],
+         l:[mk(cR,D,.68,1.7),mk(cR,D,.36,1.7),mk(cL,D,.36,1.7),mk(cL,D,.68,1.7)],edited:false};
+}
+function lipCtrl(S){const L=S.L,F=mkFrame(S),xk=p=>F.mm(p)[0],x0=xk(L.cR),x1=xk(L.cL);
+  const ins=(arr,m)=>{const xm=xk(m),o=arr.filter(p=>{const x=xk(p);return x>x0+.4&&x<x1-.4&&Math.abs(x-xm)>.9}).sort((p,q)=>xk(p)-xk(q));let i=o.findIndex(p=>xk(p)>xm);if(i<0)i=o.length;o.splice(i,0,m);return o};
+  return{up:[L.cR,...ins(S.lip.u,L.uL),L.cL],lo:[L.cR,...ins(S.lip.l,L.lL),L.cL]}}
+/* lip handles from a traced contour (image px polylines from autoDetect) */
+function lipFromTrace(U,D,n=8){const pick=a=>{const o=[];for(let k=1;k<=n;k++){const t=k/(n+1),i=Math.round(t*(a.length-1));o.push([a[i][0],a[i][1]])}return o};return{u:pick(U),l:pick(D),edited:false,traced:true}}
+function maskPoly(S){const c=lipCtrl(S);const up=spline(c.up),lo=spline(c.lo);return up.concat(lo.slice(1,-1).reverse())}
+
+/* lip-likeness of a pixel: red, not too dark, not white */
+function lipness(r,g,b){const Y=(.299*r+.587*g+.114*b)/255,red=(r-(g+b)/2)/255;return sstep(.05,.14,red)*sstep(.1,.22,Y)}
+function refineLips(S,photo){
+  const F=mkFrame(S),c=lipCtrl(S),pm=F.pxmm;
+  const all=c.up.concat(c.lo);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;all.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
+  const pad=Math.ceil(4*pm);x0=Math.max(0,Math.floor(x0-pad));y0=Math.max(0,Math.floor(y0-pad));x1=Math.min(photo.width,Math.ceil(x1+pad));y1=Math.min(photo.height,Math.ceil(y1+pad));
+  const w=x1-x0,h=y1-y0;if(w<4||h<4)return;
+  const d=photo.getContext('2d').getImageData(x0,y0,w,h).data;
+  const at=(p)=>{const xi=Math.round(p[0]-x0),yi=Math.round(p[1]-y0);if(xi<0||yi<0||xi>=w||yi>=h)return 0;const k=(yi*w+xi)*4;return lipness(d[k],d[k+1],d[k+2])};
+  const prof=(p,sgn)=>{ // scan along frame v, ±2.4mm; sgn=+1 upper lip (lip above), -1 lower
+    const q=F.mm(p),st=.1,N=48,vals=[];
+    for(let i=-N;i<=N;i++){let s=0,n=0;for(let j=-6;j<=6;j++){s+=at(F.px(q[0]+j*.1,q[1]+i*st/1));n++}vals.push(s/n)}
+    let best=0,bi=0;const win=10;
+    for(let i=win;i<vals.length-win;i++){let a=0,b=0;for(let j=1;j<=win;j++){a+=vals[i-j];b+=vals[i+j]}const sc=(sgn>0?(a-b):(b-a))/win;if(sc>best){best=sc;bi=i}}
+    if(best<.28)return p;return F.px(q[0],q[1]+(bi-N)*st);
+  };
+  S.lip.u=S.lip.u.map(p=>prof(p,1));S.lip.l=S.lip.l.map(p=>prof(p,-1));
+}
+
+/* ---------- analysis ---------- */
+function analyze(S){
+  const F=mkFrame(S),L=S.L,m=k=>L[k]?F.mm(L[k]):null;
+  const cR=m('cR'),cL=m('cL'),U=m('uL'),D=m('lL'),dm=m('dm'),iR=m('iR'),iL=m('iL'),zR=m('zR'),zL=m('zL'),kR=m('kR'),kL=m('kL');
+  const c=lipCtrl(S),loMm=spline(c.lo).map(F.mm),upMm=spline(c.up).map(F.mm);
+  const A={F,loMm,upMm};
+  A.ipTilt=Math.atan2(L.pL[1]-L.pR[1],L.pL[0]-L.pR[0])*DEG;
+  A.smileW=cL[0]-cR[0];
+  A.midDev=dm?dm[0]:(iR[0]+iL[0])/2;
+  A.incY=(iR[1]+iL[1])/2;A.cc=dist(iR,iL);
+  A.zY=zR&&zL?(zR[1]+zL[1])/2:zR?zR[1]:zL?zL[1]:null;
+  A.lenC=A.zY!=null?A.incY-A.zY:null;A.wl=A.lenC?A.cc/A.lenC:null;
+  A.upY=U[1];A.loY=D[1];
+  A.gum=A.zY!=null?A.zY-U[1]:null;
+  A.show=A.incY-U[1];
+  A.edgeLip=D[1]-A.incY;
+  A.cant=kR&&kL?Math.atan2(kL[1]-kR[1],kL[0]-kR[0])*DEG:Math.atan2(iL[1]-iR[1],iL[0]-iR[0])*DEG;
+  A.cantBy=kR&&kL?'canines':'centrals';
+  A.zAsym=zR&&zL?Math.abs(zR[1]-zL[1]):null;
+  if(kR&&kL){const incD=A.incY-(kR[1]+kL[1])/2,lipD=D[1]-(yAtX(loMm,kR[0])+yAtX(loMm,kL[0]))/2;A.arcRatio=lipD>.3?incD/lipD:null;A.arcDepth=incD;
+    A.arc=incD<-.3?'reverse':(A.arcRatio!=null&&A.arcRatio<.45)||incD<.6?'flat':'consonant'}
+  else A.arc=null;
+  A.comCant=Math.atan2(cL[1]-cR[1],cL[0]-cR[0])*DEG;
+  if(S.prof&&S.prof.length>4){const bot=S.prof.map(p=>F.mm([p[0],p[2]])).sort((a,b)=>a[0]-b[0]),top=S.prof.map(p=>F.mm([p[0],p[1]])).sort((a,b)=>a[0]-b[0]);
+    const sm=arr=>arr.map((p,i)=>{let s2=0,n=0;for(let j=-1;j<=1;j++){const q=arr[i+j];if(q){s2+=q[1];n++}}return[p[0],s2/n]});
+    const B=sm(bot),Tp=sm(top),x0=B[0][0],x1=B[B.length-1][0];A.origBot=x=>x<x0-3||x>x1+3?null:yAtX(B,clamp(x,x0,x1));A.origTop=x=>x<x0-3||x>x1+3?null:yAtX(Tp,clamp(x,x0,x1));A.span=[-x0,x1]}
+  A.closeup=!!S.closeup;
+  return A;
+}
+/* status rows for the analysis card: [key, label_ar, label_en, value text, state ok|warn|bad|info, note_ar] */
+function analysisRows(A,S){
+  const f=(v,d=1)=>(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);
+  const side=v=>v>0?'ناحية شمال المريض':'ناحية يمين المريض';
+  const R=[];
+  const md=Math.abs(A.midDev);
+  R.push(['mid','انحراف منتصف الأسنان','Dental midline',md<.25?'منطبق':`${f(md)} mm`,md<=1?'ok':md<=2?'warn':'bad',md<.25?'منتصف الأسنان على منتصف الوجه.':`${side(A.midDev)} عن الـ facial midline.`+(md>2?' انحراف ملحوظ.':'')]);
+  const ca=Math.abs(A.cant);
+  R.push(['cant','ميلان الحافة القاطعة','Incisal cant',`${f(ca)}°`,ca<=2?'ok':ca<=4?'warn':'bad',`مقارنة بخط الحدقتين (بين ${A.cantBy==='canines'?'الأنياب':'الثنايا'}).`]);
+  if(A.arc){const t={consonant:['متوافق','ok','الحواف القاطعة ماشية مع انحناء الشفة السفلى.'],flat:['مسطّح','warn','الحواف القاطعة أقل انحناء من الشفة السفلى.'],reverse:['معكوس','bad','الأنياب أطول من الثنايا — reverse smile arc.']}[A.arc];R.push(['arc','قوس الابتسامة','Smile arc',t[0],t[1],t[2]])}
+  else R.push(['arc','قوس الابتسامة','Smile arc','—','info','حدّد أطراف الأنياب علشان يتحسب.']);
+  if(A.gum!=null){const g=A.gum;R.push(['gum','ظهور اللثة','Gingival display',g<=0?'مغطاة':`${f(g)} mm`,g<=2?'ok':g<=3?'warn':'bad',g>3?'Gummy smile — فكّر في crown lengthening أو botox.':g<=0?'الشفة بتغطي حافة اللثة (low/medium smile line).':'في المدى الطبيعي.'])}
+  else R.push(['gum','ظهور اللثة','Gingival display','مغطاة','ok','حافة اللثة مش ظاهرة في الابتسامة.']);
+  if(A.wl!=null){const w=A.wl*100;R.push(['wl','نسبة عرض/طول الثنية','Central W/L',`${Math.round(w)}%`,w>=74&&w<=86?'ok':w>=68&&w<=92?'warn':'bad',w>86?'الثنية قصيرة بالنسبة لعرضها.':w<74?'الثنية طويلة/ضيقة بالنسبة لطولها.':'المثالي 75–80%.'])}
+  R.push(['edge','الحافة القاطعة والشفة السفلى','Incisal edge to lower lip',`${f(A.edgeLip)} mm`,A.edgeLip>=-.5&&A.edgeLip<=2.5?'ok':'warn',A.edgeLip>2.5?'فيه مسافة كبيرة بين الحافة والشفة — ممكن تطويل.':A.edgeLip<-.5?'الحافة بتغطي الشفة السفلى.':'الحافة قريبة من الشفة السفلى — مناسب.']);
+  R.push(['show','الجزء الظاهر من الثنية','Central display',`${f(Math.max(0,A.show))} mm`,'info','من حد الشفة العليا للحافة القاطعة.']);
+  if(A.zAsym!=null)R.push(['zas','تماثل اللثة 11/21','Zenith symmetry',`${f(A.zAsym)} mm`,A.zAsym<=.6?'ok':A.zAsym<=1.2?'warn':'bad',A.zAsym>.6?'فرق في مستوى اللثة بين الثنيتين.':'متماثلة.']);
+  if(!A.closeup)R.push(['ip','ميلان خط الحدقتين في الصورة','IP line tilt',`${f(Math.abs(A.ipTilt))}°`,Math.abs(A.ipTilt)<=2?'ok':'info',Math.abs(A.ipTilt)>2?'الرأس مايل في الصورة — التصميم بيتظبط على خط الحدقتين.':'الصورة مستوية.']);
+  return R;
+}
+
+/* ---------- tooth forms ---------- */
+/* cw cervical width, ca cervical arc depth, hc/hcm distal/mesial contact height, ti incisal half-width, rm/rd corner radii,
+   conv incisal convexity, cm/cd cusp slope drops (canine/premolar), xt cusp tip x, zo zenith distal shift, hl highlight bands */
+const BASE={
+  c:{cw:.82,ca:.22,hc:.68,hcm:.76,ti:.48,rm:.05,rd:.12,conv:.2,cm:0,cd:0,xt:0,zo:.05,hl:[.3,.7]},
+  l:{cw:.78,ca:.24,hc:.58,hcm:.66,ti:.45,rm:.09,rd:.22,conv:.35,cm:0,cd:0,xt:0,zo:.04,hl:[.42]},
+  k:{cw:.78,ca:.24,hc:.5,hcm:.54,ti:.46,rm:.08,rd:.1,conv:0,cm:.1,cd:.17,xt:-.05,zo:.02,hl:[.42]},
+  p:{cw:.8,ca:.2,hc:.5,hcm:.5,ti:.45,rm:.12,rd:.12,conv:0,cm:.06,cd:.09,xt:-.02,zo:0,hl:[.46]}};
+const TPL={
+  natural:{ar:'طبيعي',en:'Natural',cw:0,r:1,rdx:1,ti:0,conv:1,hc:0,ca:1,lStep:-.8,kStep:-.3,pStep:-.35,lat:1,ang:[1.5,3,5,4,3]},
+  oval:{ar:'بيضاوي',en:'Oval',cw:-.06,r:1.75,rdx:1,ti:-.035,conv:2.2,hc:-.05,ca:1.1,lStep:-.9,kStep:-.4,pStep:-.35,lat:1,ang:[1.5,3,5,4,3]},
+  square:{ar:'مربع',en:'Square',cw:.08,r:.45,rdx:1,ti:.02,conv:.15,hc:-.04,ca:.78,lStep:-.55,kStep:-.2,pStep:-.3,lat:1.02,ang:[1,2.5,4,3,2]},
+  triangular:{ar:'مثلث',en:'Triangular',cw:-.17,r:.7,rdx:1,ti:.02,conv:.6,hc:.1,ca:1,lStep:-.8,kStep:-.3,pStep:-.35,lat:1,ang:[2,3.5,5.5,4,3]},
+  youthful:{ar:'شبابي',en:'Youthful',cw:-.02,r:1.1,rdx:1.5,ti:0,conv:1.4,hc:0,ca:1.05,lStep:-1.25,kStep:-.45,pStep:-.4,lat:.98,ang:[2,4,6,4,3],mam:1},
+  dominant:{ar:'مسيطر',en:'Dominant',cw:.05,r:.6,rdx:1,ti:.01,conv:.45,hc:-.03,ca:.85,lStep:-.55,kStep:-.2,pStep:-.3,lat:.92,ang:[1,2.5,4.5,3,2]}};
+const PROPS={
+  red70:{ar:'RED 70%',r:[1,.7,.49,.36,.27]},red75:{ar:'RED 75%',r:[1,.75,.5625,.42,.32]},red80:{ar:'RED 80%',r:[1,.8,.64,.5,.4]},
+  golden:{ar:'Golden',r:[1,.618,.382,.31,.25]},preston:{ar:'Preston',r:[1,.66,.55,.44,.36]}};
+/* approximate sRGB for shade tabs: [body, cervical] */
+const SHADES={
+  BL1:[[244,241,233],[233,226,211]],BL2:[[239,234,223],[228,217,199]],BL3:[[234,228,213],[223,210,188]],BL4:[[229,222,205],[218,203,179]],
+  A1:[[227,216,192],[215,198,166]],A2:[[222,206,176],[208,186,150]],A3:[[215,196,162],[200,174,135]],
+  B1:[[230,222,199],[219,207,176]],B2:[[223,211,180],[210,193,154]],C1:[[213,205,186],[201,189,165]],D2:[[213,202,183],[200,186,162]]};
+const SHADE_ORDER=['BL1','BL2','BL3','BL4','A1','A2','A3','B1','B2','C1','D2'];
+function shapeFor(i,T){const b=BASE[['c','l','k','p','p'][i]],inc=i<2,ti=clamp(b.ti+T.ti*(inc?1:.5),.34,.5);
+  const rm=clamp(b.rm*T.r,.025,.3),rd=clamp(b.rd*T.r*T.rdx,.03,.34);
+  return{cw:clamp(b.cw+T.cw*(inc?1:.6),.5,.94),ca:b.ca*(T.ca||1),hc:clamp(b.hc+T.hc*(inc?1:.5),.36,.84),hcm:clamp(b.hcm+T.hc*(inc?1:.5),.36,.86),ti,
+    rm:Math.min(rm,ti*.8,b.cm>0?.12:1),rd:Math.min(rd,ti*.85,b.cm>0?.14:1),conv:b.conv*T.conv,cm:b.cm,cd:b.cd,xt:b.xt,zo:b.zo,hl:b.hl,mam:inc&&T.mam,cusp:b.cm>0}}
+function crClosed(K,per=10){ // centripetal Catmull-Rom, closed
+  const n=K.length,o=[];
+  for(let i=0;i<n;i++){const p0=K[(i-1+n)%n],p1=K[i],p2=K[(i+1)%n],p3=K[(i+2)%n];
+    const t0=0,t1=t0+Math.pow(dist(p0,p1)||1e-4,.5),t2=t1+Math.pow(dist(p1,p2)||1e-4,.5),t3=t2+Math.pow(dist(p2,p3)||1e-4,.5);
+    for(let j=0;j<per;j++){const t=lerp(t1,t2,j/per);
+      const A1=[0,1].map(k=>(t1-t)/(t1-t0)*p0[k]+(t-t0)/(t1-t0)*p1[k]),A2=[0,1].map(k=>(t2-t)/(t2-t1)*p1[k]+(t-t1)/(t2-t1)*p2[k]),A3=[0,1].map(k=>(t3-t)/(t3-t2)*p2[k]+(t-t2)/(t3-t2)*p3[k]);
+      const B1=[0,1].map(k=>(t2-t)/(t2-t0)*A1[k]+(t-t0)/(t2-t0)*A2[k]),B2=[0,1].map(k=>(t3-t)/(t3-t1)*A2[k]+(t-t1)/(t3-t1)*A3[k]);
+      o.push([0,1].map(k=>(t2-t)/(t2-t1)*B1[k]+(t-t1)/(t2-t1)*B2[k]))}}
+  return o;
+}
+const _OC=new Map();
+/* normalized outline: x ∈ [-.5,.5] (+x = distal), y 0 (zenith) → 1 (incisal edge).
+   Built from cubic Béziers (cervical scallop, convex proximal outlines, rounded incisal angles, flat edge or cusp) so it never kinks. */
+function outlineN(sp,n=72){
+  const key=JSON.stringify(sp)+n;if(_OC.has(key))return _OC.get(key);
+  const {cw,ca,hc,hcm,ti,rm,rd,conv,cm,cd,xt,zo}=sp,h=cw/2,W=1.02,pts=[],per=Math.max(4,Math.round(n/12));
+  const cub=(p0,c1,c2,p1)=>{for(let j=0;j<per;j++){const t=j/per,u=1-t;pts.push([u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p1[0],u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p1[1]])}};
+  const Z=[zo,0],Sd=[h,ca],Cd=[.5,hc],Cm=[-.5,hcm],Sm=[-h,ca];
+  const dir=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[dx/l,dy/l,l]};
+  const [dxd,dyd,ld]=dir(Sd,Cd),[dxm,dym,lm]=dir(Sm,Cm);
+  // cervical scallop flows straight into the proximal outline (no shoulder)
+  cub(Z,[zo+.55*(h-zo),0],[h-dxd*ca*.55,ca-dyd*ca*.55],Sd);
+  cub(Sd,[h+dxd*ld*.3,ca+dyd*ld*.3],[.5,hc-ld*.4],Cd);
+  // virtual incisal corners V, side directions u (contact → corner), edge directions e (corner → edge/cusp)
+  const nrm=(x,y)=>{const l=Math.hypot(x,y)||1;return[x/l,y/l]},T=[xt,1];
+  const Vd=[ti,1-cd],Vm=[-ti,1-cm],ud=nrm(Vd[0]-.5,Vd[1]-hc),um=nrm(Vm[0]+.5,Vm[1]-hcm);
+  const bb=conv*.15,ed=sp.cusp?nrm(T[0]-Vd[0],T[1]-Vd[1]):nrm(-1,bb),em=sp.cusp?nrm(T[0]-Vm[0],T[1]-Vm[1]):nrm(1,bb);
+  const sideD=Math.hypot(Vd[0]-.5,Vd[1]-hc),sideM=Math.hypot(Vm[0]+.5,Vm[1]-hcm);
+  const edgeD=sp.cusp?Math.hypot(T[0]-Vd[0],T[1]-Vd[1]):ti,edgeM=sp.cusp?Math.hypot(T[0]-Vm[0],T[1]-Vm[1]):ti;
+  const r1=Math.min(rd,sideD*.62,edgeD*.8),r2=Math.min(rm,sideM*.62,edgeM*.8);
+  const Ad=[Vd[0]-ud[0]*r1,Vd[1]-ud[1]*r1],Kd=[Vd[0]+ed[0]*r1,Vd[1]+ed[1]*r1];
+  const Am=[Vm[0]-um[0]*r2,Vm[1]-um[1]*r2],Km=[Vm[0]+em[0]*r2,Vm[1]+em[1]*r2];
+  const Ld=Math.hypot(Ad[0]-.5,Ad[1]-hc);cub(Cd,[.5,hc+Ld*.42],[Ad[0]-ud[0]*Ld*.32,Ad[1]-ud[1]*Ld*.32],Ad);
+  const k=.56;cub(Ad,[Ad[0]+ud[0]*r1*k,Ad[1]+ud[1]*r1*k],[Kd[0]-ed[0]*r1*k,Kd[1]-ed[1]*r1*k],Kd);
+  if(sp.cusp){const l1=Math.hypot(T[0]-Kd[0],T[1]-Kd[1]),l2=Math.hypot(T[0]-Km[0],T[1]-Km[1]);
+    cub(Kd,[Kd[0]+ed[0]*l1*.4,Kd[1]+ed[1]*l1*.4],[T[0]+l1*.3,1],T);cub(T,[T[0]-l2*.3,1],[Km[0]+em[0]*l2*.4,Km[1]+em[1]*l2*.4],Km)}
+  else{const L=Math.hypot(Kd[0]-Km[0],Kd[1]-Km[1]);cub(Kd,[Kd[0]+ed[0]*L*.34,Kd[1]+ed[1]*L*.34],[Km[0]+em[0]*L*.34,Km[1]+em[1]*L*.34],Km)}
+  cub(Km,[Km[0]-em[0]*r2*k,Km[1]-em[1]*r2*k],[Am[0]+um[0]*r2*k,Am[1]+um[1]*r2*k],Am);
+  const Lm=Math.hypot(Am[0]+.5,Am[1]-hcm);cub(Am,[Am[0]-um[0]*Lm*.32,Am[1]-um[1]*Lm*.32],[-.5,hcm+Lm*.42],Cm);
+  cub(Cm,[-.5,hcm-lm*.4],[-h+dxm*lm*.3,ca+dym*lm*.3],Sm);
+  cub(Sm,[-h-dxm*ca*.55,ca-dym*ca*.55],[zo-.55*(h+zo),0],Z);
+  const out=pts.map(([x,y])=>[x*W,y]);_OC.set(key,out);return out;
+}
+function toothIconPath(tpl,w=40,h=52){const sp=shapeFor(0,TPL[tpl]);const p=outlineN(sp,64);return'M'+p.map(([x,y])=>`${(w/2+x*w*.8).toFixed(1)},${(3+y*(h-6)).toFixed(1)}`).join('L')+'Z'}
+
+/* ---------- design ---------- */
+function solveRatio(target,k){const f=r=>{let s=0,p=1;for(let i=0;i<k;i++){s+=p;p*=r}return s-target};let a=.45,b=.98;if(f(a)>0||f(b)<0)return null;for(let i=0;i<40;i++){const m=(a+b)/2;f(m)>0?b=m:a=m}return(a+b)/2}
+function propLabel(D){return D.prop==='auto'?`RED ${Math.round((D.ratio||.7)*100)}%`:PROPS[D.prop].ar}
+function propRatios(D){if(D.prop==='auto'){const r=D.ratio||.7;return[1,r,r*r,r*r*r,r*r*r*r]}return PROPS[D.prop].r}
+function autoDesign(S,A){
+  const D={tpl:'natural',prop:'red70',ratio:.7,n:8,W1:8.5,inc:A.incY,gumLift:0,mid:0,arc:1,shade:'BL2',whiten:true,hideLower:true,lower:'design',bright:0,ov:{}};
+  let W1=clamp(A.cc||8.5,7.4,10.4);D.W1=+W1.toFixed(1);
+  const lo=x=>yAtX(A.loMm,x),gv=A.gum!=null&&A.gum>.4;
+  // centrals: keep the edge, or bring it toward the lower lip when the teeth look short and there is room
+  const room=A.loY-1-A.incY;if(room>0){const want=A.lenC?Math.max(0,W1/.8-A.lenC):1;D.inc=A.incY+Math.min(room,want,2)}
+  // teeth count + proportion that span the existing smile up to the buccal corridor
+  const half=A.smileW/2,sp=A.span?Math.max(A.span[0],A.span[1],.8*half):.84*half,S2=clamp(sp,.6*half,.93*half);
+  const fitSpan=()=>{let best=null;for(const k of[3,4,5]){const r=solveRatio(S2/D.W1,k);if(r==null)continue;const c=Math.abs(r-.72)+(r<.6||r>.88?1:0)+(k===5&&S2/D.W1<2.7?.5:0);if(!best||c<best.c)best={k,r,c}}
+    if(best){D.n=2*best.k;D.prop='auto';D.ratio=+best.r.toFixed(3)}
+    else{const tw=k=>2*D.W1*PROPS.red70.r.slice(0,k).reduce((a,b)=>a+b,0);D.n=tw(5)<=A.smileW*.95?10:tw(4)<=A.smileW*.98?8:6;D.prop='red70';D.ratio=.7}};
+  fitSpan();
+  // never shorter than the existing teeth: move the WHOLE smile arc down (keeps it parallel to the lower lip)
+  // as far as the lower lip allows at the centrals, instead of pulling single teeth out of the curve
+  if(A.origBot){const tt=genTeeth(S,A,Object.assign({},D,{cover:false}));let need=0,cap=9;
+    for(const t of tt){const ys=[-.3,0,.3].map(f=>A.origBot(t.xc+f*t.w)).filter(v=>v!=null);if(!ys.length)continue;
+      const d=Math.max(...ys)-t.yI;if(t.i===0||t.i===2)need=Math.max(need,d);else if(t.i===1)need=Math.max(need,d+T1(D)*.8);
+      if(t.i===0){const l=lo(t.xc);if(l!=null)cap=Math.min(cap,l-.3-t.yI)}}
+    const sh=clamp(Math.min(need,cap,3),0,3);if(sh>.05)D.inc=+(D.inc+sh).toFixed(2)}
+  // central proportion: aim for width/length ≈ 0.78–0.82. Short teeth get length from the gum side
+  // (gingival recontouring, up to 2 mm) and, if still square, slightly narrower centrals
+  const cl=()=>{const c=genTeeth(S,A,D).filter(t=>t.i===0);return c.reduce((a,t)=>a+t.yI-t.yC,0)/c.length};
+  let L=cl();
+  if(gv&&D.W1/L>.82){const lift=clamp(D.W1/.8-L,0,2);if(lift>.2){D.gumLift=+lift.toFixed(1);L=cl()}}
+  if(D.W1/L>.86){const w2=Math.max(.9*D.W1,.86*L,7.2);if(w2<D.W1-.15){D.W1=+w2.toFixed(1);fitSpan()}}
+  return D;
+}
+function T1(D){return TPL[D.tpl].lStep}
+/* lower anterior teeth (31–35 / 41–45) designed with the upper: same midline, edges parallel to the smile arc and
+   hidden ~2 mm behind the upper edges (overbite); lower canine under the upper lateral–canine embrasure.
+   outline y: 0 = cervical (drawn at the bottom), 1 = incisal edge (top) */
+const LOWS=[
+  {cw:.6,ca:.2,hc:.8,hcm:.82,ti:.485,rm:.035,rd:.06,conv:0,cm:0,cd:0,xt:0,zo:0,hl:[.4],cusp:false},
+  {cw:.6,ca:.2,hc:.74,hcm:.8,ti:.48,rm:.045,rd:.09,conv:0,cm:0,cd:0,xt:0,zo:.03,hl:[.4],cusp:false},
+  {cw:.62,ca:.24,hc:.56,hcm:.7,ti:.46,rm:.06,rd:.08,conv:0,cm:.12,cd:.2,xt:-.06,zo:.03,hl:[.42],cusp:true},
+  {cw:.68,ca:.24,hc:.56,hcm:.6,ti:.45,rm:.1,rd:.1,conv:0,cm:.08,cd:.1,xt:-.03,zo:0,hl:[.45],cusp:true},
+  {cw:.7,ca:.22,hc:.56,hcm:.58,ti:.45,rm:.12,rd:.12,conv:0,cm:.05,cd:.06,xt:0,zo:0,hl:[.45],cusp:true}];
+function genLowerTeeth(S,A,D,teeth){
+  const k=D.n/2,R=propRatios(D),xK=D.W1*(R[0]+R[1]+R[2]*.5),fw=[1,1.04,.82,.66,.55];
+  const wl0=clamp(xK/(fw[0]+fw[1]+fw[2]),.58*D.W1,.68*D.W1),sc=D.W1/8.6;
+  const lo=x=>yAtX(A.loMm,x),lo0=lo(D.mid),symLo=d=>((lo(D.mid+d)-lo0)+(lo(D.mid-d)-lo0))/2;
+  const arc=x=>{const ax=Math.abs(x-D.mid),xk=Math.min(ax,xK);return D.inc+D.arc*(symLo(xk)+(ax>xK?.45*(symLo(ax)-symLo(xK)):0))};
+  const upB=x=>{let v=null;for(const t of teeth)if(Math.abs(x-t.xc)<=t.w*.5)v=v==null?t.yI:Math.min(v,t.yI);return v};
+  const OB=[2,2,1.8,1.5,1.4],LL=[9,9.5,11,8.5,8],ang=[0,-1,-3,-2,-2],out=[];
+  for(const s of[-1,1]){let acc=0;for(let i=0;i<Math.min(5,k+1);i++){const w=wl0*fw[i],xc=D.mid+s*(acc+w/2);acc+=w;
+    let yI=arc(xc)-OB[i];for(const f of[-.4,0,.4]){const u=upB(xc+f*w);if(u!=null)yI=Math.min(yI,u-.9)}
+    out.push({key:(s<0?'r':'l')+(i+1),fdi:(s<0?40:30)+i+1,s,i,w,xc,yI,yC:yI+LL[i]*sc,ang:ang[i],sp:LOWS[i],lower:true})}}
+  return out}
+function genTeeth(S,A,D0){
+  const D=D0||S.D,T=TPL[D.tpl],R=propRatios(D),k=D.n/2;
+  const lo=x=>yAtX(A.loMm,x),up=x=>yAtX(A.upMm,x),lo0=lo(D.mid);
+  const ext=(f,xc,w,mx)=>{if(!f)return null;let v=null;for(const dx of[-.3,0,.3]){const y=f(xc+dx*w);if(y!=null)v=v==null?y:mx?Math.max(v,y):Math.min(v,y)}return v};
+  const stepI=[0,T.lStep*.8,T.kStep*.6,T.kStep*.6+T.pStep*.5,T.kStep*.6+T.pStep],stepZ=[0,.7,-.1,.25,.5];
+  const gv=A.gum!=null&&A.gum>.4,xK=D.W1*(R[0]+R[1]+R[2]*.5);
+  // the smile arc follows the lower lip's curvature, mirrored left/right so the incisal plane stays symmetric
+  const symLo=d=>((lo(D.mid+d)-lo0)+(lo(D.mid-d)-lo0))/2;
+  const teeth=[];
+  const fL=[1,.84,.94,.8,.74];
+  for(const s of[-1,1]){let acc=0,Lc=null;
+    for(let i=0;i<k;i++){
+      const key=(s<0?'R':'L')+(i+1),o=D.ov[key]||{};
+      const w=Math.max(1.5,D.W1*R[i]*(i?T.lat:1)+(o.w||0));
+      const xc=D.mid+s*(acc+w/2);acc+=w;
+      // incisal edges parallel to the lower lip (smile arc); behind the canines the curve flattens like the occlusal plane
+      const ax=Math.abs(xc-D.mid),xk=Math.min(ax,xK),arcY=symLo(xk)+(ax>xK?.45*(symLo(ax)-symLo(xK)):0);
+      const yArc=D.inc+D.arc*arcY;let yI=yArc+stepI[i]+(o.i||0);
+      // a single tooth may only drop back onto the arc line (lose its step), never out of the curve
+      if(D.cover!==false&&o.i==null){const b=ext(A.origBot,xc,w,true);if(b!=null&&b>yI)yI=Math.max(yI,Math.min(b,yArc))}
+      yI=Math.min(yI,lo(xc)-.25);
+      // cervical: the patient's own gingival line where the gum shows, otherwise up under the upper lip
+      const t0=ext(A.origTop,xc,w,false),tm=ext(A.origTop,2*D.mid-xc,w,false),t=t0!=null&&tm!=null?(t0+tm)/2:t0,u=up(xc);
+      let yC=gv?(t!=null?t:(A.zY!=null?A.zY+stepZ[i]:u+.3)):Math.min(yI-(i<2?w/.8:i<3?w/.62:w/.55),u-.8);
+      if(D.cover!==false&&t!=null)yC=Math.min(yC,t-.1);
+      yC-=(D.gumLift||0)*(i<3?1:.6)+(o.c||0);
+      yC=Math.min(yC,yI-3.5);
+      if(i===0)Lc=yI-yC;else if(Lc&&o.c==null){const u2=up(xc);yC=Math.min(yC,Math.max(yI-fL[i]*Lc,u2!=null?u2-3:-1e9))}
+      teeth.push({key,fdi:(s<0?10:20)+i+1,s,i,w,xc,yI,yC,ang:T.ang[i]+(o.a||0),sp:shapeFor(i,T),gv});
+    }}
+  // centrals always level with each other
+  const c=teeth.filter(t=>t.i===0&&!(D.ov[t.key]||{}).i);if(c.length===2){const y=Math.min(c[0].yI,c[1].yI);c.forEach(t=>t.yI=y)}
+  return teeth;
+}
+function toothPoly(t,F,n=72){
+  const L=t.yI-t.yC,cy=(t.yI+t.yC)/2,a=t.ang*t.s/DEG,ca=Math.cos(a),sa=Math.sin(a);
+  return outlineN(t.sp,n).map(([x,y])=>{const X=t.s*x*t.w,Y=(y-.5)*L;return F.px(t.xc+X*ca-Y*sa,cy+X*sa+Y*ca)});
+}
+function toothLocal(t,F,x,y){const L=t.yI-t.yC,cy=(t.yI+t.yC)/2,a=t.ang*t.s/DEG,X=t.s*x*t.w,Y=(y-.5)*L;return F.px(t.xc+X*Math.cos(a)-Y*Math.sin(a),cy+X*Math.sin(a)+Y*Math.cos(a))}
+function teethTable(S,A,teeth){
+  return teeth.slice().sort((a,b)=>a.xc-b.xc).map(t=>({fdi:t.fdi,w:t.w,l:t.yI-t.yC,wl:t.w/(t.yI-t.yC),dI:t.i===0?t.yI-A.incY:null}));
+}
+
+/* ---------- canvas helpers ---------- */
+function pathPoly(c,P){c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)c.lineTo(P[i][0],P[i][1]);c.closePath()}
+function polyBox(P,pad=0){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});return{x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad}}
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mixc=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)];
+const mulc=(a,k)=>a.map(v=>clamp(v*k,0,255));
+let NOISE=null;
+function noiseCanvas(){if(NOISE)return NOISE;const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),d=x.createImageData(96,96);
+  let s=12345;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+  for(let i=0;i<d.data.length;i+=4){const v=110+rnd()*36;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);NOISE=c;return c}
+
+/* ---------- photo statistics (exposure + gum color) ---------- */
+function photoStats(S,F){
+  const P=S.photo,poly=maskPoly(S),bb=polyBox(poly,2);
+  const x0=Math.max(0,bb.x|0),y0=Math.max(0,bb.y|0),w=Math.min(P.width-x0,Math.ceil(bb.w)),h=Math.min(P.height-y0,Math.ceil(bb.h));
+  const st={E:1,gum:[196,106,110]};if(w<4||h<4)return st;
+  const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');mx.translate(-x0,-y0);pathPoly(mx,poly);mx.fill();
+  const md=mx.getImageData(0,0,w,h).data,d=P.getContext('2d').getImageData(x0,y0,w,h).data;const ys=[];
+  for(let i=0;i<d.length;i+=16){if(md[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2],Y=(.299*r+.587*g+.114*b)/255,red=(r-(g+b)/2)/255;if(red<.1&&Y>.3)ys.push(Y)}
+  if(ys.length>30){ys.sort((a,b)=>a-b);const p95=ys[Math.floor(ys.length*.95)];st.E=clamp(p95/.86,.8,1.0);const thr=ys[Math.floor(ys.length*.6)];let cb=0,cr=0,n=0;
+    for(let i=0;i<d.length;i+=16){if(md[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2],Y=(.299*r+.587*g+.114*b)/255,red=(r-(g+b)/2)/255;if(red<.1&&Y>=thr){cb+=-.1687*r-.3313*g+.5*b;cr+=.5*r-.4187*g-.0813*b;n++}}if(n>10){st.cb=cb/n;st.cr=cr/n}}
+  const L=S.L;const gs=[];
+  ['zR','zL'].forEach(k=>{if(!L[k])return;const q=F.mm(L[k]);for(let dx=-1;dx<=1;dx+=.5)for(let dy=-1.6;dy<=-.6;dy+=.25){const p=F.px(q[0]+dx,q[1]+dy);const xi=Math.round(p[0]-x0),yi=Math.round(p[1]-y0);if(xi<0||yi<0||xi>=w||yi>=h)continue;const k2=(yi*w+xi)*4;if(md[k2+3]<200)continue;const r=d[k2],g=d[k2+1],b=d[k2+2];if((r-(g+b)/2)/255>.08)gs.push([r,g,b])}});
+  if(gs.length<=6&&S.prof){const Fm=F;S.prof.forEach(pp=>{for(let dy=.5;dy<=1.5;dy+=.5){const q=Fm.mm([pp[0],pp[1]]),p2=Fm.px(q[0],q[1]-dy),xi=Math.round(p2[0]-x0),yi=Math.round(p2[1]-y0);if(xi<0||yi<0||xi>=w||yi>=h)continue;const k2=(yi*w+xi)*4;if(md[k2+3]<200)continue;const r=d[k2],g=d[k2+1],b=d[k2+2],mx=Math.max(r,g,b),sat=(mx-Math.min(r,g,b))/(mx+1),hue=Math.atan2(1.732*(g-b),2*r-g-b)*57.3;if(sat>.2&&hue<17&&hue>-25)gs.push([r,g,b])}})}
+  if(gs.length>6){const a=[0,0,0];gs.forEach(c=>{a[0]+=c[0];a[1]+=c[1];a[2]+=c[2]});st.gum=a.map(v=>v/gs.length)}
+  try{st.bn=photoBlurNoise(P,bb)}catch(e){st.bn={sig:.6,noise:0}}
+  return st;
+}
+
+/* ---------- tooth rendering (local, axis aligned) ---------- */
+function drawToothLocal(t,Wp,Hp,shade,E,dk){
+  const pad=3,cw=Math.ceil(Wp*1.06+2*pad),ch=Math.ceil(Hp+2*pad);
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+  const P=outlineN(t.sp,96).map(([u,v])=>[cw/2+u*Wp,pad+v*Hp]);
+  const chroma=[0,.12,.32,.22,.22][t.i];
+  const body=mulc(mixc(shade[0],shade[1],chroma),E),cerv=mulc(mixc(shade[1],[196,160,120],.12+chroma*.3),E),inc=mulc(mixc(shade[0],[170,182,198],.36),E*.97);
+  const X0=cw/2-Wp/2;
+  x.save();pathPoly(x,P);x.clip();
+  // body: cervical chroma → body → translucent incisal
+  let g=x.createLinearGradient(0,pad,0,pad+Hp);
+  g.addColorStop(0,rgb(mulc(cerv,.9)));g.addColorStop(.18,rgb(cerv));g.addColorStop(.42,rgb(mixc(cerv,body,.8)));g.addColorStop(.6,rgb(body));g.addColorStop(.8,rgb(mixc(body,inc,.35)));g.addColorStop(.93,rgb(inc));g.addColorStop(1,rgb(mulc(inc,.9)));
+  x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  // mamelons / incisal lobes
+  if(t.sp.mam||t.i<2){x.globalAlpha=t.sp.mam?.2:.1;for(const u of[-.24,0,.24]){const cx=cw/2+u*Wp,cy=pad+Hp*.74;x.save();x.translate(cx,cy);x.scale(1,2.4);const rg=x.createRadialGradient(0,0,0,0,0,Wp*.13);rg.addColorStop(0,rgb(mulc(body,1.04)));rg.addColorStop(1,rgb(body,0));x.fillStyle=rg;x.fillRect(-Wp*.2,-Wp*.2,Wp*.4,Wp*.4);x.restore()}x.globalAlpha=1}
+  // convex facial surface: proximal surfaces turn away from the light
+  g=x.createLinearGradient(X0,0,X0+Wp,0);
+  g.addColorStop(0,'rgba(80,55,38,.32)');g.addColorStop(.1,'rgba(80,55,38,.12)');g.addColorStop(.28,'rgba(80,55,38,0)');g.addColorStop(.72,'rgba(80,55,38,0)');g.addColorStop(.88,`rgba(70,48,32,${.18+dk})`);g.addColorStop(1,`rgba(60,40,28,${.5+dk*1.1})`);
+  x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  g=x.createLinearGradient(0,pad,0,pad+Hp*.35);g.addColorStop(0,'rgba(90,55,30,.22)');g.addColorStop(1,'rgba(90,55,30,0)');x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  if(dk>0){x.fillStyle=`rgba(30,20,14,${dk})`;x.fillRect(0,0,cw,ch)}
+  // light reflections on the line angles
+  for(const u of t.sp.hl){const hx=cw/2+(u-.5)*Wp,hy=pad+Hp*.47;x.save();x.translate(hx,hy);x.scale(1,Hp*.34/(Wp*.09));const rg=x.createRadialGradient(0,0,0,0,0,Wp*.09);const a=(t.sp.hl.length>1?.34:.26)*(1-dk*2);rg.addColorStop(0,`rgba(255,255,255,${a})`);rg.addColorStop(.6,`rgba(255,255,255,${a*.35})`);rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(-Wp*.1,-Wp*.1,Wp*.2,Wp*.2);x.restore()}
+  // surface texture + perikymata
+  x.globalCompositeOperation='overlay';x.globalAlpha=.12;x.fillStyle=x.createPattern(noiseCanvas(),'repeat');x.fillRect(0,0,cw,ch);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  x.strokeStyle='rgba(255,255,255,.045)';x.lineWidth=Math.max(.6,Hp*.007);for(let k=1;k<8;k++){const yy=pad+Hp*(.1+k*.065);x.beginPath();x.moveTo(0,yy);x.quadraticCurveTo(cw/2,yy+Hp*.018,cw,yy);x.stroke()}
+  // incisal translucency: let the dark mouth show through the edge
+  x.globalCompositeOperation='destination-out';g=x.createLinearGradient(0,pad+Hp*.78,0,pad+Hp);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(0,0,0,.22)');g.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=g;x.fillRect(0,0,cw,ch);x.globalCompositeOperation='source-over';
+  // opalescent halo on the incisal edge
+  x.save();x.beginPath();x.rect(0,pad+Hp*.9,cw,ch);x.clip();x.strokeStyle='rgba(248,246,240,.38)';x.lineWidth=Math.max(1,Wp*.03);pathPoly(x,P);x.stroke();x.restore();
+  // soft proximal edge
+  x.strokeStyle='rgba(80,55,35,.16)';x.lineWidth=Math.max(1.4,Wp*.06);pathPoly(x,P);x.stroke();
+  x.strokeStyle='rgba(60,40,25,.18)';x.lineWidth=Math.max(.8,Wp*.014);pathPoly(x,P);x.stroke();
+  x.restore();
+  return{c,ox:cw/2,oy:pad+Hp/2};
+}
+
+/* ---------- photoreal tooth layer: per-pixel shading from a height map ---------- */
+function chamferDT(bin,w,h){const INF=1e9,d=new Float32Array(w*h),D2=1.4142;for(let i=0;i<w*h;i++)d[i]=bin[i]?INF:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!d[i])continue;let v=d[i];v=x>0?Math.min(v,d[i-1]+1):1;if(y>0){v=Math.min(v,d[i-w]+1);if(x>0)v=Math.min(v,d[i-w-1]+D2);if(x<w-1)v=Math.min(v,d[i-w+1]+D2)}else v=1;d[i]=v}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!d[i])continue;let v=d[i];v=x<w-1?Math.min(v,d[i+1]+1):1;if(y<h-1){v=Math.min(v,d[i+w]+1);if(x<w-1)v=Math.min(v,d[i+w+1]+D2);if(x>0)v=Math.min(v,d[i+w-1]+D2)}else v=1;d[i]=v}
+  return d}
+function hash2(x,y,s){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=hash2(xi,yi,s),b=hash2(xi+1,yi,s),c=hash2(xi,yi+1,s),d=hash2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const norm3=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+/* how soft and how grainy the photo is around the mouth, so the new teeth can match it */
+function photoBlurNoise(P,bb){const x0=Math.max(0,Math.floor(bb.x)),y0=Math.max(0,Math.floor(bb.y)),w=Math.min(P.width-x0,Math.ceil(bb.w)),h=Math.min(P.height-y0,Math.ceil(bb.h));
+  if(w<12||h<12)return{sig:.6,noise:0};const d=P.getContext('2d',{willReadFrequently:true}).getImageData(x0,y0,w,h).data,N=w*h,Y=new Float32Array(N);for(let i=0;i<N;i++)Y[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  const Yb=boxBlur(Y,w,h,2),Y1=boxBlur(Y,w,h,1),g1=[],rat=[],res=[];
+  for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){const i=y*w+x,a=Math.hypot(Y[i+1]-Y[i-1],Y[i+w]-Y[i-w])/2;g1.push(a)}
+  const sorted=g1.slice().sort((a,b)=>a-b),p97=sorted[Math.floor(sorted.length*.97)],p40=sorted[Math.floor(sorted.length*.4)];
+  for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){const i=y*w+x,a=Math.hypot(Y[i+1]-Y[i-1],Y[i+w]-Y[i-w])/2;if(a>=p97&&a>10){const b=Math.hypot(Yb[i+1]-Yb[i-1],Yb[i+w]-Yb[i-w])/2;if(b>1)rat.push(a/b)}if(a<=p40)res.push(Math.abs(Y[i]-Y1[i]))}
+  rat.sort((a,b)=>a-b);res.sort((a,b)=>a-b);const r=rat.length?rat[Math.floor(rat.length/2)]:2;
+  return{sig:clamp(1.41/Math.sqrt(Math.max(r*r-1,.08)),.45,2.4),noise:clamp((res.length?res[Math.floor(res.length/2)]:0)*1.4826*1.15,0,10)}}
+function blurRGBA(d,w,h,sig){if(sig<.3)return;const r=Math.ceil(sig*2.5),k=[];let ks=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*sig*sig));k.push(v);ks+=v}for(let i=0;i<k.length;i++)k[i]/=ks;
+  const n=w*h,a=new Float32Array(n*4),b=new Float32Array(n*4);for(let i=0;i<n;i++){const al=d[i*4+3]/255;a[i*4]=d[i*4]*al;a[i*4+1]=d[i*4+1]*al;a[i*4+2]=d[i*4+2]*al;a[i*4+3]=d[i*4+3]}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s0=0,s1=0,s2=0,s3=0;for(let j=-r;j<=r;j++){const xx=x+j<0?0:x+j>=w?w-1:x+j,q=(y*w+xx)*4,kk=k[j+r];s0+=a[q]*kk;s1+=a[q+1]*kk;s2+=a[q+2]*kk;s3+=a[q+3]*kk}const o=(y*w+x)*4;b[o]=s0;b[o+1]=s1;b[o+2]=s2;b[o+3]=s3}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let s0=0,s1=0,s2=0,s3=0;for(let j=-r;j<=r;j++){const yy=y+j<0?0:y+j>=h?h-1:y+j,q=(yy*w+x)*4,kk=k[j+r];s0+=b[q]*kk;s1+=b[q+1]*kk;s2+=b[q+2]*kk;s3+=b[q+3]*kk}const o=(y*w+x)*4;
+    if(s3>.5){const al=s3/255;d[o]=s0/al;d[o+1]=s1/al;d[o+2]=s2/al}d[o+3]=s3}}
+function renderTeethLayer(S,teeth,bb,shade,E){
+  const F=S.A.F,pm=F.pxmm,W=bb.w,H=bb.h,lay=new Uint8ClampedArray(W*H*4);
+  const L1=norm3([.05,-.25,1]),Hh=norm3([L1[0],L1[1],L1[2]+1]),flat=L1[2];
+  const dkL=[0,.02,.06,.14,.22],chromaL=[0,.1,.28,.2,.22];
+  let seed=7;
+  for(const t of teeth.slice().sort((a,b)=>b.i-a.i)){seed++;
+    const P=toothPoly(t,F,140).map(p=>[p[0]-bb.x,p[1]-bb.y]),tb=polyBox(P,2);
+    const tx0=Math.max(0,Math.floor(tb.x)),ty0=Math.max(0,Math.floor(tb.y)),tx1=Math.min(W,Math.ceil(tb.x+tb.w)),ty1=Math.min(H,Math.ceil(tb.y+tb.h)),tw=tx1-tx0,th=ty1-ty0;if(tw<3||th<3)continue;
+    const mc=document.createElement('canvas');mc.width=tw;mc.height=th;const mx=mc.getContext('2d',{willReadFrequently:true});mx.translate(-tx0,-ty0);pathPoly(mx,P);mx.fill();
+    const A=mx.getImageData(0,0,tw,th).data,N=tw*th,bin=new Uint8Array(N);for(let i=0;i<N;i++)bin[i]=A[i*4+3]>=128?1:0;
+    const DT=chamferDT(bin,tw,th);
+    const C=toothLocal(t,F,0,.5),Ex=toothLocal(t,F,.5,.5),Ey=toothLocal(t,F,0,1);
+    const ex=[(Ex[0]-C[0])*2,(Ex[1]-C[1])*2],ey=[(Ey[0]-C[0])*2,(Ey[1]-C[1])*2],det=ex[0]*ey[1]-ex[1]*ey[0];if(Math.abs(det)<1e-6)continue;
+    const iv=[ey[1]/det,-ey[0]/det,-ex[1]/det,ex[0]/det],Wpx=Math.hypot(ex[0],ex[1]),Lpx=Math.hypot(ey[0],ey[1]),exu=[ex[0]/Wpx,ex[1]/Wpx];
+    const ox=tx0+bb.x-C[0],oy=ty0+bb.y-C[1],eyu=[ey[0]/Lpx,ey[1]/Lpx];
+    const LX=new Float32Array(N),LY=new Float32Array(N),NB=64,rmn=new Float32Array(NB).fill(9),rmx=new Float32Array(NB).fill(-9);
+    for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const i=y*tw+x;if(!A[i*4+3])continue;const dx=x+ox,dy=y+oy,lx=iv[0]*dx+iv[1]*dy,ly=.5+iv[2]*dx+iv[3]*dy;LX[i]=lx;LY[i]=ly;
+      if(bin[i]){const k=clamp(Math.floor(ly*NB),0,NB-1);if(lx<rmn[k])rmn[k]=lx;if(lx>rmx[k])rmx[k]=lx}}
+    for(let k=0;k<NB;k++)if(rmn[k]>rmx[k]){let j=1;while(j<NB){if(k-j>=0&&rmn[k-j]<=rmx[k-j]){rmn[k]=rmn[k-j];rmx[k]=rmx[k-j];break}if(k+j<NB&&rmn[k+j]<=rmx[k+j]){rmn[k]=rmn[k+j];rmx[k]=rmx[k+j];break}j++}}
+    {const a1=Float32Array.from(rmn),a2=Float32Array.from(rmx),pad=1.2/Wpx;for(let k=0;k<NB;k++){let m1=0,m2=0,n1=0;for(let j=-2;j<=2;j++){const q=clamp(k+j,0,NB-1);m1+=a1[q];m2+=a2[q];n1++}rmn[k]=Math.min(a1[k],m1/n1)-pad;rmx[k]=Math.max(a2[k],m2/n1)+pad}}
+    const body=mulc(mixc(shade[0],shade[1],chromaL[t.i]),E),cerv=mulc(mixc(shade[1],[196,158,118],.12+chromaL[t.i]*.3),E),inc=mulc(mixc(shade[0],[170,180,196],.28),E*.98);
+    const stops=[[0,mulc(cerv,.9)],[.16,cerv],[.42,mixc(cerv,body,.75)],[.62,body],[.8,mixc(body,inc,.3)],[.93,inc],[1.01,mulc(inc,.93)]];
+    const colAt=ly=>{if(ly<=0)return stops[0][1];for(let k=1;k<stops.length;k++)if(ly<=stops[k][0]){const a=stops[k-1],b=stops[k],u=(ly-a[0])/(b[0]-a[0]);return mixc(a[1],b[1],u)}return stops[stops.length-1][1]};
+    const dk=dkL[t.i],mam=t.sp.mam?1:t.i<2?.45:0,s0=1.6*pm,pE=t.i<2?2.8:2.3;
+    for(let y=0;y<th;y++)for(let x=0;x<tw;x++){const i=y*tw+x,a0=A[i*4+3];if(!a0)continue;
+      const lx=LX[i],ly=LY[i],k=clamp(Math.floor(ly*NB),0,NB-1),mid=(rmn[k]+rmx[k])/2,hw=Math.max(.05,(rmx[k]-rmn[k])/2);
+      // labial surface: flat in the middle, rounding into the proximal line angles; cervical bulge, thin incisal edge
+      const u=clamp((lx-mid)/hw,-.999,.999),au=Math.abs(u),zu=Math.pow(1-Math.pow(au,pE),1/pE),dzu=-Math.sign(u)*Math.pow(au,pE-1)*Math.pow(1-Math.pow(au,pE),1/pE-1);
+      const gx=clamp(dzu,-3.5,3.5)*.42; // slope across the width (per px)
+      const gy=(-.06*2*(ly-.3)/.49-.08*(ly>.88?(ly-.88)/.12:0))*0.9; // slope along the length (unitless)
+      const nl=norm3([-gx,-gy,1]),n=[nl[0]*exu[0]+nl[1]*eyu[0],nl[0]*exu[1]+nl[1]*eyu[1],nl[2]];
+      const NL=n[0]*L1[0]+n[1]*L1[1]+n[2]*L1[2],diff=clamp((NL+.9)/(flat+.9),.6,1.05);
+      const NH=Math.max(0,n[0]*Hh[0]+n[1]*Hh[1]+n[2]*Hh[2]),spec=Math.pow(NH,70)*.13+Math.pow(NH,12)*.05;
+      const band=Math.exp(-Math.pow((au-.68)/.1,2))*.1*sstep(.08,.25,ly)*(1-sstep(.7,.92,ly));
+      let c=colAt(ly);const prox=sstep(.6,1,Math.abs(2*lx));if(prox>0)c=mixc(c,cerv,.25*prox);
+      let f=diff*(1+.03*(vnoise((x+tx0)/s0,(y+ty0)/s0,seed)-.5));
+      if(Lpx>55)f*=1+.012*Math.sin(ly*Lpx/(.32*pm)*6.283)*(1-sstep(.45,.8,ly));
+      if(mam&&ly>.58&&ly<.92)f*=1+.035*mam*Math.cos(lx*6*Math.PI)*Math.sin((ly-.58)/.34*Math.PI);
+      f*=1-dk*(.6+.9*sstep(-.1,.5,lx));
+      const hl=255*(spec+band)*(1-dk*1.6);
+      let al=1-.2*sstep(.82,1.0,ly)-.08*sstep(.36,.5,Math.abs(lx))*sstep(.7,1,ly);
+      let r=c[0]*f+hl,g=c[1]*f+hl,b=c[2]*f+hl;
+      if(ly>.86&&DT[i]<1.8){r+=14;g+=14;b+=16;al=Math.max(al,.9)}
+      const a=a0/255*al,o=((y+ty0)*W+(x+tx0))*4,la=lay[o+3]/255,oa=a+la*(1-a);
+      lay[o]=(r*a+lay[o]*la*(1-a))/oa;lay[o+1]=(g*a+lay[o+1]*la*(1-a))/oa;lay[o+2]=(b*a+lay[o+2]*la*(1-a))/oa;lay[o+3]=oa*255}
+  }
+  // match the photo: softness and grain
+  const bn=S.stats.bn||{sig:.6,noise:0};blurRGBA(lay,W,H,Math.sqrt(Math.max(0,bn.sig*bn.sig-.36)));
+  if(bn.noise>.4){let s=12345;const rnd=()=>{s=(Math.imul(s,1103515245)+12345)&0x7fffffff;return s/0x7fffffff};const gauss=()=>{const u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
+    for(let i=0;i<W*H;i++){if(!lay[i*4+3])continue;const nz=gauss()*bn.noise;lay[i*4]+=nz+gauss()*bn.noise*.25;lay[i*4+1]+=nz;lay[i*4+2]+=nz+gauss()*bn.noise*.25}}
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(lay,W,H),0,0);return c}
+
+/* ---------- whitening of remaining teeth inside the mouth ---------- */
+function whitenRegion(ctx,poly,bb,shade,E,amt){
+  const x0=bb.x,y0=bb.y,w=bb.w,h=bb.h;
+  const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');mx.translate(-x0,-y0);pathPoly(mx,poly);mx.fill();
+  const md=mx.getImageData(0,0,w,h).data,id=ctx.getImageData(x0,y0,w,h),d=id.data;
+  const b=mulc(shade[0],E),tY=.299*b[0]+.587*b[1]+.114*b[2],tCb=-.1687*b[0]-.3313*b[1]+.5*b[2],tCr=.5*b[0]-.4187*b[1]-.0813*b[2];
+  for(let i=0;i<d.length;i+=4){const ma=md[i+3]/255;if(ma<=0)continue;
+    const r=d[i],g=d[i+1],bl=d[i+2],Y=.299*r+.587*g+.114*bl,Cb=-.1687*r-.3313*g+.5*bl,Cr=.5*r-.4187*g-.0813*bl,red=(r-(g+bl)/2)/255;
+    const t=ma*amt*sstep(95,150,Y)*(1-sstep(.06,.15,red));if(t<=0)continue;
+    const Y2=Y<tY?Y+(tY-Y)*.5*t:Y,Cb2=Cb+(tCb-Cb)*.65*t,Cr2=Cr+(tCr-Cr)*.65*t;
+    d[i]=clamp(Y2+1.402*Cr2,0,255);d[i+1]=clamp(Y2-.34414*Cb2-.71414*Cr2,0,255);d[i+2]=clamp(Y2+1.772*Cb2,0,255)}
+  ctx.putImageData(id,x0,y0);
+}
+
+/* ---------- lower-lip lift (hide lower teeth) ---------- */
+function lipLift(A,teeth){
+  const byX=teeth.slice().sort((a,b)=>a.xc-b.xc);if(!byX.length||!A.loMm)return null;
+  const xa=byX[0].xc-byX[0].w/2,xb=byX[byX.length-1].xc+byX[byX.length-1].w/2,st=.4,xs=[],env=[];
+  for(let x=xa;x<=xb+1e-6;x+=st){let y=null;for(const t of byX){const d=Math.abs(x-t.xc);if(d<=t.w/2){const yy=t.yI-(d>t.w*.36?(t.i<2?.35:.7)*sstep(t.w*.36,t.w*.5,d):0);y=y==null?yy:Math.max(y,yy)}}xs.push(x);env.push(y)}
+  for(let i=0;i<env.length;i++)if(env[i]==null)env[i]=env[i-1]??env.find(v=>v!=null);
+  const gs=(a,sg)=>{const r=Math.ceil(2.5*sg/st),o=[];for(let i=0;i<a.length;i++){let t=0,ws=0;for(let j=-r;j<=r;j++){const k=clamp(i+j,0,a.length-1),w=Math.exp(-((j*st)**2)/(2*sg*sg));t+=a[k]*w;ws+=w}o.push(t/ws)}return o};
+  const envS=gs(env,1.2),L=gs(xs.map((x,i)=>{const lo=yAtX(A.loMm,x),tp=sstep(xa,xa+3,x)*(1-sstep(xb-3,xb,x));return clamp(lo-(envS[i]+.45),0,2.5)*tp}),1.4);
+  if(Math.max(...L)<.08)return null;
+  return{xa,xb,at:x=>x<=xa||x>=xb?0:yAtX(xs.map((v,i)=>[v,L[i]]),x)}}
+function liftLine(pts,F,lift){return pts.map(p=>{const m=F.mm(p),l=lift.at(m[0]);return l>0?F.px(m[0],m[1]-l):p})}
+function warpLowerLip(ac,P,F,A,lift){
+  const H=8,pm=F.pxmm,cs=[];for(const x of[lift.xa,lift.xb])for(const y of[yAtX(A.loMm,x)-3,yAtX(A.loMm,x)+H+.5])cs.push(F.px(x,y));
+  for(let x=lift.xa;x<=lift.xb;x+=1){const lo=yAtX(A.loMm,x);cs.push(F.px(x,lo-3),F.px(x,lo+H+.5))}
+  const b=polyBox(cs,2),x0=Math.max(0,Math.floor(b.x)),y0=Math.max(0,Math.floor(b.y)),x1=Math.min(P.width,Math.ceil(b.x+b.w)),y1=Math.min(P.height,Math.ceil(b.y+b.h)),w=x1-x0,h=y1-y0;if(w<2||h<2)return null;
+  const src=P.getContext('2d').getImageData(x0,y0,w,h),sd=src.data,out=ac.getImageData(x0,y0,w,h),od=out.data;
+  const smp=(fx,fy,k)=>{fx-=x0;fy-=y0;const ix=clamp(Math.floor(fx),0,w-2),iy=clamp(Math.floor(fy),0,h-2),ax=clamp(fx-ix,0,1),ay=clamp(fy-iy,0,1),i=(iy*w+ix)*4+k;return(sd[i]*(1-ax)+sd[i+4]*ax)*(1-ay)+(sd[i+w*4]*(1-ax)+sd[i+w*4+4]*ax)*ay};
+  for(let py=0;py<h;py++)for(let px=0;px<w;px++){const m=F.mm([px+x0+.5,py+y0+.5]),l=lift.at(m[0]);if(l<=.02)continue;const lo=yAtX(A.loMm,m[0]),y=m[1];if(y<lo-l-.6||y>lo+H)continue;
+    const ys=y<lo-l?y:lo+H-(lo+H-y)*H/(H+l),q=F.px(m[0],ys);const i=(py*w+px)*4;
+    // a soft 0.6 mm band above the lifted edge blends into what is already there
+    const a=y<lo-l?0:sstep(0,.35,y-(lo-l));if(a<=0)continue;for(let k=0;k<3;k++)od[i+k]=od[i+k]*(1-a)+smp(q[0]-.5,q[1]-.5,k)*a}
+  ac.putImageData(out,x0,y0);return{x:x0,y:y0,w,h}}
+
+/* ---------- full composite: S.after = photo + designed smile ---------- */
+function renderAfter(S){
+  const A=S.A,F=A.F,D=S.D,poly=maskPoly(S),P=S.photo,pm=F.pxmm;
+  if(!S.after||S.after.width!==P.width||S.after.height!==P.height){S.after=document.createElement('canvas');S.after.width=P.width;S.after.height=P.height;S.after.getContext('2d').drawImage(P,0,0);S._abb=null}
+  const ac=S.after.getContext('2d');
+  if(S._abb)ac.drawImage(P,S._abb.x,S._abb.y,S._abb.w,S._abb.h,S._abb.x,S._abb.y,S._abb.w,S._abb.h);
+  const teeth=S.teeth=genTeeth(S,A);
+  const allP=poly.concat(...teeth.map(t=>toothPoly(t,F,24)));
+  let bb=polyBox(allP,Math.ceil(3*pm));bb={x:Math.max(0,Math.floor(bb.x)),y:Math.max(0,Math.floor(bb.y))};
+  const b2=polyBox(allP,Math.ceil(3*pm));bb.w=Math.min(P.width-bb.x,Math.ceil(b2.x+b2.w-bb.x));bb.h=Math.min(P.height-bb.y,Math.ceil(b2.y+b2.h-bb.y));
+  S._abb=bb;
+  // hiding the lower teeth: first bring the lower lip up toward the new incisal edges (≤2.5 mm),
+  // so only a thin natural shadow is left between the teeth and the lip
+  // lower teeth: 'shade' = kept, matched to the shade and set back in the upper teeth's shadow (default);
+  // 'hide' = lower lip brought up + dark cavity; 'keep' = untouched photo
+  const lowMode=D.hideLower===false?'keep':(D.lower||'design');S.lowTeeth=lowMode==='design'?genLowerTeeth(S,A,D,teeth):[];
+  const lift=lowMode==='hide'?lipLift(A,teeth):null;
+  if(lift){const wb=warpLowerLip(ac,P,F,A,lift);if(wb){const x0=Math.min(bb.x,wb.x),y0=Math.min(bb.y,wb.y);S._abb={x:x0,y:y0,w:Math.max(bb.x+bb.w,wb.x+wb.w)-x0,h:Math.max(bb.y+bb.h,wb.y+wb.h)-y0}}}
+  const polyC=lift?(()=>{const c=lipCtrl(S);return spline(c.up).concat(liftLine(spline(c.lo),F,lift).slice(1,-1).reverse())})():poly;
+  if(!S.stats)S.stats=photoStats(S,F);
+  const E=S.stats.E*(1+D.bright/100),gum=S.stats.gum;let shade=SHADES[D.shade]||SHADES.BL2;if(S.stats.cb!=null)shade=shade.map(c=>tintTo(c,S.stats.cb,S.stats.cr,.18));
+  if(D.whiten)whitenRegion(ac,polyC,bb,shade,E,.9);
+  ac.save();pathPoly(ac,polyC);ac.clip();
+  const byX=teeth.slice().sort((a,b)=>a.xc-b.xc);
+  const dark=[22,13,14];
+  // dark oral cavity behind the new teeth: from the contact points down to the lower lip, so the incisal embrasures
+  // and anything of the old/lower teeth below the new edges reads as mouth darkness (the teeth are painted over it)
+  if(lowMode==='shade'||lowMode==='design'){
+    // lower silhouette of the new teeth (incisal edges + incisal embrasures), from the outlines themselves
+    const st=.2,bins=new Map();teeth.forEach(t=>toothPoly(t,F,120).forEach(p=>{const m=F.mm(p),k=Math.round(m[0]/st);const v=bins.get(k);if(v==null||m[1]>v)bins.set(k,m[1])}));
+    const ks=[...bins.keys()].sort((a,b)=>a-b);let envM=[];for(let k=ks[0];k<=ks[ks.length-1];k++){const v=bins.get(k);if(v!=null)envM.push([k*st,v])}
+    const envI=envM.map(([x,y])=>F.px(x,y));
+    const lc=lipCtrl(S),lowP=spline(lc.lo);
+    // below the new edges: the patient's own lower teeth / mouth, a little darker and in the shadow the upper teeth cast
+    const polyS=[S.L.cR,...envI,S.L.cL,...lowP.slice().reverse()];
+    ac.save();pathPoly(ac,polyS);ac.clip();
+    const lowT=S.lowTeeth;
+    if(lowMode==='design'&&lowT.length){
+      // oral cavity behind the new lower teeth
+      ac.globalCompositeOperation='multiply';ac.fillStyle=rgb([118,84,88]);ac.fillRect(bb.x,bb.y,bb.w,bb.h);ac.globalCompositeOperation='source-over';
+      // lower gingiva: papillae and the band under the cervical margins, keeping the patient's own gum texture where it shows
+      const G2=document.createElement('canvas');G2.width=bb.w;G2.height=bb.h;const g2=G2.getContext('2d');g2.translate(-bb.x,-bb.y);g2.fillStyle='#000';
+      const lx=lowT.slice().sort((a,b)=>a.xc-b.xc),zz=[];
+      lx.forEach((t,j)=>{zz.push(toothLocal(t,F,-.5,.12),toothLocal(t,F,0,.03),toothLocal(t,F,.5,.12));const n=lx[j+1];if(n&&Math.abs(n.xc-t.xc)<t.w+n.w){const xb=(t.xc+t.s*t.w/2+n.xc-n.s*n.w/2)/2;const tip=Math.min(t.yC-(t.yC-t.yI)*.42,n.yC-(n.yC-n.yI)*.42);zz.push(F.px(xb,tip))}});
+      zz.sort((p,q)=>F.mm(p)[0]-F.mm(q)[0]);
+      const bot=lx.map(t=>F.px(t.xc,t.yC+4)).reverse();pathPoly(g2,[...zz,...bot]);g2.fill();
+      {const gd=g2.getImageData(0,0,bb.w,bb.h),g=gd.data,pd=P.getContext('2d').getImageData(bb.x,bb.y,bb.w,bb.h).data;let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+        for(let i=0;i<g.length;i+=4){if(!g[i+3])continue;const r=pd[i],gr=pd[i+1],bl=pd[i+2],Y=.299*r+.587*gr+.114*bl,red=(r-(gr+bl)/2)/255;
+          const f=Math.max(sstep(80,135,Y)*(1-sstep(.05,.14,red)),1-sstep(30,80,Y));const kk=1+(rnd()-.5)*.06;
+          g[i]=clamp(gum[0]*kk,0,255);g[i+1]=clamp(gum[1]*kk,0,255);g[i+2]=clamp(gum[2]*kk,0,255);g[i+3]=g[i+3]*f}
+        g2.putImageData(gd,0,0);ac.drawImage(G2,bb.x,bb.y)}
+      ac.drawImage(renderTeethLayer(S,lowT,bb,shade,E*.94),bb.x,bb.y);
+      // thin gingival margin
+      lowT.forEach(t=>{const P2=outlineN(t.sp,96).filter(([x,y])=>y<.2).sort((a,b)=>a[0]-b[0]).map(([x,y])=>toothLocal(t,F,x,y));if(P2.length<3)return;ac.strokeStyle=rgb(gum,.55);ac.lineWidth=Math.max(1,.25*pm);ac.lineJoin='round';ac.beginPath();P2.forEach((p,i)=>i?ac.lineTo(...p):ac.moveTo(...p));ac.stroke()})}
+    const des=lowMode==='design';
+    const gS=ac.createLinearGradient(...F.px(D.mid,D.inc),...F.px(D.mid,Math.max(D.inc+2,A.loY)));gS.addColorStop(0,rgb(des?[150,126,126]:[140,114,114]));gS.addColorStop(.45,rgb(des?[214,200,198]:[192,170,168]));gS.addColorStop(1,rgb(des?[232,222,220]:[212,196,194]));
+    ac.globalCompositeOperation='multiply';ac.fillStyle=gS;ac.fillRect(bb.x,bb.y,bb.w,bb.h);ac.globalCompositeOperation='source-over';
+    const O=1e4;ac.shadowColor='rgba(28,12,14,.6)';ac.shadowBlur=Math.max(2,1.0*pm);ac.shadowOffsetX=O;ac.strokeStyle='#000';ac.lineWidth=Math.max(2,.8*pm);ac.lineJoin='round';ac.lineCap='round';
+    ac.beginPath();envI.forEach((p,i)=>{const q=[p[0]+F.v[0]*.3*pm-O,p[1]+F.v[1]*.3*pm];i?ac.lineTo(...q):ac.moveTo(...q)});ac.stroke();ac.restore()}
+    // behind the incisal third (seen through the translucent edge) the mouth is dark, not the old teeth
+    teeth.forEach(t=>{const tp=toothPoly(t,F,48),g=ac.createLinearGradient(...toothLocal(t,F,0,.62),...toothLocal(t,F,0,1));g.addColorStop(0,'rgba(60,30,34,0)');g.addColorStop(1,rgb([60,30,34]));
+      ac.save();pathPoly(ac,tp);ac.clip();ac.globalCompositeOperation='multiply';ac.fillStyle=g;ac.fillRect(bb.x,bb.y,bb.w,bb.h);ac.restore()});
+  if(lowMode==='hide'){const env=[];byX.forEach(t=>{const yc=Math.min(t.sp.hc,t.sp.hcm)-.04;env.push(toothLocal(t,F,-.5,yc),toothLocal(t,F,0,.9),toothLocal(t,F,.5,yc))});env.sort((p,q)=>F.mm(p)[0]-F.mm(q)[0]);
+    const lc=lipCtrl(S),lowP=lift?liftLine(spline(lc.lo),F,lift):spline(lc.lo);const polyH=[S.L.cR,...env,S.L.cL,...lowP.slice().reverse()];
+    const yTop=A.incY,yBot=A.loY,g0=ac.createLinearGradient(...F.px(D.mid,yTop),...F.px(D.mid,yBot+1));g0.addColorStop(0,rgb([52,26,30]));g0.addColorStop(.55,rgb([70,34,38]));g0.addColorStop(1,rgb([112,56,58]));
+    ac.save();ac.filter=`blur(${Math.max(.5,.22*pm).toFixed(1)}px)`;ac.globalCompositeOperation='multiply';ac.fillStyle=g0;pathPoly(ac,polyH);ac.fill();ac.fill();ac.restore()}
+  const softStroke=(pts,col,w,blur)=>{const O=1e4;ac.save();ac.shadowColor=col;ac.shadowBlur=blur;ac.shadowOffsetX=O;ac.strokeStyle='#000';ac.lineWidth=w;ac.lineCap='round';ac.lineJoin='round';ac.beginPath();pts.forEach((p,i)=>i?ac.lineTo(p[0]-O,p[1]):ac.moveTo(p[0]-O,p[1]));ac.stroke();ac.restore()};
+  // dark oral cavity just under the incisal edges (thicker where the old teeth were longer than the design)
+  const ext=Math.max(0,A.incY-D.inc),e=.24;
+  byX.forEach(t=>{const pts=[];for(let k=0;k<=8;k++)pts.push(toothLocal(t,F,-.46+k*.115,.995));const ob=A.origBot?Math.max(A.origBot(t.xc-t.w*.3)??-1e9,A.origBot(t.xc)??-1e9,A.origBot(t.xc+t.w*.3)??-1e9):-1e9;const ee=lowMode==='design'?e*.8:e+(ob>-1e8?Math.max(0,ob-t.yI)*1.05:(t.i<2?ext:t.i<3?ext*.6:0));
+    ac.strokeStyle=rgb(dark,[.58,.5,.3,.2,.15][t.i]*(lowMode==='design'?.55:1));ac.lineWidth=2*ee*pm;ac.lineCap='round';ac.lineJoin='round';ac.beginPath();pts.forEach((p,i)=>i?ac.lineTo(...p):ac.moveTo(...p));ac.stroke();
+    softStroke(pts.map(p=>[p[0]+F.v[0]*ee*pm,p[1]+F.v[1]*ee*pm]),rgb(dark,.28),ee*pm,.8*pm)});
+  // papillae (gum between teeth) and incisal embrasures (dark)
+  const G=document.createElement('canvas');G.width=bb.w;G.height=bb.h;const gc=G.getContext('2d');gc.translate(-bb.x,-bb.y);
+  for(let j=0;j<byX.length-1;j++){const a=byX[j],b=byX[j+1];if(Math.abs(a.xc-b.xc)>a.w+b.w)continue;
+    const xb=(a.xc+a.w/2+b.xc-b.w/2)/2,hi=Math.max(a.i,b.i);
+    const top=Math.min(a.yC,b.yC),bot=Math.min(a.yI,b.yI),len=bot-Math.max(a.yC,b.yC);
+    const tipY=Math.max(a.yC,b.yC)+len*[.46,.42,.38,.34,.32][hi],topY=top-1.2;
+    const pa=F.px(xb-a.w*.45,topY),pb=F.px(xb+b.w*.45,topY),pt=F.px(xb,tipY);
+    const gg=gc.createLinearGradient(...F.px(xb,topY),...pt);gg.addColorStop(0,'rgba(0,0,0,1)');gg.addColorStop(.85,'rgba(0,0,0,1)');gg.addColorStop(1,'rgba(0,0,0,.8)');
+    gc.fillStyle=gg;gc.beginPath();gc.moveTo(...pa);gc.lineTo(...pb);gc.lineTo(...pt);gc.closePath();gc.fill();
+    const cY=Math.max(a.yC,b.yC)+len*[.8,.74,.62,.55,.5][hi];
+    if(lowMode!=='shade'){ac.fillStyle=rgb(dark,hi>=2?.4:.72);ac.beginPath();ac.moveTo(...F.px(xb,cY));ac.lineTo(...F.px(xb-a.w*.5,bot-.05));ac.lineTo(...F.px(xb+b.w*.5,bot-.05));ac.closePath();ac.fill()}}
+  // the papilla shape only replaces pixels that are tooth-coloured or dark gaps in the photo, with a lighter tip
+  {const gd=gc.getImageData(0,0,bb.w,bb.h),g=gd.data,pd=P.getContext('2d').getImageData(bb.x,bb.y,bb.w,bb.h).data;let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let i=0;i<g.length;i+=4){const al=g[i+3]/255;if(al<=0)continue;const r=pd[i],gr=pd[i+1],bl=pd[i+2],Y=.299*r+.587*gr+.114*bl,red=(r-(gr+bl)/2)/255;
+      const f=Math.max(sstep(80,135,Y)*(1-sstep(.05,.14,red)),1-sstep(30,80,Y));const k=1+(rnd()-.5)*.06;
+      g[i]=clamp(gum[0]*k*1.02,0,255);g[i+1]=clamp(gum[1]*k,0,255);g[i+2]=clamp(gum[2]*k,0,255);g[i+3]=255*al*f}
+    gc.putImageData(gd,0,0);ac.drawImage(G,bb.x,bb.y)}
+  // teeth (photoreal layer)
+  ac.drawImage(renderTeethLayer(S,teeth,bb,shade,E),bb.x,bb.y);
+  // free gingival margin over the cervical outline
+  teeth.forEach(t=>{const P2=outlineN(t.sp,96).filter(([x,y])=>y<.26).sort((a,b)=>a[0]-b[0]).map(([x,y])=>toothLocal(t,F,x,y));if(P2.length<3)return;
+    softStroke(P2,rgb(gum,.7),Math.max(1,.32*pm),Math.max(1,.25*pm));
+    ac.strokeStyle='rgba(110,40,40,.22)';ac.lineWidth=Math.max(.6,.1*pm);ac.beginPath();P2.forEach((p,i)=>{const q=[p[0]+F.v[0]*.28*pm,p[1]+F.v[1]*.28*pm];i?ac.lineTo(...q):ac.moveTo(...q)});ac.stroke()});
+  // lip shadow + buccal corridors
+  const c=lipCtrl(S),up=spline(c.up);
+  softStroke(up,'rgba(20,8,8,.42)',Math.min(1.1*pm,A.smileW*.025*pm+2),Math.min(1.5*pm,A.smileW*.035*pm+2));
+  [S.L.cR,S.L.cL].filter(p=>p[0]>2&&p[0]<P.width-3).forEach(p=>{const r=A.smileW*.2*pm,g2=ac.createRadialGradient(p[0],p[1],0,p[0],p[1],r);g2.addColorStop(0,'rgba(18,8,8,.75)');g2.addColorStop(.5,'rgba(18,8,8,.3)');g2.addColorStop(1,'rgba(18,8,8,0)');ac.fillStyle=g2;ac.fillRect(p[0]-r,p[1]-r,2*r,2*r)});
+  ac.restore();
+  return S.after;
+}
+function tintTo(c,cb,cr,k){const Y=.299*c[0]+.587*c[1]+.114*c[2],Cb=-.1687*c[0]-.3313*c[1]+.5*c[2],Cr=.5*c[0]-.4187*c[1]-.0813*c[2];const Cb2=Cb+(cb-Cb)*k,Cr2=Cr+(cr-Cr)*k;return[Y+1.402*Cr2,Y-.34414*Cb2-.71414*Cr2,Y+1.772*Cb2].map(v=>clamp(v,0,255))}
+const mid2=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+
+/* ---------- convenience: recompute everything from state ---------- */
+function prepare(S){S.A=analyze(S);S.stats=null;return S.A}
+
+/* ================= automatic landmark detection (local image analysis, no network) =================
+   Finds the smile (bright low-chroma teeth band framed by red lips), the pupils (dark round blobs with bright sclera on both sides,
+   symmetric above the smile), the facial midline (mirror symmetry of the nose/philtrum band), then the dental points from
+   interproximal valleys and tooth edges at full resolution. Every point gets a confidence 0..1. `prior` (optional) = rough
+   points from Claude, used to choose between candidates and as a fallback. */
+function autoDetect(P,prior){
+  const out={L:{},conf:{},ok:false,msg:''};
+  const sc=Math.min(1,900/Math.max(P.width,P.height)),w=Math.max(8,Math.round(P.width*sc)),h=Math.max(8,Math.round(P.height*sc)),N=w*h;
+  const ac=document.createElement('canvas');ac.width=w;ac.height=h;const ax=ac.getContext('2d',{willReadFrequently:true});ax.imageSmoothingQuality='high';ax.drawImage(P,0,0,w,h);
+  const px=ax.getImageData(0,0,w,h).data;
+  const Y=new Float32Array(N),Cr=new Float32Array(N),Cb=new Float32Array(N),Sa=new Float32Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2];Y[i]=.299*r+.587*g+.114*b;Cr[i]=.5*r-.4187*g-.0813*b;Cb[i]=-.1687*r-.3313*g+.5*b;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);Sa[i]=(mx-mn)/(mx+1)}
+  const pri=prior?Object.fromEntries(Object.entries(prior).filter(([k,v])=>v).map(([k,v])=>[k,[v[0]*sc,v[1]*sc]])):null;
+  // ---- 1. teeth candidates: bright, low chroma, clearly less red than their surroundings
+  const ys=[];for(let y=Math.round(h*.08);y<h*.96;y+=2)for(let x=Math.round(w*.08);x<w*.92;x+=2)ys.push(Y[y*w+x]);ys.sort((a,b)=>a-b);
+  const p99=ys[Math.floor(ys.length*.995)]||255;
+  const rL=Math.max(3,Math.round(w*.035)),CrL=boxBlur(Cr,w,h,rL),YL=boxBlur(Y,w,h,rL),SaL=boxBlur(Sa,w,h,rL);
+  const tooth=new Uint8Array(N);
+  const rB=Math.max(6,Math.round(w*.11)),CrB=boxBlur(Cr,w,h,rB),YB=boxBlur(Y,w,h,rB),SaB=boxBlur(Sa,w,h,rB);
+  for(let i=0;i<N;i++){if(!(Sa[i]<.42&&Cr[i]<20&&Y[i]>Math.max(55,.38*p99)))continue;
+    if((Sa[i]<.88*SaL[i]+.02&&Cr[i]<CrL[i]-5&&Y[i]>.92*YL[i])||(Sa[i]<.85*SaB[i]+.02&&Cr[i]<CrB[i]-6&&Y[i]>1.02*YB[i]))tooth[i]=1}
+  const r=Math.max(1,Math.round(w/320));
+  const closed=morph(morph(tooth,w,h,r,1),w,h,r,0);
+  const{lab,comps:raw}=components(closed,w,h,Math.max(30,N*.00025));
+  // teeth separated by dark contacts or a diastema form one dentition: merge blobs that sit side by side on the same band
+  const okMerge=(G,c,hg,hc,ov,gap)=>{const hr=Math.max(hg,hc)/Math.min(hg,hc),dc=Math.abs((G.y0+G.y1)/2-(c.y0+c.y1)/2),W2=Math.max(G.x1,c.x1)-Math.min(G.x0,c.x0);
+    return ov>=.35*Math.min(hc,hg)&&gap<=.6*Math.max(hc,hg)&&gap<=.06*w&&hr<2.6&&dc<.45*Math.max(hg,hc)&&W2<.8*w&&c.n<6*G.n+1e9*0};
+  const comps=[];raw.slice().sort((a,b)=>b.n-a.n).forEach(c=>{const hc=c.y1-c.y0+1;let g=null;
+    for(const G of comps){const hg=G.y1-G.y0+1,ov=Math.min(G.y1,c.y1)-Math.max(G.y0,c.y0),gap=Math.max(G.x0,c.x0)-Math.min(G.x1,c.x1);if(okMerge(G,c,hg,hc,ov,gap)){g=G;break}}
+    if(g){g.x0=Math.min(g.x0,c.x0);g.x1=Math.max(g.x1,c.x1);g.y0=Math.min(g.y0,c.y0);g.y1=Math.max(g.y1,c.y1);g.n+=c.n;g.ids.add(c.id)}else comps.push({...c,ids:new Set([c.id])})});
+  // a second pass lets groups that grew sideways absorb their neighbours
+  for(let pass=0;pass<2;pass++)for(let i=0;i<comps.length;i++)for(let j=comps.length-1;j>i;j--){const G=comps[i],c=comps[j];const hc=c.y1-c.y0+1,hg=G.y1-G.y0+1,ov=Math.min(G.y1,c.y1)-Math.max(G.y0,c.y0),gap=Math.max(G.x0,c.x0)-Math.min(G.x1,c.x1);
+    if(okMerge(G,c,hg,hc,ov,gap)){G.x0=Math.min(G.x0,c.x0);G.x1=Math.max(G.x1,c.x1);G.y0=Math.min(G.y0,c.y0);G.y1=Math.max(G.y1,c.y1);G.n+=c.n;c.ids.forEach(v=>G.ids.add(v));comps.splice(j,1)}}
+  if(!comps.length){out.msg='no-teeth';return out}
+  const clampBox=(x0,x1,y0,y1)=>[Math.max(0,Math.round(x0)),Math.min(w-1,Math.round(x1)),Math.max(0,Math.round(y0)),Math.min(h-1,Math.round(y1))];
+  const meanBand=(ch,x0,x1,y0,y1)=>{let s=0,n=0;[x0,x1,y0,y1]=clampBox(x0,x1,y0,y1);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){s+=ch[y*w+x];n++}return n?s/n:0};
+  const fracBand=(f,x0,x1,y0,y1)=>{let s=0,n=0;[x0,x1,y0,y1]=clampBox(x0,x1,y0,y1);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){s+=f(y*w+x)?1:0;n++}return n?s/n:0};
+  // ---- 2. pupils for a given mouth candidate: dark round blobs with bright sclera both sides, symmetric above the smile
+  const eyeCache=new Map();
+  const eyesFor=c=>{if(eyeCache.has(c.id))return eyeCache.get(c.id);const bw=c.bw,rb=Math.max(1,Math.round(.065*bw));
+    if(!eyesFor.blur||eyesFor.rb!==rb){eyesFor.blur=boxBlur(Y,w,h,rb);eyesFor.rb=rb}const Yb=eyesFor.blur;
+    const yb=(x,y)=>Yb[clamp(Math.round(y),0,h-1)*w+clamp(Math.round(x),0,w-1)];
+    const ex0=Math.max(1,Math.round(c.cx-1.6*bw)),ex1=Math.min(w-2,Math.round(c.cx+1.6*bw)),ey0=Math.max(1,Math.round(c.cy-2.6*bw)),ey1=Math.max(1,Math.round(c.cy-.6*bw));
+    const st=Math.max(1,Math.round(rb*.8)),cands=[];
+    for(let y=ey0;y<ey1;y+=st)for(let x=ex0;x<ex1;x+=st){const v=yb(x,y);let isMin=true;for(let dy=-2;dy<=2&&isMin;dy++)for(let dx=-2;dx<=2;dx++){if((dx||dy)&&yb(x+dx*st,y+dy*st)<v){isMin=false;break}}
+      if(!isMin)continue;const d2=.25*bw,L=yb(x-d2,y),R=yb(x+d2,y),B=yb(x,y+.2*bw);cands.push({x,y,v,like:(Math.min(L,R)-v)+.4*(B-v)})}
+    cands.sort((a,b)=>b.like-a.like);const top=cands.slice(0,30);let pair=null;
+    for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++){const a=top[i],b=top[j];if(b.x<=a.x)continue;const sep=b.x-a.x;
+      if(sep<.85*bw||sep>2.5*bw)continue;const dy=Math.abs(a.y-b.y);if(dy>.16*sep)continue;const mid=(a.x+b.x)/2;
+      const ratio=(c.cy-(a.y+b.y)/2)/sep;if(ratio<.7||ratio>1.7)continue;
+      let sc2=a.like+b.like-120*dy/sep-100*Math.abs(mid-c.cx)/sep-60*Math.abs(ratio-1.1);
+      if(pri&&pri.pR&&pri.pL){const pd=(Math.hypot(a.x-pri.pR[0],a.y-pri.pR[1])+Math.hypot(b.x-pri.pL[0],b.y-pri.pL[1]))/sep;sc2+=120*Math.max(0,1-pd*2)}
+      if(!pair||sc2>pair.s)pair={a,b,s:sc2}}
+    eyeCache.set(c.id,pair);return pair};
+  const scored=[];
+  for(const c of comps){const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,asp=bw/bh,fill=c.n/(bw*bh),cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;
+    if(bw<w*.035||bw>w*.85)continue;
+    const xa=c.x0+.22*bw,xb=c.x1-.22*bw,band=Math.max(2,.3*bh);
+    const crS=meanBand(Cr,xa,xb,c.y0-1.7*bh,c.y0-1.1*bh);
+    const isLip=i=>Cr[i]>16&&Cr[i]>crS+3&&Cb[i]>-34&&Y[i]>35&&Sa[i]>.1;
+    const la=fracBand(isLip,xa,xb,c.y0-band,c.y0-1),lb=fracBand(isLip,xa,xb,c.y1+1,c.y1+band*1.3);
+    const lipS=Math.min(la,lb)*1.4+(la+lb)*.5;
+    const sA=asp<1.4?asp/1.4-.3:asp>9?Math.max(0,1-(asp-9)/4):1;
+    const sF=fill<.25?fill/.25:fill>.93?Math.max(0,1-(fill-.93)*12):1;
+    const sP=1-Math.min(1,Math.abs(cx/w-.5)*1.6)+(cy/h>.3&&cy/h<.95?.3:-.5);
+    const sS=bw/w<.06?bw/w/.06:1;
+    const isSkin=i=>Cr[i]>5&&Cr[i]<48&&Cb[i]>-44&&Cb[i]<3&&Y[i]>40&&Sa[i]>.05&&Sa[i]<.62;
+    const skinS=(fracBand(isSkin,c.x0-.5*bw,c.x0-.12*bw,cy-.25*bw,cy+.25*bw)+fracBand(isSkin,c.x1+.12*bw,c.x1+.5*bw,cy-.25*bw,cy+.25*bw)+fracBand(isSkin,cx-.25*bw,cx+.25*bw,c.y0-.6*bw,c.y0-.3*bw)+fracBand(isSkin,cx-.25*bw,cx+.25*bw,c.y1+.35*bw,c.y1+.6*bw))/4;
+    let nv=0;{const yy=Math.round(cy),row=[];for(let x=c.x0;x<=c.x1;x++){let t=0;for(let d=-2;d<=2;d++)t+=Y[clamp(yy+d,0,h-1)*w+x];row.push(t/5)}nv=findValleys(gsmooth(row,1),Math.max(3,Math.round(bw/14))).filter(v=>v.prom>4).length}
+    const tex=Math.min(nv,6)/6;
+    let score=(3*lipS+2*tex+sA+sF+sP+sS)*(.45+.55*skinS)+3*tex*Math.min(1,bw/(.25*w))*Math.min(1,lipS);
+    if(pri&&pri.cR&&pri.cL){const mc=[(pri.cR[0]+pri.cL[0])/2,(pri.cR[1]+pri.cL[1])/2],mw=Math.abs(pri.cL[0]-pri.cR[0])||bw;score+=3*Math.max(0,1-Math.hypot(cx-mc[0],cy-mc[1])/(.6*mw))}
+    scored.push({...c,bw,bh,cx,cy,score,lipS,tex,skinS})}
+  scored.sort((a,b)=>b.score-a.score);
+  let best=null;
+  for(const c of scored.slice(0,5)){const pr=eyesFor(c);c.eyeS=pr?clamp(pr.s/220,0,1.5):0;c.total=c.score+4*c.eyeS;(out.dbg=out.dbg||[]).push({x0:c.x0/sc|0,y0:c.y0/sc|0,x1:c.x1/sc|0,y1:c.y1/sc|0,score:+c.score.toFixed(2),lipS:+c.lipS.toFixed(2),tex:+c.tex.toFixed(2),skin:+c.skinS.toFixed(2),eyeS:+c.eyeS.toFixed(2)});if(!best||c.total>best.total)best=c}
+  if(!best||best.lipS<.12){out.msg='no-smile';return out}
+  const T=best,confMouth=clamp(T.lipS*.6+T.tex*.4,.25,1);
+  {const bh0=T.y1-T.y0+1,cy0=(T.y0+T.y1)/2,lim=Math.round(.035*w),maxExt=.3*(T.x1-T.x0+1);for(const s2 of[-1,1]){let x=s2<0?T.x0:T.x1,miss=0;const xs0=x;while(miss<lim&&Math.abs(x-xs0)<maxExt){x+=s2;if(x<0||x>=w)break;let hit=false;for(let y=Math.round(cy0-.45*bh0);y<=cy0+.45*bh0;y++){if(y>=0&&y<h&&tooth[y*w+x]){hit=true;break}}if(hit){miss=0;if(s2<0)T.x0=x;else T.x1=x;const id=lab[Math.round(cy0)*w+x];}else miss++}}
+    for(let i=0;i<N;i++){const x=i%w,y=(i-x)/w;if(tooth[i]&&lab[i]&&x>=T.x0&&x<=T.x1&&y>=T.y0-.2*bh0&&y<=T.y1+.2*bh0)T.ids.add(lab[i])}
+    T.bw=T.x1-T.x0+1;T.cx=(T.x0+T.x1)/2}
+  // per-column tooth extent of the chosen blob (analysis scale) + quadratic centre line
+  const colTop=new Float32Array(w).fill(NaN),colBot=new Float32Array(w).fill(NaN);
+  for(let x=T.x0;x<=T.x1;x++){let a=-1,b=-1;for(let y=T.y0;y<=T.y1;y++){const i=y*w+x;if(T.ids.has(lab[i])&&tooth[i]){if(a<0)a=y;b=y}}if(a>=0){colTop[x]=a;colBot[x]=b}}
+  const q=fitQuad([...Array(T.x1-T.x0+1)].map((_,k)=>T.x0+k).filter(x=>!isNaN(colTop[x])).map(x=>[x,(colTop[x]+colBot[x])/2]));
+  const yc=x=>q[0]*x*x+q[1]*x+q[2];
+  const bw=T.bw,bh=T.bh;
+  const pair=eyesFor(T);
+  const FR=fullRes(P);
+  let pR,pL,confEye=0,closeup=false;
+  if(pair){pR=[pair.a.x/sc,pair.a.y/sc];pL=[pair.b.x/sc,pair.b.y/sc];confEye=clamp(pair.s/200,.2,1)}
+  else if(pri&&pri.pR&&pri.pL){pR=[pri.pR[0]/sc,pri.pR[1]/sc];pL=[pri.pL[0]/sc,pri.pL[1]/sc];confEye=.35}
+  else closeup=true;
+  let pm,ang=0,tn=0,midAt,symConf=0,yref=T.cy;
+  if(!closeup){
+    pR=refinePupil(FR,pR,.07*bw/sc);pL=refinePupil(FR,pL,.07*bw/sc);
+    const ipx=dist(pR,pL);pm=ipx/63;ang=Math.atan2(pL[1]-pR[1],pL[0]-pR[0]);tn=Math.tan(ang);
+    // ---- 3. facial midline from mirror symmetry of the nose/philtrum band
+    const eyeY=(pR[1]+pL[1])/2*sc,mY=T.cy,pmid=(pR[0]+pL[0])/2*sc;
+    const by0=clamp(Math.round(eyeY+.5*(mY-eyeY)),0,h-1),by1=clamp(Math.round(eyeY+.86*(mY-eyeY)),0,h-1),sepA=ipx*sc;yref=(by0+by1)/2;
+    let symX=null;{const costs=[];const span=Math.round(.15*sepA),D=Math.round(.3*sepA);
+      const base=pmid-tn*(yref-eyeY);
+      for(let cx=Math.round(base-span);cx<=base+span;cx++){let s2=0,n=0;for(let y=by0;y<=by1;y+=2){const ax=cx-tn*(y-yref);for(let dd=2;dd<=D;dd+=2){const xa=Math.round(ax-dd),xb=Math.round(ax+dd);if(xa<0||xb>=w)continue;s2+=Math.abs(Y[y*w+xa]-Y[y*w+xb]);n++}}costs.push([cx,n?s2/n:1e9])}
+      const okc=costs.filter(c=>isFinite(c[1])&&c[1]<1e8);if(okc.length>4){const sorted=okc.map(c=>c[1]).sort((a,b)=>a-b),mn=sorted[0],med=sorted[Math.floor(sorted.length/2)];const bi=okc.reduce((a,c)=>c[1]<a[1]?c:a);symX=bi[0];symConf=clamp((med-mn)/(med+1e-6)*3,0,1)}}
+    const baseX=pmid-tn*(yref-eyeY),symOk=symX!=null&&Math.abs(symX-baseX)<4*pm*sc,mx=symOk?lerp(baseX,symX,.25+.35*symConf):baseX;
+    midAt=yy=>(mx-tn*(yy-yref))/sc;
+  }else{pm=(bw/sc)/44;const mx0=T.cx/sc;midAt=()=>mx0}
+  // ---- 4. dental points at full resolution
+  const tx0=T.x0/sc,tx1=T.x1/sc,ty0=T.y0/sc,ty1=T.y1/sc,bwF=bw/sc,bhF=bh/sc;
+  const R=FR.region(tx0-.6*bwF,ty0-1.4*bhF,tx1+.6*bwF,ty1+1.6*bhF);
+  const ycF=x=>yc(x*sc)/sc;
+  // reference colour of the teeth found
+  let tY=[],tC=[];for(let y=T.y0;y<=T.y1;y++)for(let x=T.x0;x<=T.x1;x++){const i=y*w+x;if(T.ids.has(lab[i])&&tooth[i]){tY.push(Y[i]);tC.push(Cr[i])}}tY.sort((a,b)=>a-b);tC.sort((a,b)=>a-b);
+  const Yt=tY[Math.floor(tY.length*.5)]||200,Ct=tC[Math.floor(tC.length*.5)]||5;
+  const isT=p=>p&&p.Y>.66*Yt&&p.Cr<Ct+9,isTup=p=>{if(!p||p.Y<.55*Yt)return false;const mx=Math.max(p.r,p.g,p.b),sat=(mx-Math.min(p.r,p.g,p.b))/(mx+1),hue=Math.atan2(1.732*(p.g-p.b),2*p.r-p.g-p.b)*57.3;return sat<.21||(hue>17&&hue<75&&sat<.42)};
+  const colCache=new Map();
+  const col=x=>{x=Math.round(x);if(colCache.has(x))return colCache.get(x);const c0=ycF(x);let y0=null;for(let d=0;d<.4*bhF&&y0==null;d++){for(const sg2 of[1,-1]){const y=Math.round(c0+sg2*d);if(isT(R.px(x,y))){y0=y;break}}}
+    let res=null;if(y0!=null){const gap=Math.max(2,Math.round(.35*pm));let t=y0,miss=0;for(let y=y0;y>y0-1.6*bhF;y--){if(isTup(R.px(x,y))){t=y;miss=0}else if(++miss>gap)break}
+      let b=y0;miss=0;for(let y=y0;y<y0+1.6*bhF;y++){if(isT(R.px(x,y))){b=y;miss=0}else if(++miss>gap)break}res={top:t,bot:b}}
+    colCache.set(x,res);return res};
+  const topF=x=>{const c=col(x);return c?c.top:null},botF=x=>{const c=col(x);return c?c.bot+1:null};
+  // interproximal valley profile across the middle of the teeth
+  const X0=Math.round(tx0-.08*bwF),X1=Math.round(tx1+.08*bwF),xs=[],prof=[];
+  for(let x=X0;x<=X1;x++){const c=col(x);xs.push(x);if(!c){prof.push(NaN);continue}const a=c.top+.25*(c.bot-c.top),b2=c.bot-.2*(c.bot-c.top);let sm2=0,n=0;for(let y=Math.round(a);y<=b2;y++){const v=R.Y(x,y);if(v!=null){sm2+=v;n++}}prof.push(n?sm2/n:NaN)}
+  const smp=gsmooth(fillNaN(prof),Math.max(1,.2*pm));
+  const valleys=[];findValleys(smp,Math.round(2.6*pm)).map(v=>({x:xs[v.i],prom:v.prom})).sort((a,b)=>a.x-b.x).forEach(v=>{const l=valleys[valleys.length-1];
+    if(l&&v.x-l.x<2.4*pm){l.x=(l.x+v.x)/2;l.prom=Math.max(l.prom,v.prom)+3;l.gap=true}else valleys.push({...v})}); // a diastema shows as two close valleys
+  const midTeethY=ycF((tx0+tx1)/2);let fmx=midAt(midTeethY*sc);
+  if(closeup){let bv=null;for(const v of valleys){if(Math.abs(v.x-(tx0+tx1)/2)>.22*(tx1-tx0))continue;if(!bv||v.prom>bv.prom)bv=v}if(bv)fmx=bv.x}
+  out.dbgV={pm,fmx,valleys:valleys.map(v=>[Math.round(v.x),+v.prom.toFixed(1)])};
+  const pick=(lo,hi,ref)=>{let b=null;for(const v of valleys){if(v.x<lo||v.x>hi)continue;const s2=v.prom/(1+(ref==null?0:Math.abs(v.x-ref)/(2.5*pm)));if(!b||s2>b.s)b={...v,s:s2}}return b};
+  // dental midline = the contact between the two widest, similar teeth near the facial midline
+  const maxP=Math.max(0,...valleys.map(v=>v.prom)),strong=valleys.filter(v=>v.prom>=Math.max(5,.3*maxP));
+  let cp=null;for(let i=1;i<strong.length-1;i++){const a=strong[i-1],v=strong[i],b=strong[i+1],wl=(v.x-a.x)/pm,wr=(b.x-v.x)/pm;if(wl<5.5||wl>11.5||wr<5.5||wr>11.5)continue;
+    const sc2=(wl+wr)/17+Math.min(wl,wr)/Math.max(wl,wr)-(closeup?Math.abs(v.x-(tx0+tx1)/2)/(.5*(tx1-tx0)):Math.abs(v.x-fmx)/(6*pm))+v.prom/25;if(!cp||sc2>cp.s)cp={s:sc2,x:v.x,wl:v.x-a.x,wr:b.x-v.x,prom:v.prom}}
+  let dmx,w11,w21,confDm;
+  if(cp&&(closeup?Math.abs(cp.x-(tx0+tx1)/2)<.3*(tx1-tx0):Math.abs(cp.x-fmx)<7*pm)){dmx=cp.x;w11=cp.wl;w21=cp.wr;confDm=clamp(.45+cp.prom/25,.45,1)}
+  else{const vm=pick(fmx-5.5*pm,fmx+5.5*pm,fmx);dmx=vm?vm.x:fmx;confDm=vm?clamp(vm.prom/14,.25,.6):.2;
+    const vR1=pick(dmx-11*pm,dmx-6*pm,dmx-8.6*pm),vL1=pick(dmx+6*pm,dmx+11*pm,dmx+8.6*pm);w11=vR1?dmx-vR1.x:null;w21=vL1?vL1.x-dmx:null;if(w11==null&&w21!=null)w11=w21;if(w21==null&&w11!=null)w21=w11;if(w11==null){w11=w21=8.4*pm}}
+  const c11=dmx-w11/2,c21=dmx+w21/2;
+  const edgeY=(x,y0,dir,range)=>{let best=null;for(let y=Math.round(y0-range);y<=y0+range;y++){const a=R.Ym(x,y-2,1.5),b=R.Ym(x,y+2,1.5);if(a==null||b==null)continue;const g=dir>0?a-b:b-a;if(!best||g>best.g)best={y,g}}return best};
+  const incAt=x=>{let b0=botF(x)??(ycF(x)+.45*bhF);const t0=topF(x),Lc=1.2*Math.max(w11,w21);
+    if(t0!=null&&b0-t0>1.4*Lc){let mn=null;for(let y=Math.round(t0+.7*Lc);y<=t0+1.4*Lc;y++){const v=R.Ym(x,y,2);if(v!=null&&(!mn||v<mn.v))mn={y,v}}if(mn)b0=mn.y} // upper + lower teeth merged: cut at the darkest line
+    const e=edgeY(x,b0,1,.8*pm);return e&&e.g>6?e.y:b0};
+  const topAt=x=>topF(x)??(ycF(x)-.45*bhF); // no edge snapping: the lip/gum edge above is stronger than the gum/tooth edge
+  const iR=[c11,incAt(c11)],iL=[c21,incAt(c21)];
+  const dm=[dmx,(iR[1]+iL[1])/2-.3*pm];
+  // upper lip line + zeniths: is there gum between the tooth top and the lip?
+  const gumCheck=(x,upMM)=>{const yT=topAt(x);let bestE=null;for(let y=Math.round(yT-(upMM||6.5)*pm);y<=yT-.8*pm;y++){const a=R.px(x,y-2),b=R.px(x,y+2);if(!a||!b)continue;const s2=Math.abs(a.Y-b.Y)+1.6*Math.abs(a.Cr-b.Cr);if(!bestE||s2>bestE.s)bestE={y,s:s2}}
+    if(autoDetect.dbgGum)autoDetect.dbgGum.push({x:Math.round(x),yT,E:bestE&&bestE.y,s:bestE&&Math.round(bestE.s),Ct:Math.round(Ct)});
+    if(!bestE||bestE.s<16)return{yT,lip:yT,gum:false};
+    const gum=R.mean(x-.6*pm,yT-Math.max(.5*pm,(yT-bestE.y)*.6),x+.6*pm,yT-.3*pm),lip=R.mean(x-.6*pm,bestE.y-1.6*pm,x+.6*pm,bestE.y-.4*pm);
+    const isGum=gum&&lip&&gum.Cr>Ct+8&&(gum.Y-lip.Y>4||Math.abs(gum.Cr-lip.Cr)>3)&&(yT-bestE.y)>.7*pm;
+    if(autoDetect.dbgGum)autoDetect.dbgGum.push({gum,lip,isGum});
+    return isGum?{yT,lip:bestE.y,gum:true}:{yT,lip:yT,gum:false}};
+  const gR=gumCheck(c11),gL=gumCheck(c21);
+  const uL=[dmx,(gR.lip+gL.lip)/2];
+  // lower lip: first sustained lip-red below the incisal edges
+  const lipLow=(x,y0,ref)=>{const hw=Math.max(1,Math.round(.5*pm)),L4=Math.max(4,Math.round(3.2*pm)),strong=[],weak=[];
+    for(let y=Math.round(y0);y<y0+20*pm;y++){let ls=0,lw=0,n=0;for(let dx=-hw;dx<=hw;dx+=Math.max(1,hw>>1)){const p=R.px(x+dx,y);if(p){const mx=Math.max(p.r,p.g,p.b),sat=(mx-Math.min(p.r,p.g,p.b))/(mx+1),red=(p.r-(p.g+p.b)/2)/255;if(ref){const hue=Math.atan2(1.732*(p.g-p.b),2*p.r-p.g-p.b)*57.3,ok=Math.abs(hue-ref.h)<9&&sat>.72*ref.s&&p.Y>50;if(ok&&red>.75*ref.r)ls++;if(ok&&red>.55*ref.r)lw++}else{if(red>.2&&sat>.36&&p.Y>60)ls++;if(red>.1&&sat>.24&&p.Y>60)lw++}n++}}if(!n)break;strong.push(ls/n>.5?1:0);weak.push(lw/n>.5?1:0)}
+    const first=pr=>{let run=0;for(let i=0;i<Math.min(L4,pr.length);i++)run+=pr[i];for(let i=0;i+L4<=pr.length;i++){if(i>0)run+=pr[i+L4-1]-pr[i-1];if(pr[i]&&run>=.68*L4)return Math.round(y0)+i}return null};
+    // a saturated red band is the lower lip; pale lips fall back to the weaker test (lower gum papillae are pale and short)
+    return first(strong)??first(weak)};
+  let lLy=null;
+  lLy=lipLow(dmx,(iR[1]+iL[1])/2+.4*pm);
+  let lipRef=null;if(lLy!=null){let h2=0,s2=0,r2=0,n2=0;for(let y=lLy+.8*pm;y<lLy+2.6*pm;y++)for(let x=dmx-1.2*pm;x<=dmx+1.2*pm;x++){const p=R.px(x,y);if(!p)continue;const mx=Math.max(p.r,p.g,p.b);s2+=(mx-Math.min(p.r,p.g,p.b))/(mx+1);h2+=Math.atan2(1.732*(p.g-p.b),2*p.r-p.g-p.b)*57.3;r2+=(p.r-(p.g+p.b)/2)/255;n2++}
+    if(n2>4)lipRef={h:h2/n2,s:s2/n2,r:r2/n2}}const lL=[dmx,lLy??((iR[1]+iL[1])/2+2.5*pm)];
+  // canines: next two contacts beyond the centrals, tip = lowest point of that crown
+  const canine=s2=>{const c1=s2<0?dmx-w11:dmx+w21,W=s2<0?w11:w21;const vl=pick(s2<0?c1-.95*W:c1+.42*W,s2<0?c1-.42*W:c1+.95*W,c1+s2*.68*W);const l=vl?vl.x:c1+s2*.68*W;
+    const vk=pick(s2<0?l-.85*W:l+.3*W,s2<0?l-.3*W:l+.85*W,l+s2*.52*W);const k=vk?vk.x:l+s2*.52*W;
+    let tip=null;const xa=Math.min(l,k),xb=Math.max(l,k),m=.12*(xb-xa);for(let x=Math.round(xa+m);x<=xb-m;x++){const b=botF(x);if(b!=null&&(!tip||b>tip[1]))tip=[x,b]}
+    if(!tip)return{p:null,conf:0};const e=edgeY(tip[0],tip[1],1,.8*pm);return{p:[tip[0],e&&e.g>6?e.y:tip[1]],conf:(vl?.5:.2)+(vk?.4:.1)}};
+  const kR=canine(-1),kL=canine(1);
+  // commissures: march along the smile line while the opening between the lips continues (small gaps allowed)
+  const yS=meanBand(Y,T.cx-.3*bw,T.cx+.3*bw,T.y0-1.3*bh,T.y0-.9*bh);
+  const isOpen=i=>Y[i]<.5*yS||(Sa[i]<.4&&Cr[i]<CrL[i]-4&&Y[i]>35);
+  // commissures: the dark buccal-corridor blob at each end of the smile line; its outer tip is the mouth corner
+  const ycl=(x,s2)=>{const e=s2<0?T.x0:T.x1,sl=(yc(e+1)-yc(e-1))/2;return yc(e)+sl*.6*(x-e)};
+  const corner=s2=>{const e=s2<0?T.x0:T.x1,xa=Math.round(s2<0?e-.45*bw:e-.12*bw),xb=Math.round(s2<0?e+.12*bw:e+.45*bw),win=.32*bh;
+    const pts=new Map();for(let x=Math.max(1,xa);x<=Math.min(w-2,xb);x++){const c=ycl(x,s2);for(let y=Math.max(0,Math.round(c-win));y<=Math.min(h-1,c+win);y++){const i=y*w+x;if(Y[i]<.42*yS)pts.set(i,1)}}
+    // connected groups among those pixels
+    const seen=new Set(),groups=[];for(const i of pts.keys()){if(seen.has(i))continue;const st2=[i],g=[];seen.add(i);while(st2.length){const j=st2.pop();g.push(j);for(const n of[j-1,j+1,j-w,j+w,j-w-1,j-w+1,j+w-1,j+w+1])if(pts.has(n)&&!seen.has(n)){seen.add(n);st2.push(n)}}if(g.length>=4)groups.push(g)}
+    if(!groups.length)return null;
+    let bestG=null;for(const g of groups){const xsG=g.map(j=>j%w),inner=s2<0?Math.max(...xsG):Math.min(...xsG),near=Math.abs(inner-e)/bw,sc2=g.length/(1+6*near);if(!bestG||sc2>bestG.s)bestG={g,s:sc2}}
+    const xsG=bestG.g.map(j=>j%w),ext=s2<0?Math.min(...xsG):Math.max(...xsG),span=Math.max(...xsG)-Math.min(...xsG),tipPts=bestG.g.filter(j=>Math.abs(j%w-ext)<=Math.max(1,.12*span));
+    const ty=tipPts.reduce((a2,j)=>a2+Math.floor(j/w),0)/tipPts.length;return[ext,ty]};
+  if(autoDetect.debug){const om=new Uint8Array(N);for(let i=0;i<N;i++)om[i]=isOpen(i)?1:0;out._m={w,h,tooth,om,T:{x0:T.x0,x1:T.x1,y0:T.y0,y1:T.y1},q}}
+  let cR=corner(-1),cL=corner(1);if(cR)cR[0]=Math.max(cR[0],1);if(cL)cL[0]=Math.min(cL[0],w-2);
+  const confC=(cR&&cL)?.75:.3;
+  // a corner on the photo border means the mouth runs out of the frame (close-ups): the lips must not be pinched there
+  const edgeR=cR?cR[0]<=3:tx0-.12*bwF<=3/sc,edgeL=cL?cL[0]>=w-4:tx1+.12*bwF>=(w-4)/sc;
+  cR=cR?[cR[0]/sc,cR[1]/sc]:[Math.max(1/sc,tx0-.12*bwF),ycF(tx0)];cL=cL?[cL[0]/sc,cL[1]/sc]:[Math.min((w-2)/sc,tx1+.12*bwF),ycF(tx1)];
+  // inner lip contour traced column by column between the commissures
+  // a red run can be the lower gum: if lower-tooth enamel shows just below it, the lip starts after those teeth
+  // generic red-run test, moved further down when the lip's own colour (sampled under the centrals) starts a little later
+  const lowRef=(x,y0)=>{const d0=lipLow(x,y0);if(!lipRef||d0==null)return d0;const dr=lipLow(x,y0,lipRef);return dr!=null&&dr>d0&&dr-d0<3.5*pm?dr:d0};
+  const pastLowerTeeth=(x,d)=>{for(let k=0;k<2&&d!=null;k++){const hw=Math.max(1,Math.round(.4*pm));let a=null,b=null,miss=0;
+      for(let y=Math.round(d+.3*pm);y<d+5*pm;y++){let n=0,t=0;for(let dx=-hw;dx<=hw;dx+=Math.max(1,hw>>1)){const p=R.px(x+dx,y);if(p){n++;const mx=Math.max(p.r,p.g,p.b),sat=(mx-Math.min(p.r,p.g,p.b))/(mx+1);if(p.Y>.5*Yt&&sat<.42&&(p.r-(p.g+p.b)/2)<26)t++}}
+        if(n&&t/n>.5){if(a==null)a=y;b=y;miss=0}else if(a!=null&&++miss>Math.max(2,.3*pm))break}
+      if(a==null||b-a<.8*pm)break;const d2=lowRef(x,b+1);if(d2==null)break;d=d2}return d};
+  const gumUp=clamp(Math.max(gR.gum?(gR.yT-gR.lip)/pm:0,gL.gum?(gL.yT-gL.lip)/pm:0)+3,3,6.5);
+  const trace=()=>{const xa=cR[0],xb=cL[0],st=Math.max(1,.5*pm),U=[],Dn=[];
+    for(let x=xa+st;x<xb-st*.5;x+=st){const c=col(x);let u=null,d=null;
+      if(c&&c.bot-c.top>1.2*pm){u=gumCheck(x,gumUp).lip;d=pastLowerTeeth(x,lowRef(x,c.bot+.3*pm))}
+      else if(x>tx0-.02*bwF&&x<tx1+.02*bwF){}
+      else{const xa2=Math.round(x*sc);if(xa2>=0&&xa2<w){const cy=ycl(xa2,xa2<T.cx?-1:1);let y0=null;for(let dd=0;dd<.4*bh&&y0==null;dd++)for(const s3 of[1,-1]){const yy2=Math.round(cy+s3*dd);if(yy2>=0&&yy2<h&&isOpen(yy2*w+xa2)){y0=yy2;break}}
+        if(y0!=null){let a2=y0,b2=y0;while(a2>0&&isOpen((a2-1)*w+xa2)&&y0-a2<bh)a2--;while(b2<h-1&&isOpen((b2+1)*w+xa2)&&b2-y0<bh)b2++;u=a2/sc;d=(b2+1)/sc}}}
+      U.push([x,u]);Dn.push([x,d])}
+    const fix=(arr,y0,y1)=>{const v=arr.filter(p=>p[1]!=null);if(!v.length)return arr.map(([x])=>[x,(y0+y1)/2]);const k8=Math.max(2,Math.round(v.length*.12)),sl=q=>{if(q.length<2)return 0;const n3=q.length,mx=q.reduce((a,p)=>a+p[0],0)/n3,my=q.reduce((a,p)=>a+p[1],0)/n3;let sxy=0,sxx=0;q.forEach(p=>{sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2});return sxx?sxy/sxx:0};
+      const s0=sl(v.slice(0,k8)),s1=sl(v.slice(-k8)),f0=v[0],f1=v[v.length-1];
+      const pts=[...(edgeR?[]:[[xa,y0]]),...v,...(edgeL?[]:[[xb,y1]])];
+      return arr.map(([x])=>[x,edgeR&&x<f0[0]?f0[1]+s0*(x-f0[0]):edgeL&&x>f1[0]?f1[1]+s1*(x-f1[0]):yAtX(pts,x)])};
+    // the inner lip line is a smooth curve: robust polynomial fit (Tukey weights) and pull outliers back toward it
+    const robust=(a2,tol,deg)=>{const n2=a2.length;if(n2<8)return a2;const xm=(a2[0][0]+a2[n2-1][0])/2,hw=Math.max(1,(a2[n2-1][0]-a2[0][0])/2),X=a2.map(p=>(p[0]-xm)/hw),Yv=a2.map(p=>p[1]);
+      const fit=(wt,dg)=>{const m=dg+1,M=Array.from({length:m},()=>new Array(m+1).fill(0));for(let i=0;i<n2;i++){if(!wt[i])continue;const pw=[1];for(let k=1;k<m;k++)pw.push(pw[k-1]*X[i]);for(let r=0;r<m;r++){for(let c=0;c<m;c++)M[r][c]+=wt[i]*pw[r]*pw[c];M[r][m]+=wt[i]*pw[r]*Yv[i]}}
+        for(let r=0;r<m;r++)M[r][r]+=1e-6;for(let c=0;c<m;c++){let pv=c;for(let r=c+1;r<m;r++)if(Math.abs(M[r][c])>Math.abs(M[pv][c]))pv=r;[M[c],M[pv]]=[M[pv],M[c]];for(let r=0;r<m;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<=m;k++)M[r][k]-=f*M[c][k]}}
+        const co=M.map((r,i)=>r[m]/r[i]);return X.map(x=>{let y=0,p2=1;for(const cc of co){y+=cc*p2;p2*=x}return y})};
+      let wt=new Array(n2).fill(1),f=fit(wt,2);const c2=tol*2.2;
+      for(let it=0;it<6;it++){wt=Yv.map((y,i)=>{const r=Math.abs(y-f[i])/c2;return r>=1?0:(1-r*r)*(1-r*r)});f=fit(wt,it<2?2:deg)}
+      return a2.map((p,i)=>[p[0],clamp(p[1],f[i]-tol,f[i]+tol)])};
+    const med=a2=>a2.map((p,i)=>{const w5=a2.slice(Math.max(0,i-3),i+4).map(q=>q[1]).sort((m,n)=>m-n);return[p[0],w5[w5.length>>1]]});
+    const smo=a2=>{const ys2=gsmooth(a2.map(p=>p[1]),Math.max(1,.9*pm/st));return a2.map((p,i)=>[p[0],ys2[i]])};
+    // the lip does not dip into the papillae between teeth: remove narrow downward dips (morphological opening on y)
+    const open1=(a2,r2)=>{const k2=Math.max(1,Math.round(r2*pm/st)),mn=a2.map((p,i)=>{let v=1e9;for(let j=-k2;j<=k2;j++){const q=a2[i+j];if(q)v=Math.min(v,q[1])}return v});return a2.map((p,i)=>{let v=-1e9;for(let j=-k2;j<=k2;j++){if(mn[i+j]!=null&&i+j>=0&&i+j<mn.length)v=Math.max(v,mn[i+j])}return[p[0],v]})};
+    let Uf=smo(robust(med(open1(fix(U,cR[1],cL[1]),2.6)),1.3*pm,4)),Df=smo(robust(med(fix(Dn,cR[1],cL[1])),1.8*pm,4));
+    // converge smoothly into the commissures
+    const n=Uf.length;for(let i=0;i<n;i++){const t2=(i<n/2&&edgeR)||(i>=n/2&&edgeL)?2:Math.min(i+1,n-i)/(n*.1);if(t2<1){const e=i<n/2?cR[1]:cL[1];Uf[i][1]=lerp(e,Uf[i][1],sstep(0,1,t2));Df[i][1]=lerp(e,Df[i][1],sstep(0,1,t2))}if(Df[i][1]<Uf[i][1]+.3*pm)Df[i][1]=Uf[i][1]+.3*pm}
+    return{U:Uf,D:Df}};
+  const tr=trace();
+  // mouth running out of the frame: put the corner outside the photo where the two lip lines would meet
+  if(tr.U.length>4){const n=tr.U.length;if(edgeR){const g=tr.D[0][1]-tr.U[0][1];cR=[tr.U[0][0]-1.4*g,(tr.U[0][1]+tr.D[0][1])/2]}if(edgeL){const g=tr.D[n-1][1]-tr.U[n-1][1];cL=[tr.U[n-1][0]+1.4*g,(tr.U[n-1][1]+tr.D[n-1][1])/2]}}
+  out.dbgU={gR,gL,uL0:uL[1],trU:tr.U.length>4?yAtX(tr.U,dmx):null,trUs:tr.U.filter((p,i)=>i%6==0).map(p=>[Math.round(p[0]),Math.round(p[1])])};
+  if(tr.U.length>4){uL[1]=yAtX(tr.U,dmx);lL[1]=yAtX(tr.D,dmx);out.lipU=tr.U;out.lipD=tr.D}
+  if(closeup){const wc=(w11+w21)/2;if(wc>4*pm&&wc<14*pm)pm=wc/8.6;const mxc=dmx;pR=[mxc-31.5*pm,uL[1]-75*pm];pL=[mxc+31.5*pm,uL[1]-75*pm];out.closeup=true;out.virtual=['pR','pL','ph']}
+  // philtrum point on the facial midline, between nose and lip
+  const phY=uL[1]-10*pm*Math.cos(ang),ph=closeup?[dmx,phY]:[midAt(phY*sc),phY];
+  Object.assign(out.L,{pR,pL,ph,cR,cL,uL,lL,dm,iR,iL});
+  if(gR.gum)out.L.zR=[c11+.06*w11,gR.yT];if(gL.gum)out.L.zL=[c21-.06*w21,gL.yT];
+  if(kR.p&&kR.conf>.35)out.L.kR=kR.p;if(kL.p&&kL.conf>.35)out.L.kL=kL.p;
+  Object.assign(out.conf,{pR:confEye,pL:confEye,ph:.4+.5*symConf,cR:confC,cL:confC,uL:(gR.gum||gL.gum)?.55:.7,lL:lLy!=null?.7:.3,dm:confDm,iR:.75*confMouth,iL:.75*confMouth,zR:.55,zL:.55,kR:kR.conf,kL:kL.conf});
+  {const prof=[];const step=Math.max(1,1.2*pm);for(let x=tx0-.05*bwF;x<=tx1+.05*bwF;x+=step){const c=col(x);if(c)prof.push([x,c.top,c.bot+1])}out.prof=prof}
+  out.skipped=['zR','zL','kR','kL'].filter(k=>!out.L[k]);
+  out.ok=true;out.mouthConf=confMouth;out.eyeConf=confEye;
+  return out;
+}
+function morph(m,w,h,r,dil){const t=new Uint8Array(m.length),o=new Uint8Array(m.length);
+  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){let v=dil?0:1;for(let k=-r;k<=r;k++){const xx=x+k;const s=xx<0||xx>=w?(dil?0:1):m[row+xx];if(dil?s:!s){v=dil?1:0;break}}t[row+x]=v}}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=dil?0:1;for(let k=-r;k<=r;k++){const yy=y+k;const s=yy<0||yy>=h?(dil?0:1):t[yy*w+x];if(dil?s:!s){v=dil?1:0;break}}o[y*w+x]=v}
+  return o}
+function components(m,w,h,minN){const lab=new Int32Array(m.length),comps=[];let id=0;const st=new Int32Array(m.length);
+  for(let i=0;i<m.length;i++){if(!m[i]||lab[i])continue;id++;let sp=0,n=0,x0=1e9,y0=1e9,x1=-1,y1=-1;st[sp++]=i;lab[i]=id;
+    while(sp){const j=st[--sp];n++;const x=j%w,y=(j-x)/w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&m[j-1]&&!lab[j-1]){lab[j-1]=id;st[sp++]=j-1}if(x<w-1&&m[j+1]&&!lab[j+1]){lab[j+1]=id;st[sp++]=j+1}if(y>0&&m[j-w]&&!lab[j-w]){lab[j-w]=id;st[sp++]=j-w}if(y<h-1&&m[j+w]&&!lab[j+w]){lab[j+w]=id;st[sp++]=j+w}}
+    if(n>=minN)comps.push({id,n,x0,y0,x1,y1})}
+  return{lab,comps}}
+function boxBlur(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++){let s=0;const row=y*w;for(let x=-r;x<=r;x++)s+=a[row+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[row+x]=s/(2*r+1);s+=a[row+clamp(x+r+1,0,w-1)]-a[row+clamp(x-r,0,w-1)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/(2*r+1);s+=t[clamp(y+r+1,0,h-1)*w+x]-t[clamp(y-r,0,h-1)*w+x]}}
+  return o}
+function fitQuad(P){if(P.length<3)return[0,0,P.length?P[0][1]:0];let s=[0,0,0,0,0],t=[0,0,0];P.forEach(([x,y])=>{const x2=x*x;s[0]++;s[1]+=x;s[2]+=x2;s[3]+=x2*x;s[4]+=x2*x2;t[0]+=y;t[1]+=x*y;t[2]+=x2*y});
+  const M=[[s[4],s[3],s[2]],[s[3],s[2],s[1]],[s[2],s[1],s[0]]],v=[t[2],t[1],t[0]];
+  const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const D=det(M);if(Math.abs(D)<1e-9){const my=t[0]/s[0];return[0,0,my]}
+  return[0,1,2].map(k=>det(M.map((row,i)=>row.map((c,j)=>j===k?v[i]:c)))/D)}
+function fillNaN(a){const o=a.slice();let last=null;for(let i=0;i<o.length;i++){if(isNaN(o[i]))o[i]=last??NaN;else last=o[i]}let nx=null;for(let i=o.length-1;i>=0;i--){if(isNaN(o[i]))o[i]=nx??0;else nx=o[i]}return o}
+function gsmooth(a,s){const r=Math.ceil(2.5*s),k=[];let ks=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*s*s));k.push(v);ks+=v}return a.map((_,i)=>{let t=0;for(let j=-r;j<=r;j++)t+=a[clamp(i+j,0,a.length-1)]*k[j+r];return t/ks})}
+function findValleys(a,win){const out=[];for(let i=1;i<a.length-1;i++){if(!(a[i]<=a[i-1]&&a[i]<a[i+1]))continue;let lm=a[i],rm=a[i];for(let j=Math.max(0,i-win);j<i;j++)lm=Math.max(lm,a[j]);for(let j=i+1;j<=Math.min(a.length-1,i+win);j++)rm=Math.max(rm,a[j]);const prom=Math.min(lm,rm)-a[i];if(prom>1.5)out.push({i,prom})}return out}
+/* full-resolution accessor: reads only the regions it is asked for */
+function fullRes(P){const ctx=P.getContext('2d',{willReadFrequently:true});
+  return{region(x0,y0,x1,y1){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(P.width,Math.ceil(x1));y1=Math.min(P.height,Math.ceil(y1));const W=Math.max(1,x1-x0),H=Math.max(1,y1-y0);
+    const d=ctx.getImageData(x0,y0,W,H).data;const at=(x,y)=>{x=Math.round(x)-x0;y=Math.round(y)-y0;if(x<0||y<0||x>=W||y>=H)return-1;return(y*W+x)*4};
+    const R={px(x,y){const k=at(x,y);if(k<0)return null;const r=d[k],g=d[k+1],b=d[k+2];return{r,g,b,Y:.299*r+.587*g+.114*b,Cr:.5*r-.4187*g-.0813*b}},
+      Y(x,y){const k=at(x,y);return k<0?null:.299*d[k]+.587*d[k+1]+.114*d[k+2]},
+      Ym(x,y,rr){let s=0,n=0;for(let dx=-rr;dx<=rr;dx++){const v=R.Y(x+dx,y);if(v!=null){s+=v;n++}}return n?s/n:null},
+      mean(xa,ya,xb,yb){let sY=0,sC=0,n=0;for(let y=Math.round(ya);y<=yb;y++)for(let x=Math.round(xa);x<=xb;x++){const p=R.px(x,y);if(p){sY+=p.Y;sC+=p.Cr;n++}}return n?{Y:sY/n,Cr:sC/n}:null}};
+    return R}}}
+function refinePupil(FR,p,rad){const R=FR.region(p[0]-rad*1.6,p[1]-rad*1.6,p[0]+rad*1.6,p[1]+rad*1.6);const vals=[];
+  for(let y=Math.round(p[1]-rad);y<=p[1]+rad;y++)for(let x=Math.round(p[0]-rad);x<=p[0]+rad;x++){if(Math.hypot(x-p[0],y-p[1])>rad)continue;const v=R.Y(x,y);if(v!=null)vals.push([x,y,v])}
+  if(vals.length<9)return p;const sorted=vals.map(v=>v[2]).sort((a,b)=>a-b),thr=sorted[Math.floor(sorted.length*.12)];
+  let sx=0,sy=0,sw=0;vals.forEach(([x,y,v])=>{if(v<=thr){const wgt=thr-v+1;sx+=x*wgt;sy+=y*wgt;sw+=wgt}});if(!sw)return p;
+  const q=[sx/sw,sy/sw];return dist(q,p)>rad?p:q}
+
+/* ================= Smile reel: 1080×1920 deterministic renderer (render(t), DUR, cv for the exporter) ================= */
+const FW=1080,FH=1920,GOLD='#d9b45a',YEL='#f6e71c',PORC='#f7f2e6';
+const SERIF='"Cormorant Garamond","Times New Roman",Times,serif',SANS='"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif';
+let cv=null,ctx=null,DUR=24,RS=null,RO={};
+function reelInit(canvas){cv=canvas;ctx=cv.getContext('2d')}
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawCover(img,x,y,w,h,z=1,ax=.5,ay=.5){const iw=img.width,ih=img.height,s=Math.max(w/iw,h/ih)*z,dw=iw*s,dh=ih*s;ctx.drawImage(img,x+(w-dw)*ax,y+(h-dh)*ay,dw,dh)}
+function feather(src,f){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='destination-out';const w=src.width,h=src.height,fw=Math.max(2,Math.round(Math.min(w,h)*f));
+  const edge=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)};
+  edge(0,0,fw,0,0,0,fw,h);edge(w,0,w-fw,0,w-fw,0,fw,h);edge(0,0,0,fw,0,0,w,fw);edge(0,h,0,h-fw,0,h-fw,w,fw);return c}
+function blurCopy(src,w){const s=w/src.width,c=document.createElement('canvas');c.width=Math.max(2,Math.round(w));c.height=Math.max(2,Math.round(src.height*s));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+
+/* opts: {name, me(img|null), meas(bool)} */
+function prepareReel(S,opts){
+  const A=S.A,F=A.F,D=S.D,L=S.L,pm=F.pxmm;
+  const teeth=S.teeth||genTeeth(S,A);
+  const order=teeth.slice().sort((a,b)=>Math.abs(a.xc-D.mid)-Math.abs(b.xc-D.mid)||a.s-b.s);
+  const polys=order.map(t=>({t,p:toothPoly(t,F,80)}));
+  const pR=F.mm(L.pR),pL=F.mm(L.pL),cR=F.mm(L.cR),cL=F.mm(L.cL);
+  const eyeY=(pR[1]+pL[1])/2,mouthY=(F.mm(L.uL)[1]+F.mm(L.lL)[1])/2,mouthX=(cR[0]+cL[0])/2;
+  const faceW=Math.max(S.ipd*2.45,A.smileW*2.2);
+  const V={face:{c:[0,(eyeY+mouthY)/2+4],s:FW/(faceW*pm)},
+    mouth:{c:[mouthX*.5+D.mid*.5,mouthY-1],s:FW*.94/(Math.max(A.smileW,2*teeth.filter(t=>t.s>0).reduce((a,t)=>a+t.w,0))*1.18*pm)}};
+  if(S.closeup)V.face={c:V.mouth.c.slice(),s:V.mouth.s*.78};
+  V.mid={c:[V.mouth.c[0],lerp(V.face.c[1],V.mouth.c[1],.6)],s:Math.sqrt(V.face.s*V.mouth.s)};
+  const meas=opts.meas!==false;
+  const T={intro:[0,2.6]};let t=2.6;
+  if(meas&&!S.closeup){T.ana=[t,t+4.6];t+=4.6}
+  T.zoom=[t,t+1.2];t+=1.2;T.wire=[t,t+3.2];t+=3.2;T.rev=[t,t+2.4];t+=2.4;T.cmp=[t,t+4];t+=4;T.out=[t,t+2.6];t+=2.6;T.end=[t,t+4.2];t+=4.2;
+  DUR=t;
+  const lo=A.loMm.filter(p=>p[0]>cR[0]+1&&p[0]<cL[0]-1);
+  const bg=blurCopy(S.photo,72),bgA=blurCopy(S.after,72),ph=feather(S.photo,.07),af=feather(S.after,.07);
+  const rows=analysisRows(A,S);const R=k=>rows.find(r=>r[0]===k);
+  RS={S,A,F,D,L,teeth,polys,V,T,lo,bg,bgA,ph,af,pm,R,me:opts.me||null,name:(opts.name||'').trim(),meas,eyeY,mouthY,pR,pL,cR,cL};
+  return RS;
+}
+function camAt(t){
+  const{V,T}=RS,K=[[0,V.face,1],[T.intro[1],V.face,1.035]];
+  if(T.ana)K.push([T.ana[1],V.face,1.05]);
+  K.push([T.zoom[1],V.mouth,1],[T.cmp[1],V.mouth,1.03],[T.out[0]+1.6,V.face,1],[T.end[0],V.face,1.02]);
+  let i=0;while(i<K.length-2&&t>K[i+1][0])i++;
+  const a=K[i],b=K[i+1],u=b[0]>a[0]?eio(seg(t,a[0],b[0])):1;
+  const s=Math.exp(lerp(Math.log(a[1].s*a[2]),Math.log(b[1].s*b[2]),u));
+  return{c:[lerp(a[1].c[0],b[1].c[0],u),lerp(a[1].c[1],b[1].c[1],u)],s};
+}
+function setCam(cam){const F=RS.F,p=F.px(cam.c[0],cam.c[1]);ctx.setTransform(1,0,0,1,0,0);ctx.translate(FW/2,FH*.47);ctx.rotate(-F.ang);ctx.scale(cam.s,cam.s);ctx.translate(-p[0],-p[1])}
+function toScreen(cam,mm){const F=RS.F,p=F.px(mm[0],mm[1]),q=F.px(cam.c[0],cam.c[1]);const dx=(p[0]-q[0])*cam.s,dy=(p[1]-q[1])*cam.s,a=-F.ang;return[FW/2+dx*Math.cos(a)-dy*Math.sin(a),FH*.47+dx*Math.sin(a)+dy*Math.cos(a)]}
+
+/* ---------- text helpers ---------- */
+function label(s,x,y,o={}){if(!s)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=o.a??1;ctx.font=o.font||`600 30px ${SANS}`;ctx.textAlign=o.align||'center';ctx.textBaseline='middle';
+  if(o.pill){const w=ctx.measureText(s).width,h=(o.ph||46),px=o.align==='left'?x-14:o.align==='right'?x-w-14:x-w/2-14;ctx.fillStyle=o.pill;rrect(px,y-h/2,w+28,h,h/2);ctx.fill();if(o.stroke){ctx.strokeStyle=o.stroke;ctx.lineWidth=1.5;ctx.stroke()}}
+  ctx.fillStyle=o.col||YEL;ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=o.pill?0:8;ctx.fillText(s,x,y);ctx.restore()}
+function header(s,sub,t,t0,t1){const a=Math.min(seg(t,t0,t0+.45),1-seg(t,t1-.4,t1));if(a<=0)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=`italic 600 56px ${SERIF}`;ctx.fillStyle=GOLD;ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=14;ctx.letterSpacing='2px';ctx.fillText(s,540,196+(1-eout(seg(t,t0,t0+.6)))*14);
+  if(sub){ctx.font=`500 28px ${SANS}`;ctx.letterSpacing='5px';ctx.fillStyle='#d9dde2';ctx.fillText(sub.toUpperCase(),540,252)}
+  ctx.letterSpacing='0px';const w=180*eio(seg(t,t0+.2,t0+.8));ctx.strokeStyle=GOLD;ctx.lineWidth=2;ctx.globalAlpha=a*.8;ctx.beginPath();ctx.moveTo(540-w,288);ctx.lineTo(540+w,288);ctx.stroke();ctx.restore()}
+function lineMM(cam,a,b,u,o){const p=toScreen(cam,a),q=toScreen(cam,b);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle=o.col;ctx.lineWidth=o.w||3;ctx.globalAlpha=o.a??1;if(o.dash)ctx.setLineDash(o.dash);ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=6;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(lerp(p[0],q[0],u),lerp(p[1],q[1],u));ctx.stroke();ctx.restore();return[p,q]}
+function polyMM(cam,P,u,o){const n=Math.max(2,Math.round(P.length*clamp(u,0,1)));ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle=o.col;ctx.lineWidth=o.w||3;ctx.globalAlpha=o.a??1;if(o.dash)ctx.setLineDash(o.dash);ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=6;ctx.beginPath();P.slice(0,n).forEach((m,i)=>{const p=toScreen(cam,m);i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.stroke();ctx.restore()}
+
+/* ---------- scene pieces ---------- */
+function drawBG(t,useAfter){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#05070a';ctx.fillRect(0,0,FW,FH);ctx.globalAlpha=.55;ctx.imageSmoothingQuality='high';drawCover(useAfter?RS.bgA:RS.bg,-60,-60,FW+120,FH+120,1.05);ctx.globalAlpha=1;
+  const g=ctx.createLinearGradient(0,0,0,FH);g.addColorStop(0,'rgba(5,7,10,.78)');g.addColorStop(.25,'rgba(5,7,10,.25)');g.addColorStop(.7,'rgba(5,7,10,.25)');g.addColorStop(1,'rgba(5,7,10,.85)');ctx.fillStyle=g;ctx.fillRect(0,0,FW,FH)}
+function bandClip(x0,x1){const F=RS.F,y0=-120,y1=120;ctx.beginPath();[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].forEach((m,i)=>{const p=F.px(m[0],m[1]);i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.closePath();ctx.clip()}
+function drawPhoto(cam,mode,p){ // mode: 'before' | 'after' | 'reveal' (p = half width mm) | 'split' (p = divider x mm)
+  const S=RS.S;setCam(cam);ctx.imageSmoothingQuality='high';
+  ctx.drawImage(mode==='after'?RS.af:RS.ph,0,0);
+  if(mode==='reveal'&&p>0){ctx.save();bandClip(RS.D.mid-p,RS.D.mid+p);ctx.drawImage(RS.af,0,0);ctx.restore()}
+  if(mode==='split'){ctx.save();bandClip(p,400);ctx.drawImage(RS.af,0,0);ctx.restore()}
+  ctx.setTransform(1,0,0,1,0,0);
+}
+function vignette(){ctx.setTransform(1,0,0,1,0,0);const g=ctx.createRadialGradient(540,900,300,540,900,1250);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(0,0,FW,FH)}
+
+function anaScene(t,cam){const T=RS.T;if(!T.ana)return;const[a,b]=T.ana;if(t<a||t>b+.6)return;
+  const A=RS.A,D=RS.D,fo=1-seg(t,b-.2,b+.5),{pR,pL,cR,cL}=RS;
+  header('Smile Analysis','facial reference lines',t,a,b+.4);
+  const ext=(p,q,k)=>[p[0]+(p[0]-q[0])*k,p[1]+(p[1]-q[1])*k];
+  let u=eio(seg(t,a+.2,a+.9));if(u>0){const[p,q]=lineMM(cam,ext(pR,pL,.45),ext(pL,pR,.45),u,{col:GOLD,w:3,a:fo});
+    label('Interpupillary line',q[0]-10,q[1]-34,{a:fo*seg(t,a+.7,a+1.1),align:'right',font:`italic 600 30px ${SERIF}`,col:GOLD})}
+  u=eio(seg(t,a+.7,a+1.4));if(u>0){const top=[0,RS.eyeY-28],bot=[0,RS.mouthY+38];const[p,q]=lineMM(cam,top,bot,u,{col:'#ffffff',w:2.5,a:fo*.9,dash:[16,12]});
+    label('Facial midline',p[0]+16,p[1]+60,{a:fo*seg(t,a+1.2,a+1.6),align:'left',font:`italic 600 30px ${SERIF}`,col:'#fff'})}
+  u=eio(seg(t,a+1.2,a+1.8));if(u>0){lineMM(cam,ext(cR,cL,.12),ext(cL,cR,.12),u,{col:'#59d0e6',w:2.5,a:fo*.9})}
+  u=eio(seg(t,a+1.6,a+2.4));if(u>0&&RS.lo.length>2){polyMM(cam,RS.lo,u,{col:YEL,w:3,a:fo,dash:[10,8]});
+    const arc=A.arc||null;const q=toScreen(cam,[D.mid,A.loY]);
+    label(arc?'Smile arc · '+arc:'Smile arc',q[0],q[1]+64,{a:fo*seg(t,a+2.2,a+2.6)})}
+  u=seg(t,a+2.3,a+2.8);if(u>0){const dm=A.midDev,y0=A.incY-6,y1=A.incY+1;lineMM(cam,[dm,y0],[dm,y1],eio(u),{col:'#ff4d4d',w:3.5,a:fo});
+    const q=toScreen(cam,[dm,A.upY-7]);const md=Math.abs(dm);label(md<.5?'Midlines aligned':`Dental midline  ${md.toFixed(1)} mm ${dm>0?'→':'←'}`,q[0],q[1],{a:fo*u,col:'#ffb3b3',pill:'rgba(10,12,15,.6)',ph:44})}
+  // stat chips
+  const chips=[];const r1=RS.R('gum'),r2=RS.R('wl'),r3=RS.R('cant');
+  if(r1&&A.gum!=null)chips.push(['Gingival display',r1[3]==='مغطاة'?'covered':r1[3],r1[4]]);
+  if(r2)chips.push(['Central W/L',r2[3],r2[4]]);
+  if(r3)chips.push(['Incisal cant',r3[3],r3[4]]);
+  chips.forEach((c,i)=>{const ap=seg(t,a+2.8+i*.25,a+3.2+i*.25)*fo;if(ap<=0)return;const y=1560+i*78;
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=ap;ctx.fillStyle='rgba(10,12,15,.72)';rrect(150,y-30,780,62,31);ctx.fill();ctx.strokeStyle='rgba(217,180,90,.5)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle={ok:'#47c98a',warn:'#e8a33d',bad:'#ef6b6b',info:'#8d97a2'}[c[2]];ctx.beginPath();ctx.arc(190,y+1,9,0,7);ctx.fill();
+    ctx.font=`500 30px ${SANS}`;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#e8ebee';ctx.fillText(c[0],218,y+2);ctx.textAlign='right';ctx.font=`600 32px ${SANS}`;ctx.fillStyle=YEL;ctx.fillText(c[1],900,y+2);ctx.restore()});
+}
+function wireScene(t,cam,alpha){const{T,polys,D,A}=RS;const[a,b]=T.wire;if(t<a)return;
+  const fade=alpha*(1-seg(t,T.rev[0]+.6,T.rev[1]));if(fade<=0)return;
+  setCam(cam);ctx.lineJoin='round';
+  // design midline
+  const mu=eio(seg(t,a,a+.6));const m0=RS.F.px(D.mid,RS.mouthY-12),m1=RS.F.px(D.mid,lerp(RS.mouthY-12,RS.mouthY+10,mu));
+  ctx.save();ctx.globalAlpha=fade*.85;ctx.strokeStyle=GOLD;ctx.lineWidth=2.2/cam.s;ctx.setLineDash([10/cam.s,8/cam.s]);ctx.beginPath();ctx.moveTo(...m0);ctx.lineTo(...m1);ctx.stroke();ctx.restore();
+  polys.forEach(({t:tt,p},k)=>{const u=seg(t,a+.3+k*.13,a+.85+k*.13);if(u<=0)return;const n=Math.max(2,Math.round(p.length*u));
+    ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=5/cam.s;ctx.beginPath();p.slice(0,n).forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));if(u>=1)ctx.closePath();ctx.stroke();
+    ctx.strokeStyle=PORC;ctx.lineWidth=2.4/cam.s;ctx.stroke();
+    if(u>=1){ctx.globalAlpha=fade*.18*(1-seg(t,T.rev[0],T.rev[0]+.8));ctx.fillStyle=PORC;ctx.fill()}ctx.restore()});
+  ctx.setTransform(1,0,0,1,0,0);
+  if(!RS.meas)return;
+  const la=fade*seg(t,a+1.4,a+2);if(la<=0)return;
+  RS.teeth.filter(tt=>tt.s<0&&tt.i<3).forEach(tt=>{const q=toScreen(cam,[tt.xc,Math.min(tt.yC,RS.A.upY)-2.2]);label(tt.w.toFixed(1),q[0],q[1]-(tt.i===1?44:0),{a:la,font:`600 30px ${SANS}`,pill:'rgba(10,12,15,.75)',ph:44})});
+  const c1=RS.teeth.find(tt=>tt.s>0&&tt.i===0);if(c1){const L=c1.yI-c1.yC;const q=toScreen(cam,[c1.xc+c1.w*.1,c1.yI+2.4]);label(`${c1.w.toFixed(1)} × ${L.toFixed(1)} mm`,q[0],q[1],{a:la,font:`600 28px ${SANS}`,pill:'rgba(10,12,15,.75)',ph:42})}
+}
+function glint(t,cam,t0){const u=seg(t,t0,t0+.9);if(u<=0||u>=1)return;setCam(cam);ctx.save();ctx.beginPath();RS.polys.forEach(({p})=>{ctx.moveTo(...p[0]);p.forEach(q=>ctx.lineTo(...q));ctx.closePath()});ctx.clip();
+  const F=RS.F,x=lerp(RS.cR[0]-6,RS.cL[0]+6,eio(u)),p0=F.px(x-3,RS.mouthY),p1=F.px(x+3,RS.mouthY);const g=ctx.createLinearGradient(...p0,...p1);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,RS.S.photo.width,RS.S.photo.height);ctx.restore();ctx.setTransform(1,0,0,1,0,0)}
+function signature(t){const name=RS.name;if(!name)return;const a=Math.min(seg(t,1.2,2.0),1-seg(t,RS.T.end[0]-.4,RS.T.end[0]));if(a<=0)return;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a*.92;ctx.textBaseline='middle';ctx.textAlign='left';
+  ctx.font=`italic 500 34px ${SERIF}`;const w1=ctx.measureText('Dr. ').width;ctx.font=`500 34px ${SERIF}`;ctx.letterSpacing='1.5px';const w2=ctx.measureText(name).width;
+  const W=w1+w2,x0=540-W/2,y=1880;ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=10;
+  ctx.letterSpacing='0px';ctx.font=`italic 500 34px ${SERIF}`;ctx.fillStyle=GOLD;ctx.fillText('Dr. ',x0,y);
+  ctx.font=`500 34px ${SERIF}`;ctx.letterSpacing='1.5px';ctx.fillStyle='rgba(245,245,245,.95)';ctx.fillText(name,x0+w1,y);
+  ctx.shadowBlur=0;ctx.strokeStyle=GOLD;ctx.lineWidth=1.6;ctx.globalAlpha=a*.8;ctx.beginPath();ctx.moveTo(x0-70,y);ctx.lineTo(x0-16,y);ctx.moveTo(x0+W+16,y);ctx.lineTo(x0+W+70,y);ctx.stroke();ctx.restore()}
+function disclaimer(t){const{T}=RS;const a=Math.min(seg(t,T.rev[0],T.rev[0]+.6),1-seg(t,T.end[0]-.3,T.end[0]));if(a<=0)return;label('Digital simulation · final result may vary',540,1818,{a:a*.75,font:`400 24px ${SANS}`,col:'#c9ced6'})}
+function endCard(t){const[a0,a1]=RS.T.end;if(t<a0-.05)return;const bg=seg(t,a0,a0+.6),name=RS.name,me=RS.me;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.letterSpacing='0px';
+  ctx.globalAlpha=bg;ctx.fillStyle='#05070a';ctx.fillRect(0,0,FW,FH);ctx.globalAlpha=bg*.22;drawCover(RS.bgA,-200,-200,FW+400,FH+400);
+  ctx.globalAlpha=bg;const gl=ctx.createRadialGradient(540,720,60,540,720,900);gl.addColorStop(0,'rgba(217,180,90,.16)');gl.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,FW,FH);
+  const off=me?0:-420;
+  if(me){const pe=eout(seg(t,a0+.25,a0+1.15)),pw=800,ph=1000,px=540-pw/2,py=200+(1-pe)*50;
+    ctx.globalAlpha=pe;ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=60;ctx.shadowOffsetY=24;rrect(px,py,pw,ph,30);ctx.fillStyle='#000';ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.save();rrect(px,py,pw,ph,30);ctx.clip();drawCover(me,px,py,pw,ph,lerp(1.0,1.07,seg(t,a0,a1)),.5,.3);
+    const lg=ctx.createLinearGradient(0,py+ph*.72,0,py+ph);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=lg;ctx.fillRect(px,py,pw,ph);ctx.restore();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=3;rrect(px,py,pw,ph,30);ctx.stroke();ctx.globalAlpha=pe*.35;ctx.lineWidth=1.2;rrect(px-14,py-14,pw+28,ph+28,40);ctx.stroke()}
+  ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(name){const d1=seg(t,a0+.9,a0+1.4);if(d1>0){ctx.globalAlpha=d1;ctx.font=`italic 500 64px ${SERIF}`;ctx.fillStyle=GOLD;ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=12;ctx.fillText('Dr.',540,1318+off+(1-eout(d1))*16)}
+    const d2=eout(seg(t,a0+1.1,a0+1.9));if(d2>0){ctx.save();let fs=100;ctx.font=`500 ${fs}px ${SERIF}`;ctx.letterSpacing='3px';while(ctx.measureText(name).width>960&&fs>48){fs-=4;ctx.font=`500 ${fs}px ${SERIF}`}const w=ctx.measureText(name).width;
+      ctx.beginPath();ctx.rect(540-w/2-20,1340+off,(w+40)*d2,140);ctx.clip();ctx.globalAlpha=1;ctx.fillStyle='#f6f3ec';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=16;ctx.fillText(name,540,1410+off);ctx.restore()}}
+  else{const d2=eout(seg(t,a0+.9,a0+1.7));if(d2>0){ctx.globalAlpha=d2;ctx.font=`italic 600 96px ${SERIF}`;ctx.fillStyle='#f6f3ec';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=16;ctx.fillText('Smile Design',540,1400+off)}}
+  const d3=eio(seg(t,a0+1.6,a0+2.3));if(d3>0){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(540-270*d3,1490+off);ctx.lineTo(540+270*d3,1490+off);ctx.stroke();
+    ctx.fillStyle=GOLD;ctx.beginPath();ctx.moveTo(540,1480+off);ctx.lineTo(550,1490+off);ctx.lineTo(540,1500+off);ctx.lineTo(530,1490+off);ctx.closePath();ctx.globalAlpha=d3;ctx.fill()}
+  const d4=seg(t,a0+2.0,a0+2.6);if(d4>0){ctx.globalAlpha=d4*.85;ctx.font=`500 30px ${SANS}`;ctx.letterSpacing='6px';ctx.fillStyle='#c9ced6';ctx.fillText('DIGITAL SMILE DESIGN',540,1556+off)}
+  ctx.restore()}
+
+function render(t){
+  if(!RS)return;const{T,D}=RS;t=Math.round(t*30)/30;
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.letterSpacing='0px';ctx.direction='ltr';
+  const cam=camAt(t),late=t>=T.rev[0];
+  drawBG(t,late);
+  // photo layer
+  let mode='before',p=0;
+  if(t>=T.rev[0]&&t<T.cmp[0]){mode='reveal';p=eio(seg(t,T.rev[0]+.2,T.rev[1]-.3))*(RS.A.smileW*.62+4)}
+  else if(t>=T.cmp[0]&&t<T.out[0]){mode='split';const[a,b]=T.cmp,W=RS.A.smileW*.62+4;
+    const K=[[a,-W],[a+1.4,W*.55],[a+2.7,-W*.55],[b-.2,0],[b+1,0]];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;p=lerp(K[i][1],K[i+1][1],eio(seg(t,K[i][0],K[i+1][0])))+D.mid}
+  else if(t>=T.out[0])mode='after';
+  const intro=seg(t,0,.8);ctx.globalAlpha=intro;drawPhoto(cam,mode,p);ctx.globalAlpha=1;
+  vignette();
+  // intro titles
+  if(t<T.intro[1]+.5){const a=Math.min(seg(t,.3,.9),1-seg(t,T.intro[1]-.3,T.intro[1]+.3));if(a>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=18;
+    ctx.font=`italic 600 112px ${SERIF}`;ctx.fillStyle='#f6f3ec';ctx.fillText('Smile Design',540,208+(1-eout(seg(t,.3,1.1)))*20);
+    ctx.font=`500 30px ${SANS}`;ctx.letterSpacing='8px';ctx.fillStyle=GOLD;ctx.fillText('DIGITAL PREVIEW',540,296);ctx.letterSpacing='0px';
+    const w=220*eio(seg(t,.6,1.4));ctx.strokeStyle=GOLD;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(540-w,336);ctx.lineTo(540+w,336);ctx.stroke();ctx.restore()}
+    label('BEFORE',540,1700,{a:Math.min(seg(t,1.0,1.5),1-seg(t,T.intro[1],T.intro[1]+.4)),font:`600 30px ${SANS}`,col:'#111',pill:'rgba(246,243,236,.92)',ph:50})}
+  anaScene(t,cam);
+  if(t>=T.wire[0]-.1&&t<T.cmp[0]+.5){wireScene(t,cam,1);
+    header('Digital Smile Design',`${propLabel(D)} · ${TPL[D.tpl].en} form`,t,T.wire[0],T.rev[0]+.2);
+    header(`Shade ${D.shade}`,`${D.n} teeth · ${TPL[D.tpl].en}`,t,T.rev[0]+.3,T.cmp[0]+.2)}
+  if(mode==='split'){const a=Math.min(seg(t,T.cmp[0],T.cmp[0]+.4),1-seg(t,T.cmp[1]-.3,T.cmp[1]));const F=RS.F;
+    const top=toScreen(cam,[p,RS.mouthY-14]),bot=toScreen(cam,[p,RS.mouthY+12]);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a;ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(...top);ctx.lineTo(...bot);ctx.stroke();
+      const mid=[(top[0]+bot[0])/2,(top[1]+bot[1])/2];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mid[0],mid[1],26,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font=`600 26px ${SANS}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=0;ctx.fillText('‹ ›',mid[0],mid[1]+1);ctx.restore();
+    label('BEFORE',230,1640,{a,font:`600 30px ${SANS}`,col:'#111',pill:'rgba(246,243,236,.92)',ph:50});label('AFTER',850,1640,{a,font:`600 30px ${SANS}`,col:'#16130b',pill:GOLD,ph:50})}
+  if(t>=T.out[0]){glint(t,cam,T.out[0]+.9);label('AFTER',540,1700,{a:Math.min(seg(t,T.out[0]+.3,T.out[0]+.8),1-seg(t,T.end[0]-.3,T.end[0])),font:`600 30px ${SANS}`,col:'#16130b',pill:GOLD,ph:50})}
+  disclaimer(t);signature(t);endCard(t);
+}
+
+/* ================= video export: WebCodecs H.264 -> MP4 (own muxer), MediaRecorder fallback ================= */
+const MP4=(()=>{
+  const u8=a=>new Uint8Array(a);
+  const u32=v=>u8([(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]);
+  const u16=v=>u8([(v>>8)&255,v&255]);
+  const str=s=>u8([...s].map(c=>c.charCodeAt(0)));
+  const cat=arr=>{let n=0;arr.forEach(a=>n+=a.length);const o=new Uint8Array(n);let p=0;arr.forEach(a=>{o.set(a,p);p+=a.length});return o};
+  const box=(type,...parts)=>{const body=cat(parts);return cat([u32(body.length+8),str(type),body])};
+  const full=(type,ver,flags,...parts)=>box(type,u8([ver,(flags>>16)&255,(flags>>8)&255,flags&255]),...parts);
+  const zeros=n=>new Uint8Array(n);
+  const MATRIX=cat([u32(0x00010000),u32(0),u32(0),u32(0),u32(0x00010000),u32(0),u32(0),u32(0),u32(0x40000000)]);
+  function build(samples,avcC,W,H,fps){
+    const N=samples.length,ts=fps*1000,dlt=1000,durMs=Math.round(N*1000/fps);
+    const ftyp=box('ftyp',str('isom'),u32(512),str('isom'),str('iso2'),str('avc1'),str('mp41'));
+    const sizes=samples.map(s=>s.data.length);const total=sizes.reduce((a,b)=>a+b,0);
+    const keys=[];samples.forEach((s,i)=>{if(s.key)keys.push(i+1)});
+    const moovFor=off=>{
+      const mvhd=full('mvhd',0,0,u32(0),u32(0),u32(1000),u32(durMs),u32(0x00010000),u16(0x0100),zeros(10),MATRIX,zeros(24),u32(2));
+      const tkhd=full('tkhd',0,3,u32(0),u32(0),u32(1),u32(0),u32(durMs),zeros(8),u16(0),u16(0),u16(0),u16(0),MATRIX,u32(W<<16),u32(H<<16));
+      const mdhd=full('mdhd',0,0,u32(0),u32(0),u32(ts),u32(N*dlt),u16(0x55c4),u16(0));
+      const hdlr=full('hdlr',0,0,u32(0),str('vide'),zeros(12),str('VideoHandler'),u8([0]));
+      const vmhd=full('vmhd',0,1,zeros(8));
+      const dinf=box('dinf',full('dref',0,0,u32(1),full('url ',0,1)));
+      const avc1=box('avc1',zeros(6),u16(1),zeros(16),u16(W),u16(H),u32(0x00480000),u32(0x00480000),u32(0),u16(1),zeros(32),u16(0x0018),u16(0xffff),box('avcC',avcC));
+      const stsd=full('stsd',0,0,u32(1),avc1);
+      const stts=full('stts',0,0,u32(1),u32(N),u32(dlt));
+      const stss=full('stss',0,0,u32(keys.length),...keys.map(u32));
+      const stsc=full('stsc',0,0,u32(1),u32(1),u32(N),u32(1));
+      const stsz=full('stsz',0,0,u32(0),u32(N),...sizes.map(u32));
+      const stco=full('stco',0,0,u32(1),u32(off));
+      const stbl=box('stbl',stsd,stts,stss,stsc,stsz,stco);
+      const minf=box('minf',vmhd,dinf,stbl);
+      const mdia=box('mdia',mdhd,hdlr,minf);
+      const trak=box('trak',tkhd,mdia);
+      return box('moov',mvhd,trak);
+    };
+    const len=moovFor(0).length;const moov=moovFor(ftyp.length+len+8);
+    const mdatHead=cat([u32(total+8),str('mdat')]);
+    return new Blob([ftyp,moov,mdatHead,...samples.map(s=>s.data)],{type:'video/mp4'});
+  }
+  return{build};
+})();
+
+async function pickAvc(W,H){
+  if(typeof VideoEncoder==='undefined')return null;
+  const cands=H>=1900?['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033']:['avc1.64001f','avc1.4d001f','avc1.42e01f','avc1.640028'];
+  for(const codec of cands){
+    const cfg={codec,width:W,height:H,bitrate:H>=1900?9_000_000:5_000_000,framerate:30,avc:{format:'avc'}};
+    try{const r=await VideoEncoder.isConfigSupported(cfg);if(r&&r.supported)return cfg}catch(e){}
+  }
+  return null;
+}
+/* Renders every frame deterministically and encodes it. onProgress(0..1). Returns {blob, ext}. */
+async function exportVideo(opts,onProgress,signal){
+  const fps=30,W=opts.width,H=opts.height,total=Math.round(DUR*fps);
+  const out=document.createElement('canvas');out.width=W;out.height=H;const octx=out.getContext('2d');
+  const cfg=await pickAvc(W,H);
+  if(cfg){
+    const samples=[];let avcC=null,err=null;
+    const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);samples.push({data:d,key:chunk.type==='key'})},error:e=>{err=e}});
+    enc.configure(cfg);
+    for(let i=0;i<total;i++){
+      if(signal&&signal.aborted){enc.close();throw new Error('cancelled')}
+      if(err)throw err;
+      render(i/fps);
+      let src=cv;if(W!==FW){octx.drawImage(cv,0,0,W,H);src=out}
+      const fr=new VideoFrame(src,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+      enc.encode(fr,{keyFrame:i%60===0});fr.close();
+      while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,4));
+      if(i%6===0){onProgress(i/total);await new Promise(r=>setTimeout(r,0))}
+    }
+    await enc.flush();enc.close();if(err)throw err;
+    if(!avcC)throw new Error('encoder gave no codec description');
+    onProgress(1);
+    return{blob:MP4.build(samples,avcC,W,H,fps),ext:'mp4'};
+  }
+  // fallback: real-time MediaRecorder
+  if(typeof MediaRecorder==='undefined'||!cv.captureStream)throw new Error('This browser cannot record video.');
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  const mime=types.find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const stream=(W!==FW?out:cv).captureStream(fps);
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:H>=1900?9_000_000:5_000_000}:{});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);
+  rec.start(500);const t0=performance.now();
+  await new Promise(res=>{const step=()=>{if(signal&&signal.aborted){rec.stop();res();return}
+    const t=(performance.now()-t0)/1000;if(t>=DUR){rec.stop();res();return}
+    render(t);if(W!==FW)octx.drawImage(cv,0,0,W,H);onProgress(t/DUR);requestAnimationFrame(step)};requestAnimationFrame(step)});
+  await done;if(signal&&signal.aborted)throw new Error('cancelled');
+  const type=rec.mimeType||mime||'video/webm';
+  return{blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'};
+}
+
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('sds_'+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('sds_'+k,v)}catch(e){}}};
+const S={photo:null,L:{},ipd:+store.get('ipd',63)||63,href:'ip',lip:null,D:null,A:null,after:null,ref:null,teeth:null};
+const UI={step:1,mode:'points',pmode:'auto',auto:'idle',conf:{},armed:null,hist:[],skipped:new Set(),sel:null,cmp:true,lines:false,wire:false,hold:false,divX:.5,loupe:null,ai:null,meas:true};
+let ME=null,patient='',docName=store.get('name','');
+const LMK=LMS.map(l=>l.k);
+const req=LMS.filter(l=>!l.opt).map(l=>l.k);
+const f1=v=>(Math.round(v*10)/10).toFixed(1),sg=v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v));
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+
+/* ================= hero illustration ================= */
+function toothSvg(cx,top,bot,w,i,s){const sp=shapeFor(i,TPL.natural);const L=bot-top,a=(TPL.natural.ang[i]*s)/DEG;
+  return'M'+outlineN(sp,48).map(([x,y])=>{const X=s*x*w,Y=(y-.5)*L;return[(cx+X*Math.cos(a)-Y*Math.sin(a)).toFixed(1),((top+bot)/2+X*Math.sin(a)+Y*Math.cos(a)).toFixed(1)].join(',')}).join('L')+'Z'}
+function heroArt(){const r=[1,.7,.49,.36],W=30;let out=`<defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e1cf" stop-opacity=".9"/><stop offset="1" stop-color="#f7f3ea" stop-opacity=".75"/></linearGradient></defs>`;
+  out+=`<line x1="100" y1="44" x2="320" y2="44" stroke="#d9b45a" stroke-width="1.6"/><circle cx="152" cy="44" r="10" fill="none" stroke="#8d97a2" stroke-width="1.2"/><circle cx="152" cy="44" r="3.5" fill="#d9b45a"/><circle cx="268" cy="44" r="10" fill="none" stroke="#8d97a2" stroke-width="1.2"/><circle cx="268" cy="44" r="3.5" fill="#d9b45a"/>`;
+  out+=`<line x1="210" y1="14" x2="210" y2="214" stroke="#e8ebee" stroke-width="1" stroke-dasharray="5 5" opacity=".7"/>`;
+  out+=`<path d="M92 150 Q210 104 328 150 Q210 214 92 150Z" fill="#160d0e" stroke="#59d0e6" stroke-width="1.3"/>`;
+  const labs=[];for(const s of[-1,1]){let acc=0;for(let i=0;i<4;i++){const w=W*r[i],cx=210+s*(acc+w/2);acc+=w;const arc=.0026*Math.pow(cx-210,2);const bot=172-[0,3,1.5,3][i]-arc,top=122+[0,3,-1,2][i]+arc*.4;out+=`<path d="${toothSvg(cx,top,bot,w,i,s)}" fill="url(#hg)" stroke="#f4efe4" stroke-width="1"/>`;if(s<0&&i<3)labs.push([cx,(8.6*r[i]).toFixed(1)])}}
+  out+=`<path d="M120 176 Q210 196 300 176" fill="none" stroke="#f6e71c" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+  out+=`<g font-family="IBM Plex Sans Arabic,system-ui,sans-serif" font-size="11" fill="#f6e71c" direction="ltr">${labs.map(([x,v])=>`<text x="${x.toFixed(1)}" y="104" text-anchor="middle">${v}</text>`).join("")}<text x="330" y="40" text-anchor="end" fill="#d9b45a" font-style="italic">IP line</text><text x="318" y="194" text-anchor="end">smile arc</text><text x="246" y="208" text-anchor="start" fill="#c9ced6">W/L 78%</text></g>`;
+  $('#heroArt').innerHTML=out}
+
+/* ================= landmark guide sketches ================= */
+const GP={face:{pR:[38,34],pL:[58,34],ph:[48,55]},mouth:{cR:[7,40],cL:[89,40],uL:[48,23],lL:[48,63],dm:[48,51],iR:[42,51],iL:[54,51],zR:[42,27],zL:[54,27],kR:[24,47],kL:[72,47]}};
+function guideSvg(k){const lm=LMS.find(l=>l.k===k);if(!lm)return'';let o='';
+  if(lm.g==='face'){o+=`<ellipse cx="48" cy="44" rx="27" ry="34" fill="#151a20" stroke="#3a434d"/><ellipse cx="38" cy="34" rx="7" ry="4" fill="#e8ebee"/><ellipse cx="58" cy="34" rx="7" ry="4" fill="#e8ebee"/><circle cx="38" cy="34" r="2.6" fill="#3b2a20"/><circle cx="58" cy="34" r="2.6" fill="#3b2a20"/><path d="M48 38 L45 50 Q48 52 51 50" fill="none" stroke="#5b6570"/><path d="M36 62 Q48 70 60 62 Q48 66 36 62Z" fill="#c9787a"/>`;
+    Object.entries(GP.face).forEach(([kk,p])=>{o+=kk===k?`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="none" stroke="#f6e71c" stroke-width="1.6"/><circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#f6e71c"/>`:''})}
+  else{o+=`<path d="M2 40 Q48 2 94 40 Q48 86 2 40Z" fill="#c26a6e"/><path d="M7 40 Q48 14 89 40 Q48 74 7 40Z" fill="#1a0f10"/><path d="M14 33 Q48 18 82 33 L82 30 Q48 14 14 30Z" fill="#d98a8e"/>`;
+    const T=[[18,10,46,'k'],[30,10,49,'l'],[36,12,51,'c'],[48,12,51,'c'],[60,10,49,'l'],[72,10,46,'k']];
+    [[19,30,10,45],[30,27,11,48],[37,24,11,51],[48,24,11,51],[59,27,11,48],[67,30,10,45]].forEach(([x,y,w,b],i)=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${b-y}" rx="3.5" fill="#efe9dc" stroke="#9b9384" stroke-width=".6"/>`});
+    o+=`<path d="M7 40 Q48 14 89 40" fill="none" stroke="#a65357" stroke-width="2"/><path d="M7 40 Q48 74 89 40" fill="none" stroke="#a65357" stroke-width="2"/>`;
+    Object.entries(GP.mouth).forEach(([kk,p])=>{o+=kk===k?`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="none" stroke="#f6e71c" stroke-width="1.6"/><circle cx="${p[0]}" cy="${p[1]}" r="1.6" fill="#f6e71c"/>`:''})}
+  return o}
+
+/* ================= photo ================= */
+function setPhoto(src){const M=2400,s=Math.min(1,M/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*s);c.height=Math.round(src.height*s);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);S.photo=c;resetAnalysis();updatePreview()}
+function resetAnalysis(){S.prof=null;S.closeup=false;S.virtual=new Set();S.autoD=null;S.L={};S.lip=null;S.D=null;S.A=null;S.after=null;S.stats=null;S.ref=null;S.teeth=null;UI.hist=[];UI.skipped=new Set();UI.sel=null;UI.mode='points';UI.pmode='auto';UI.auto='idle';UI.conf={};UI.armed=null;UI.ai=null;renderAI();updateNav()}
+function renderStatus(){const el=$('#p1Status');if(!el)return;const st=UI.auto;el.hidden=!S.photo;el.className='msg'+(st==='fail'?' err':'');el.innerHTML=st==='running'||st==='idle'?'<span class="spin"></span> بيحلل الوش والابتسامة…':st==='done'?'✓ اتحددت الابتسامة والنقاط تلقائياً. دوس «صمّم الابتسامة».':st==='fail'?'مقدرتش ألاقي الابتسامة تلقائياً. اتأكد إن الصورة أمامية والأسنان العلوية باينة، أو لف الصورة. تقدر تكمل وتحدد النقاط يدوي.':''}
+function updatePreview(){const has=!!S.photo;if(has&&UI.auto==='idle'&&!Object.keys(S.L).length)setTimeout(()=>{if(UI.auto==='idle')runAuto()},60);renderStatus();$('#hero').hidden=has;$('#photoCard').hidden=!has;if(!has)return;S.photo.toBlob(b=>{const u=URL.createObjectURL(b);const im=$('#prev');if(im.src&&im.src.startsWith('blob:'))URL.revokeObjectURL(im.src);im.src=u},'image/jpeg',.88)}
+$('#pick').onclick=$('#repick').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{alert2('');const u=URL.createObjectURL(f);const im=await loadImg(u);setPhoto(im);URL.revokeObjectURL(u)}catch(err){alert2('الصورة مفتحتش. جرب صورة JPG أو PNG.')}};
+$('#rot').onclick=()=>{if(!S.photo)return;const p=S.photo,c=document.createElement('canvas');c.width=p.height;c.height=p.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(p,0,0);S.photo=c;resetAnalysis();updatePreview()};
+$('#mir').onclick=()=>{if(!S.photo)return;const p=S.photo,c=document.createElement('canvas');c.width=p.width;c.height=p.height;const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(p,0,0);S.photo=c;resetAnalysis();updatePreview()};
+function alert2(t){const m=$('#p1Msg');m.hidden=!t;m.textContent=t||''}
+$('#patient').oninput=e=>{patient=e.target.value.trim();$('#tag').textContent=patient||'تصميم ابتسامة رقمي'};
+$('#name').value=docName;$('#name').oninput=e=>{docName=e.target.value;store.set('name',docName)};
+$('#ipd').value=S.ipd;$('#ipd').oninput=e=>{const v=+e.target.value;if(v>=50&&v<=75){S.ipd=v;store.set('ipd',v);invalidate(true)}};
+
+/* ================= analysis state ================= */
+function placed(k){return!!S.L[k]}
+function curLM(){return LMS.find(l=>!S.L[l.k]&&!UI.skipped.has(l.k))||null}
+function lmsDone(){return req.every(placed)}
+function ensureLip(force){if(!lmsDone())return;if(!S.lip||force||(!S.lip.edited&&S.lip._sig!==lipSig())){S.lip=lipDefault(S);try{refineLips(S,S.photo)}catch(e){}S.lip._sig=lipSig()}}
+function lipSig(){return['cR','cL','uL','lL','pR','pL','ph'].map(k=>S.L[k]?S.L[k].map(v=>v.toFixed(1)).join(','):'').join('|')}
+function ensureA(){if(!lmsDone())return null;ensureLip();if(!S.A){prepare(S)}return S.A}
+function invalidate(keepDesign){S.A=null;S.stats=null;if(UI.step===3){ensureDesign();scheduleRender()}else drawViewer()}
+function ensureDesign(){const A=ensureA();if(!A)return false;
+  if(!S.D){S.D=autoDesign(S,A);S.autoD={ratio:S.D.ratio,n:S.D.n};S.ref={inc:A.incY}}
+  return true}
+
+/* ================= viewer ================= */
+const vw=$('#vw'),vx=vw.getContext('2d');let VT={s:1,x:0,y:0},cssW=1,cssH=1,dpr=1;
+function sizeViewer(){const r=vw.getBoundingClientRect();if(r.width<2)return;const keep=cssW>2;const cx=keep?(cssW/2-VT.x)/VT.s:0,cy=keep?(cssH/2-VT.y)/VT.s:0;
+  dpr=Math.min(2,window.devicePixelRatio||1);cssW=r.width;cssH=r.height;vw.width=Math.round(cssW*dpr);vw.height=Math.round(cssH*dpr);if(keep){VT.x=cssW/2-cx*VT.s;VT.y=cssH/2-cy*VT.s}drawViewer()}
+new ResizeObserver(sizeViewer).observe(vw);
+function fitRect(x,y,w,h,pad=.06){const s=Math.min(cssW/(w*(1+2*pad)),cssH/(h*(1+2*pad)));VT.s=s;VT.x=cssW/2-(x+w/2)*s;VT.y=cssH/2-(y+h/2)*s;drawViewer()}
+function fitAll(){if(S.photo)fitRect(0,0,S.photo.width,S.photo.height,.01)}
+function mouthBox(){const L=S.L;if(!L.cR||!L.cL)return null;const pts=[L.cR,L.cL,L.uL||L.cR,L.lL||L.cL];if(S.lip)pts.push(...S.lip.u,...S.lip.l);if(S.teeth&&S.A)S.teeth.forEach(t=>pts.push(...toothPoly(t,S.A.F,12)));const b=polyBox(pts);const w=b.w*1.25,h=Math.max(b.h*1.9,w*.45);return{x:b.x+b.w/2-w/2,y:b.y+b.h/2-h/2,w,h}}
+function fitMouth(){const b=mouthBox();if(b)fitRect(b.x,b.y,b.w,b.h,.02);else fitAll()}
+function fitFace(){const L=S.L;if(S.closeup)return fitMouth();if(L.pR&&L.pL&&L.cR){const pts=[L.pR,L.pL,L.cR,L.cL||L.cR,L.lL||L.cR];const b=polyBox(pts);const w=b.w*1.9,h=b.h*2;fitRect(b.x+b.w/2-w/2,b.y+b.h/2-h/2+b.h*.1,w,h,0)}else fitAll()}
+const toImg=(sx,sy)=>[(sx-VT.x)/VT.s,(sy-VT.y)/VT.s],toScr=p=>[p[0]*VT.s+VT.x,p[1]*VT.s+VT.y];
+$('#zin').onclick=()=>zoomAt(cssW/2,cssH/2,1.4);$('#zout').onclick=()=>zoomAt(cssW/2,cssH/2,1/1.4);$('#zfit').onclick=()=>fitAll();$('#zmouth').onclick=()=>fitMouth();
+function zoomAt(sx,sy,k){const p=toImg(sx,sy);VT.s=clamp(VT.s*k,.02,40);VT.x=sx-p[0]*VT.s;VT.y=sy-p[1]*VT.s;drawViewer()}
+
+function handles(){const L=S.L,H=[];
+  const lmH=k=>({k,get:()=>L[k],set:p=>{L[k]=p;UI.conf[k]=1;S.A=null;S.stats=null},col:'#d9b45a'});
+  if(UI.step===2&&UI.mode==='points')LMK.forEach(k=>{if(L[k])H.push(lmH(k))});
+  if(UI.step===2&&UI.mode==='lips'&&S.lip){['cR','cL','uL','lL'].forEach(k=>H.push(lmH(k)));
+    ['u','l'].forEach(g=>S.lip[g].forEach((_,i)=>H.push({k:g+i,get:()=>S.lip[g][i],set:p=>{S.lip[g][i]=p;S.lip.edited=true;S.A=null;S.stats=null},col:'#59d0e6'})))}
+  return H}
+function hitHandle(sx,sy){let best=null,bd=24;for(const h of handles()){const q=toScr(h.get());const d=Math.hypot(q[0]-sx,q[1]-sy);if(d<bd){bd=d;best=h}}return best}
+
+function drawViewer(){
+  if(!S.photo||UI.step<2||UI.step>3)return;
+  vx.setTransform(dpr,0,0,dpr,0,0);vx.direction='ltr';vx.fillStyle='#05070a';vx.fillRect(0,0,cssW,cssH);
+  vx.save();vx.translate(VT.x,VT.y);vx.scale(VT.s,VT.s);vx.imageSmoothingEnabled=true;vx.imageSmoothingQuality='high';
+  const after=UI.step===3&&S.after&&!UI.hold;
+  vx.drawImage(after&&!UI.cmp?S.after:S.photo,0,0);
+  if(UI.step===3&&UI.cmp&&S.after&&!UI.hold){vx.restore();vx.save();vx.beginPath();vx.rect(UI.divX*cssW,0,cssW,cssH);vx.clip();vx.translate(VT.x,VT.y);vx.scale(VT.s,VT.s);vx.drawImage(S.after,0,0)}
+  vx.restore();
+  vx.lineJoin='round';vx.lineCap='round';
+  if(UI.step===2)drawStep2Overlay();else drawStep3Overlay();
+  if(UI.loupe)drawLoupe(UI.loupe);
+}
+function poly(P,close){vx.beginPath();P.forEach((p,i)=>{const q=toScr(p);i?vx.lineTo(...q):vx.moveTo(...q)});if(close)vx.closePath()}
+function dot(p,r,fill,stroke){const q=toScr(p);vx.beginPath();vx.arc(q[0],q[1],r,0,7);vx.fillStyle=fill;vx.fill();if(stroke){vx.lineWidth=1.6;vx.strokeStyle=stroke;vx.stroke()}}
+function tag(s,p,dx,dy,col='#f6e71c',align='center'){const q=toScr(p);vx.font='600 12px "IBM Plex Sans Arabic",system-ui,sans-serif';vx.textAlign=align;vx.textBaseline='middle';vx.lineWidth=3;vx.strokeStyle='rgba(0,0,0,.75)';vx.strokeText(s,q[0]+dx,q[1]+dy);vx.fillStyle=col;vx.fillText(s,q[0]+dx,q[1]+dy)}
+function dsdLines(alpha=1){const A=ensureA();if(!A)return;const F=A.F,L=S.L;vx.globalAlpha=alpha;
+  const pR=F.mm(L.pR),pL=F.mm(L.pL);const ext=(p,q,k)=>[p[0]+(p[0]-q[0])*k,p[1]+(p[1]-q[1])*k];
+  if(!S.closeup){vx.strokeStyle='#d9b45a';vx.lineWidth=1.8;poly([F.px(...ext(pR,pL,.4)),F.px(...ext(pL,pR,.4))]);vx.stroke()}
+  vx.setLineDash([7,6]);vx.strokeStyle='rgba(255,255,255,.85)';vx.lineWidth=1.4;poly([F.px(0,S.closeup?A.upY-14:pR[1]-20),F.px(0,A.loY+(S.closeup?10:30))]);vx.stroke();vx.setLineDash([]);
+  vx.strokeStyle='#59d0e6';vx.lineWidth=1.4;poly([L.cR,L.cL]);vx.stroke();
+  vx.setLineDash([5,5]);vx.strokeStyle='#f6e71c';vx.lineWidth=1.6;poly(A.loMm.map(p=>F.px(...p)));vx.stroke();vx.setLineDash([]);
+  vx.strokeStyle='#ff4d4d';vx.lineWidth=2.2;poly([F.px(A.midDev,A.incY-7),F.px(A.midDev,A.incY+1.5)]);vx.stroke();
+  if(L.kR&&L.kL){vx.strokeStyle='#ff9f43';vx.lineWidth=1.4;poly([L.kR,L.iR,L.iL,L.kL]);vx.stroke()}
+  vx.globalAlpha=1}
+function drawStep2Overlay(){
+  const L=S.L;
+  if(UI.mode==='points'){
+    if(L.pR&&L.pL&&!S.closeup){vx.strokeStyle='rgba(217,180,90,.6)';vx.lineWidth=1;poly([L.pR,L.pL]);vx.stroke()}
+    if(S.lip&&lmsDone()){vx.strokeStyle='rgba(89,208,230,.45)';vx.lineWidth=1.2;poly(maskPoly(S),true);vx.stroke()}
+    const big=L.pR&&L.pL&&VT.s*dist(L.pR,L.pL)/63>2.6;
+    LMK.forEach((k,i)=>{if(!L[k]||(S.virtual&&S.virtual.has(k)))return;const low=UI.pmode==='auto'&&(UI.conf[k]??1)<.5,arm=UI.armed===k;
+      if(low||arm){const q=toScr(L[k]);vx.beginPath();vx.arc(q[0],q[1],arm?13:10,0,7);vx.strokeStyle=arm?'#f6e71c':'#e8a33d';vx.lineWidth=2;vx.stroke()}
+      dot(L[k],5,'#d9b45a','#111');if(UI.pmode==='manual')tag(String(i+1),L[k],0,-13,'#fff');else if(big||low||arm||LMS[i].g==='face')tag(SH[k],L[k],0,-15,low?'#ffc27a':'#fff')});
+  }
+  if(UI.mode==='lips'&&S.lip){const P=maskPoly(S);vx.strokeStyle='#59d0e6';vx.lineWidth=2;poly(P,true);vx.stroke();
+    handles().forEach(h=>dot(h.get(),h.k.length>2?6:7,h.col,'#0a0c0f'))}
+  if(UI.mode==='results'){dsdLines(1);if(S.lip){vx.strokeStyle='rgba(89,208,230,.5)';vx.lineWidth=1;poly(maskPoly(S),true);vx.stroke()}}
+}
+function drawStep3Overlay(){
+  const A=S.A;if(!A||!S.teeth)return;const F=A.F;
+  if(UI.lines)dsdLines(.85);
+  if(UI.wire||UI.sel){S.teeth.forEach(t=>{const P=toothPoly(t,F,64);const on=t.key===UI.sel;if(!UI.wire&&!on)return;vx.strokeStyle=on?'#d9b45a':'rgba(247,242,230,.9)';vx.lineWidth=on?2.2:1.2;poly(P,true);vx.stroke();
+      if(UI.wire&&t.i<3&&t.s<0)tag(f1(t.w),F.px(t.xc,Math.min(t.yC,A.upY)-1.6),0,0)});
+    vx.setLineDash([6,5]);vx.strokeStyle='rgba(217,180,90,.9)';vx.lineWidth=1.2;poly([F.px(S.D.mid,A.upY-6),F.px(S.D.mid,A.loY+4)]);vx.stroke();vx.setLineDash([])}
+  if(UI.sel){const t=S.teeth.find(t=>t.key===UI.sel);if(t)tag(`${t.fdi}  ${f1(t.w)}×${f1(t.yI-t.yC)} mm`,F.px(t.xc,t.yI+2.2),0,0,'#f1dc9c')}
+  if(UI.cmp&&!UI.hold){const x=UI.divX*cssW;vx.strokeStyle='#fff';vx.lineWidth=2;vx.shadowColor='rgba(0,0,0,.6)';vx.shadowBlur=6;vx.beginPath();vx.moveTo(x,0);vx.lineTo(x,cssH);vx.stroke();vx.shadowBlur=0;
+    vx.fillStyle='#fff';vx.beginPath();vx.arc(x,cssH/2,15,0,7);vx.fill();vx.fillStyle='#111';vx.font='600 13px system-ui';vx.textAlign='center';vx.textBaseline='middle';vx.fillText('‹ ›',x,cssH/2+1);
+    pill('قبل',x-12,cssH-60,'right','rgba(246,243,236,.92)','#111');pill('بعد',x+12,cssH-60,'left','#d9b45a','#16130b')}
+}
+function pill(s,x,y,align,bg,fg){vx.font='600 12px "IBM Plex Sans Arabic",system-ui,sans-serif';const w=vx.measureText(s).width+16;const x0=align==='right'?x-w:x;vx.fillStyle=bg;vx.beginPath();vx.roundRect?vx.roundRect(x0,y-11,w,22,11):vx.rect(x0,y-11,w,22);vx.fill();vx.fillStyle=fg;vx.textAlign='center';vx.textBaseline='middle';vx.fillText(s,x0+w/2,y+1)}
+function drawLoupe(p){const R=62,fx=toScr(p),left=fx[0]>cssW/2;const cx=left?R+12:cssW-R-12,cy=R+12;const ls=clamp(VT.s*3,.5,8);
+  vx.save();vx.beginPath();vx.arc(cx,cy,R,0,7);vx.closePath();vx.fillStyle='#000';vx.fill();vx.clip();vx.translate(cx-p[0]*ls,cy-p[1]*ls);vx.scale(ls,ls);vx.drawImage(S.photo,0,0);vx.restore();
+  vx.strokeStyle='#d9b45a';vx.lineWidth=2;vx.beginPath();vx.arc(cx,cy,R,0,7);vx.stroke();vx.strokeStyle='rgba(246,231,28,.9)';vx.lineWidth=1;vx.beginPath();vx.moveTo(cx-14,cy);vx.lineTo(cx-4,cy);vx.moveTo(cx+4,cy);vx.lineTo(cx+14,cy);vx.moveTo(cx,cy-14);vx.lineTo(cx,cy-4);vx.moveTo(cx,cy+4);vx.lineTo(cx,cy+14);vx.stroke()}
+
+/* pointer gestures: tap = place/select, drag handle, one-finger pan, two-finger pinch */
+const ptrs=new Map();let G=null;
+vw.addEventListener('pointerdown',e=>{if(!S.photo)return;vw.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(ptrs.size===1){const sx=e.offsetX,sy=e.offsetY;
+    if(UI.step===3&&UI.cmp&&Math.abs(sx-UI.divX*cssW)<26){G={type:'div'};return}
+    const h=hitHandle(sx,sy);G={type:h?'drag':'tap',h,x0:sx,y0:sy,t0:performance.now(),vx:VT.x,vy:VT.y,off:h?[h.get()[0]-toImg(sx,sy)[0],h.get()[1]-toImg(sx,sy)[1]]:null};if(h){UI.loupe=h.get();drawViewer()}}
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const p=toImg((a[0]+b[0])/2,(a[1]+b[1])/2);G={type:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1]),s0:VT.s,p};UI.loupe=null;drawViewer()}});
+vw.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!G)return;ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);const sx=e.offsetX,sy=e.offsetY;
+  if(G.type==='div'){UI.divX=clamp(sx/cssW,0,1);drawViewer();return}
+  if(G.type==='drag'){const p=toImg(sx,sy);const q=[p[0]+G.off[0],p[1]+G.off[1]];G.h.set(q);UI.loupe=q;G.moved=true;drawViewer();return}
+  if(G.type==='tap'&&Math.hypot(sx-G.x0,sy-G.y0)>8)G.type='pan';
+  if(G.type==='pan'){VT.x=G.vx+sx-G.x0;VT.y=G.vy+sy-G.y0;drawViewer();return}
+  if(G.type==='pinch'&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);VT.s=clamp(G.s0*d/G.d0,.02,40);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];VT.x=m[0]-G.p[0]*VT.s;VT.y=m[1]-G.p[1]*VT.s;drawViewer()}});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+  if(G&&G.type==='tap'&&e.type==='pointerup'&&performance.now()-G.t0<700)onTap(toImg(G.x0,G.y0));
+  if(G&&G.type==='drag'&&G.moved)afterEdit();
+  if(ptrs.size===0){G=null;UI.loupe=null;drawViewer()}else if(G&&G.type==='pinch'){G=null}}
+vw.addEventListener('pointerup',endPtr);vw.addEventListener('pointercancel',endPtr);
+vw.addEventListener('wheel',e=>{if(!S.photo)return;e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
+function onTap(p){
+  if(UI.step===2&&UI.mode==='points'&&UI.pmode==='auto'){const k=UI.armed;if(!k)return;S.L[k]=p;UI.skipped.delete(k);UI.conf[k]=1;UI.armed=null;S.A=null;S.stats=null;
+    UI.loupe=p;setTimeout(()=>{UI.loupe=null;drawViewer()},650);renderPoints();updateNav();drawViewer();return}
+  if(UI.step===2&&UI.mode==='points'){const c=curLM();if(!c)return;S.L[c.k]=p;UI.hist.push(c.k);S.A=null;S.stats=null;
+    UI.loupe=p;setTimeout(()=>{UI.loupe=null;drawViewer()},650);
+    if(c.k==='ph'||c.k==='cL')requestAnimationFrame(c.k==='cL'?fitMouth:()=>{});
+    if(!curLM()&&lmsDone()){setTimeout(()=>setMode('lips'),500)}
+    renderPoints();updateNav();drawViewer();return}
+  if(UI.step===3&&S.teeth){const hit=S.teeth.slice().sort((a,b)=>a.i-b.i).find(t=>inPoly(p,toothPoly(t,S.A.F,48)));selectTooth(hit?hit.key:null)}}
+function inPoly(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i][1]>p[1])!==(P[j][1]>p[1]))&&(p[0]<(P[j][0]-P[i][0])*(p[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0]))c=!c}return c}
+function afterEdit(){if(UI.step===2){if(UI.mode==='results')renderResults();updateNav()}}
+
+/* ================= step 2 ================= */
+function setMode(m){if(m!=='points'&&!lmsDone())m='points';UI.mode=m;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  $('#pointsCard').hidden=!(m==='points'&&UI.pmode==='manual');$('#autoCard').hidden=!(m==='points'&&UI.pmode==='auto');$('#lipsCard').hidden=m!=='lips';$('#resCard').hidden=m!=='results';
+  if(m==='lips'){ensureLip();fitMouth()}
+  if(m==='results'){S.A=null;ensureA();renderResults();fitFace()}
+  if(m==='points')renderPoints();
+  updateNav();drawViewer()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function renderPoints(){if(UI.pmode==='auto')return renderAuto();const c=curLM();
+  $('#guide').innerHTML=guideSvg(c?c.k:'iL');
+  $('#lmName').textContent=c?`${LMS.indexOf(c)+1}. ${c.ar}`:'كل النقاط اتحددت ✓';
+  $('#lmEn').textContent=c?c.en+(c.opt?' · optional':''):'';
+  $('#lmTip').textContent=c?c.tip:'تقدر تسحب أي نقطة لو محتاجة تتظبط، أو كمّل على حدود الشفايف.';
+  $('#skip').hidden=!(c&&c.opt);$('#undo').disabled=!UI.hist.length;
+  $('#dots').innerHTML=LMS.map(l=>`<i class="${S.L[l.k]?'on':UI.skipped.has(l.k)?'skip':c&&c.k===l.k?'cur':''}" title="${l.ar}"></i>`).join('')}
+$('#undo').onclick=()=>{const k=UI.hist.pop();if(!k)return;if(k.startsWith('skip:'))UI.skipped.delete(k.slice(5));else delete S.L[k];S.A=null;S.stats=null;renderPoints();updateNav();drawViewer()};
+$('#skip').onclick=()=>{const c=curLM();if(!c||!c.opt)return;UI.skipped.add(c.k);UI.hist.push('skip:'+c.k);if(!curLM()&&lmsDone())setTimeout(()=>setMode('lips'),300);renderPoints();updateNav();drawViewer()};
+$('#redo').onclick=()=>{S.L={};UI.hist=[];UI.skipped=new Set();S.lip=null;S.A=null;S.D=null;S.ref=null;renderPoints();updateNav();fitAll()};
+const SH={pR:'Pr',pL:'Pl',ph:'Ph',cR:'Cr',cL:'Cl',uL:'UL',lL:'LL',dm:'ML',iR:'11',iL:'21',zR:'Z11',zL:'Z21',kR:'13',kL:'23'};
+function renderAuto(){const st=UI.auto;$('#autoSpin').hidden=st!=='running'&&st!=='ai';$('#aiLoc').hidden=!(sample&&sampleImgs>0)||st==='running'||st==='ai';
+  ['reAuto','manual','aiLoc'].forEach(id=>$('#'+id).disabled=st==='running'||st==='ai');
+  const chips=$('#lmChips');
+  if(st==='running'||st==='idle'){$('#autoTitle').textContent='بيحدد النقاط تلقائياً…';$('#autoHint').textContent='بيدور على العينين والابتسامة والأسنان في الصورة.';chips.innerHTML='';return}
+  if(st==='ai'){$('#autoTitle').textContent='Claude بيحدد النقاط…';$('#autoHint').textContent='بيشوف الصورة وبعدين النقاط بتتظبط على حواف الأسنان. ممكن ياخد دقيقة.';chips.innerHTML='';return}
+  if(st==='fail'){$('#autoTitle').textContent='مقدرتش ألاقي الابتسامة تلقائياً';$('#autoHint').textContent=UI.failMsg||'اتأكد إن الصورة أمامية والأسنان العلوية باينة، أو لف الصورة لو مقلوبة. تقدر تحدد النقاط يدوي'+(sample&&sampleImgs?' أو تخلي Claude يحددها.':'.');chips.innerHTML='';return}
+  const low=LMS.filter(l=>S.L[l.k]&&(UI.conf[l.k]??1)<.5);
+  $('#autoTitle').textContent=`اتحددت ${LMS.filter(l=>S.L[l.k]&&!(S.virtual&&S.virtual.has(l.k))).length} نقطة تلقائياً`+(S.closeup?' (صورة ابتسامة قريبة)':'');
+  $('#autoHint').textContent=UI.armed?`المس مكان «${LMS.find(l=>l.k===UI.armed).ar}» على الصورة.`:(low.length?`راجع ${low.length===1?'النقطة اللي عليها':'النقط اللي عليها'} دايرة برتقاني. اسحب أي نقطة لمكانها، أو اختار اسمها من تحت والمس مكانها.`:'راجع النقط بسرعة. اسحب أي نقطة لمكانها، أو اختار اسمها من تحت والمس مكانها.');
+  chips.innerHTML=LMS.filter(l=>!(S.virtual&&S.virtual.has(l.k))).map(l=>{const has=!!S.L[l.k],lo=has&&(UI.conf[l.k]??1)<.5;return`<button data-k="${l.k}" class="${lo?'low':has?'':'off'}" aria-pressed="${UI.armed===l.k}"><b>${SH[l.k]}</b>${l.ar}</button>`}).join('');
+  chips.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;UI.armed=UI.armed===k?null:k;if(UI.armed&&S.L[k]&&S.L.pR&&S.L.pL){const pm=dist(S.L.pR,S.L.pL)/63,p=S.L[k],r=(LMS.find(l=>l.k===k).g==='face'?16:9)*pm;fitRect(p[0]-r,p[1]-r,2*r,2*r,0)}renderAuto();drawViewer();if(UI.armed){const y=$('#vwrap').getBoundingClientRect().top+scrollY-$('header').offsetHeight-8;scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})}
+function runAuto(prior,then){UI.auto='running';UI.armed=null;renderAuto();renderStatus();updateNav();
+  setTimeout(()=>{let r=null;try{r=autoDetect(S.photo,prior)}catch(e){r={ok:false,msg:String(e&&e.message||e)}}
+    if(prior){if(!r.ok){r={ok:true,L:{},conf:{},skipped:[]};}for(const k of LMK){if(prior[k]&&(!r.L[k]||(r.conf[k]??0)<.45)){r.L[k]=prior[k];r.conf[k]=.5}}r.skipped=LMK.filter(k=>!r.L[k]);if(!req.every(k=>r.L[k]))r.ok=false}
+    if(r.ok){S.L=r.L;S.prof=r.prof||null;S.closeup=!!r.closeup;S.virtual=new Set(r.virtual||[]);UI.conf=r.conf;UI.skipped=new Set(r.skipped||[]);UI.hist=[];S.lip=null;S.A=null;S.stats=null;S.D=null;S.ref=null;S.teeth=null;S.after=null;if(r.lipU&&r.lipD){S.lip=lipFromTrace(r.lipU,r.lipD);S.lip._sig=lipSig()}else ensureLip(true);UI.auto='done';S.closeup?fitMouth():fitFace()}
+    else{UI.auto='fail';UI.failMsg=null}
+    renderAuto();renderStatus();updateNav();drawViewer();if(then)then(r.ok)},40)}
+$('#reAuto').onclick=()=>runAuto();
+$('#manual').onclick=()=>{UI.pmode='manual';S.prof=null;S.closeup=false;S.virtual=new Set();S.L={};UI.hist=[];UI.skipped=new Set();S.lip=null;S.A=null;S.D=null;S.ref=null;UI.armed=null;setMode('points');fitAll()};
+$('#toAuto').onclick=()=>{UI.pmode='auto';setMode('points');runAuto()};
+$('#aiLoc').onclick=()=>claudeLocate();
+async function claudeLocate(){if(!sample||!sampleImgs)return;UI.auto='ai';renderAuto();
+  try{const P=S.photo,c=crop(P,{x:0,y:0,w:P.width,h:P.height},Math.min(1024,P.width)),k=c.width/P.width,W=c.width,H=c.height;
+    const prompt=`This is a frontal photograph of a smiling face, ${W}×${H} pixels. Give the pixel coordinates [x, y] in THIS image (origin at the top-left corner) of the landmarks below. The patient's right side is on the LEFT of the image.
+pR: centre of the patient's right pupil. pL: centre of the left pupil.
+ph: philtrum, on the facial midline just under the nose.
+cR, cL: inner corners of the mouth (commissures), right and left.
+uL: lower (inner) border of the upper lip at the midline. lL: upper (inner) border of the lower lip at the midline.
+dm: contact point between the two upper central incisors at their incisal edges.
+iR, iL: middle of the incisal edge of upper central incisor 11 (patient's right) and 21.
+zR, zL: gingival zenith of 11 and 21 (highest point of the gum margin); null if the lip hides the gum.
+kR, kL: cusp tip of upper canine 13 and 23; null if not visible.
+Reply with ONLY a JSON object like {"pR":[x,y],"pL":[x,y],"ph":[x,y],"cR":[x,y],"cL":[x,y],"uL":[x,y],"lL":[x,y],"dm":[x,y],"iR":[x,y],"iL":[x,y],"zR":[x,y]|null,"zL":[x,y]|null,"kR":[x,y]|null,"kL":[x,y]|null}`;
+    const data=await sample.json(prompt,{images:[await toBlob(c)],modelTier:'complex'});
+    const prior={};for(const kk of LMK){const v=data&&data[kk];if(Array.isArray(v)&&v.length===2&&isFinite(+v[0])&&isFinite(+v[1])&&+v[0]>=0&&+v[1]>=0&&+v[0]<=W&&+v[1]<=H)prior[kk]=[+v[0]/k,+v[1]/k]}
+    if(!req.every(kk=>prior[kk])){UI.auto='fail';UI.failMsg='Claude ماقدرش يحدد كل النقاط في الصورة دي. حددها يدوي.';renderAuto();return}
+    runAuto(prior)}
+  catch(e){const c2=e&&e.code;UI.auto=S.L.pR?'done':'fail';UI.failMsg=c2==='rate_limited'?'طلبات كتير ورا بعض — استنى شوية وجرب تاني.':c2==='not_granted'?'Claude مش مسموح له في الصفحة دي.':'Claude ماقدرش يحدد النقاط دلوقتي. جرب تاني أو حددها يدوي.';
+    if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c2))sample=null;if(c2==='images_unavailable')sampleImgs=0;renderAuto();if(UI.auto==='done'){$('#autoHint').textContent=UI.failMsg}}}
+$('#lipAuto').onclick=()=>{if(!S.lip)return;refineLips(S,S.photo);S.lip.edited=true;S.A=null;S.stats=null;drawViewer()};
+$('#lipReset').onclick=()=>{ensureLip(true);S.A=null;S.stats=null;drawViewer()};
+function renderResults(){const A=ensureA();if(!A)return;$('#rows').innerHTML=analysisRows(A,S).map(r=>`<div class="arow"><div class="k">${r[1]}<small>${r[2]}</small></div><div class="v"><span class="st ${r[4]}"></span>${r[3]}</div><div class="n">${r[5]}</div></div>`).join('')}
+
+/* ================= step 3: design ================= */
+let rq=0;function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(!ensureDesign())return;renderAfter(S);drawViewer();renderTable();syncTooth()})}
+function buildControls(){
+  $('#tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-tpl="${k}" aria-pressed="false"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="${toothIconPath(k)}"/></svg>${t.ar}<small>${t.en}</small></button>`).join('');
+  document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{S.D.tpl=b.dataset.tpl;syncControls();scheduleRender()});
+  $('#props').innerHTML=`<button class="chip ar" data-prop="auto" aria-pressed="false">تلقائي</button>`+Object.entries(PROPS).map(([k,p])=>`<button class="chip" data-prop="${k}" aria-pressed="false">${p.ar}</button>`).join('');
+  document.querySelectorAll('[data-prop]').forEach(b=>b.onclick=()=>{S.D.prop=b.dataset.prop;if(S.D.prop==='auto'&&S.autoD){S.D.ratio=S.autoD.ratio;S.D.n=S.autoD.n}syncControls();scheduleRender()});
+  $('#counts').innerHTML=[6,8,10].map(n=>`<button class="chip ar" data-n="${n}" aria-pressed="false">${n} أسنان</button>`).join('');
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.D.n=+b.dataset.n;if(UI.sel&&+UI.sel.slice(1)>S.D.n/2)selectTooth(null);syncControls();scheduleRender()});
+  $('#shades').innerHTML=SHADE_ORDER.map(k=>`<button class="shade" data-shade="${k}" aria-pressed="false"><i style="background:rgb(${SHADES[k][0].join(',')})"></i>${k}</button>`).join('');
+  document.querySelectorAll('[data-shade]').forEach(b=>b.onclick=()=>{S.D.shade=b.dataset.shade;syncControls();scheduleRender()});
+  const bind=(id,get,set,fmt)=>{const el=$('#'+id);el.oninput=()=>{set(+el.value);$('#'+id+'_o').textContent=fmt(+el.value);scheduleRender()};el._sync=()=>{el.value=get();$('#'+id+'_o').textContent=fmt(+el.value)}};
+  bind('sW',()=>S.D.W1,v=>S.D.W1=v,v=>f1(v)+' mm');
+  bind('sI',()=>S.D.inc-S.ref.inc,v=>S.D.inc=S.ref.inc+v,v=>sg(v)+' mm');
+  bind('sC',()=>S.D.gumLift||0,v=>S.D.gumLift=v,v=>sg(v)+' mm');
+  bind('sM',()=>S.D.mid,v=>S.D.mid=v,v=>Math.abs(v)<.05?'على منتصف الوش':(f1(Math.abs(v))+' mm '+(v>0?'شمال':'يمين')));
+  bind('sA',()=>S.D.arc,v=>S.D.arc=v,v=>Math.round(v*100)+'%');
+  bind('sB',()=>S.D.bright,v=>S.D.bright=v,v=>(v>0?'+':'')+v+'%');
+  $('#whiten').onchange=e=>{S.D.whiten=e.target.checked;scheduleRender()};
+  document.querySelectorAll('[data-low]').forEach(b=>b.onclick=()=>{const m=b.dataset.low;S.D.lower=m;S.D.hideLower=m!=='keep';syncControls();scheduleRender()});
+}
+function syncControls(){if(!S.D)return;const D=S.D;
+  document.querySelectorAll('[data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tpl===D.tpl)));
+  document.querySelectorAll('[data-prop]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.prop===D.prop)));
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===D.n)));
+  document.querySelectorAll('[data-shade]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shade===D.shade)));
+  ['sW','sI','sC','sM','sA','sB'].forEach(id=>$('#'+id)._sync());$('#whiten').checked=D.whiten;{const m=D.hideLower===false?'keep':(D.lower||'design');document.querySelectorAll('[data-low]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.low===m)))}
+  const r=propRatios(D);$('#propHint').textContent=`الـ lateral ظاهر ${Math.round(r[1]*100)}% من الثنية والناب ${Math.round(r[2]*100)}% (العرض الظاهر في الصورة الأمامية).`}
+function renderTable(){if(!S.teeth||!S.A)return;const rows=teethTable(S,S.A,S.teeth);
+  $('#tbl').innerHTML=`<tr><th></th>${rows.map(r=>`<th>${r.fdi}</th>`).join('')}</tr>`+
+    `<tr><th>W</th>${rows.map(r=>`<td class="${UI.sel&&S.teeth.find(t=>t.key===UI.sel).fdi===r.fdi?'sel':''}">${f1(r.w)}</td>`).join('')}</tr>`+
+    `<tr><th>L</th>${rows.map(r=>`<td>${f1(r.l)}</td>`).join('')}</tr>`+
+    `<tr><th>W/L</th>${rows.map(r=>`<td>${Math.round(r.wl*100)}%</td>`).join('')}</tr>`}
+const NAMES=['Central','Lateral','Canine','1st Premolar','2nd Premolar'],NAMES_AR=['الثنية','الرباعية','الناب','الضاحك الأول','الضاحك التاني'];
+function mirrorKey(k){return(k[0]==='R'?'L':'R')+k.slice(1)}
+function selectTooth(k){UI.sel=k;$('#toothCard').hidden=!k;if(k){const t=S.teeth.find(t=>t.key===k);$('#tTitle').textContent=`${NAMES_AR[t.i]} ${t.fdi} (${NAMES[t.i]})`;syncTooth()}renderTable();drawViewer()}
+function syncTooth(){if(!UI.sel||!S.D)return;const o=S.D.ov[UI.sel]||{};
+  [['tw','w',v=>sg(v)+' mm'],['ti','i',v=>sg(v)+' mm'],['tc','c',v=>sg(v)+' mm'],['ta','a',v=>sg(v)+'°']].forEach(([id,f,fmt])=>{const el=$('#'+id);el.value=o[f]||0;$('#'+id+'_o').textContent=fmt(+el.value)})}
+[['tw','w'],['ti','i'],['tc','c'],['ta','a']].forEach(([id,f])=>{$('#'+id).oninput=e=>{if(!UI.sel)return;const v=+e.target.value;const keys=[UI.sel];if($('#tSym').checked)keys.push(mirrorKey(UI.sel));
+  keys.forEach(k=>{S.D.ov[k]=Object.assign({},S.D.ov[k]||{},{[f]:v})});syncTooth();scheduleRender()}});
+$('#tReset').onclick=()=>{if(!UI.sel)return;delete S.D.ov[UI.sel];if($('#tSym').checked)delete S.D.ov[mirrorKey(UI.sel)];syncTooth();scheduleRender()};
+$('#tClose').onclick=()=>selectTooth(null);
+$('#toReview').onclick=()=>{UI.mode='points';go(2)};
+function vtopButtons(){const el=$('#vtop');if(UI.step!==3){el.innerHTML='';$('#holdWrap').hidden=true;return}
+  el.innerHTML=`<button class="btn" data-v="cmp" aria-pressed="${UI.cmp}">قبل | بعد</button><button class="btn" data-v="wire" aria-pressed="${UI.wire}">الإطار</button><button class="btn" data-v="lines" aria-pressed="${UI.lines}">خطوط التحليل</button>`;
+  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;UI[k]=!UI[k];if(k==='cmp'){UI.divX=.5;fitMouth()}vtopButtons();drawViewer()});
+  $('#holdWrap').hidden=UI.cmp}
+const hold=$('#hold');hold.addEventListener('pointerdown',e=>{UI.hold=true;hold.setPointerCapture(e.pointerId);drawViewer()});['pointerup','pointercancel','pointerleave'].forEach(t=>hold.addEventListener(t,()=>{if(UI.hold){UI.hold=false;drawViewer()}}));
+
+/* ================= Claude suggestions ================= */
+let sample=null,sampleImgs=0,aiCtl=null;
+(async()=>{try{sample=window.claude&&window.claude.use?await window.claude.use('sample'):null;if(sample){const lim=await sample.limits().catch(()=>null);sampleImgs=lim&&lim.images?lim.images.maxCount:0}}catch(e){sample=null}renderAI()})();
+function crop(src,box,maxW){const s=Math.min(1,maxW/box.w);const c=document.createElement('canvas');c.width=Math.round(box.w*s);c.height=Math.round(box.h*s);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,box.x,box.y,box.w,box.h,0,0,c.width,c.height);return c}
+const toBlob=(c,q=.86)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+function measJSON(){const A=S.A;return{ipd_mm_used_for_scale:S.ipd,smile_width_between_commissures_mm:+f1(A.smileW),dental_midline_deviation_mm:+f1(A.midDev),dental_midline_side:Math.abs(A.midDev)<.25?'aligned':A.midDev>0?"toward patient's left":"toward patient's right",
+  incisal_plane_cant_deg:+f1(A.cant),smile_arc:A.arc||'unknown',gingival_display_mm:A.gum==null?'covered by lip':+f1(A.gum),current_central_width_mm_approx:+f1(A.cc),current_central_length_mm:A.lenC==null?'unknown':+f1(A.lenC),
+  current_central_WL_percent:A.wl==null?'unknown':Math.round(A.wl*100),incisal_edge_to_lower_lip_mm:+f1(A.edgeLip),central_display_below_upper_lip_mm:+f1(A.show),zenith_asymmetry_mm:A.zAsym==null?'unknown':+f1(A.zAsym)}}
+function curDesignJSON(){const D=S.D;return{template:D.tpl,proportion:D.prop,teethCount:D.n,centralWidthMm:D.W1,incisalChangeMm:+f1(D.inc-S.ref.inc),gingivalChangeMm:+f1(D.gumLift||0),midlineShiftMm:D.mid,smileArc:D.arc,shade:D.shade}}
+function aiPrompt(withImgs){return `You are helping a dentist with a preliminary Digital Smile Design (DSD) on a frontal smiling photograph.${withImgs?' Image 1 is the full face, image 2 is a close-up of the smile.':' No image is attached; use the measurements only.'}
+Patient's right is on the left side of the image. Measurements below are approximate, scaled from the interpupillary distance.
+
+MEASUREMENTS: ${JSON.stringify(measJSON())}
+CURRENT DRAFT DESIGN: ${JSON.stringify(curDesignJSON())}
+
+Recommend the design parameters that would best suit this face and smile (tooth form vs. face shape and features, proportions, central incisor width/length, incisal edge position vs. lower lip and smile arc, gingival level and gummy smile, midline, shade that looks natural for this face). These are esthetic suggestions for the dentist to verify clinically; do not diagnose disease.
+
+Reply with ONLY a JSON object of this shape:
+{"faceShape":"oval|square|round|triangular|long","template":"natural|oval|square|triangular|youthful|dominant","proportion":"red70|red75|red80|golden|preston","teethCount":6|8|10,"centralWidthMm":number 7.2-10,"incisalChangeMm":number -2 to 3 (+ lengthens the centrals incisally, relative to the current edge),"gingivalChangeMm":number -1 to 3 (+ raises the gingival margin of the centrals = crown lengthening),"midlineShiftMm":number -3 to 3 (+ moves the design toward the patient's left),"smileArc":number 0-1.4 (how closely incisal edges follow the lower lip),"shade":"BL1|BL2|BL3|BL4|A1|A2|A3|B1|B2|C1|D2","summary_ar":"2-3 sentences in Egyptian Arabic as a dentist would speak to a colleague, keep dental terms in English","findings_ar":["up to 5 short Arabic points"],"treatment_ar":["up to 4 short Arabic options, e.g. veneers, composite, gingivectomy, whitening, ortho first"],"lab_notes_en":"2-4 short sentences in English for the dental technician"}`}
+function renderAI(){const has=!!sample;$('#aiCard').hidden=!has;$('#aiGo').disabled=!has||!S.D;$('#aiHint').textContent=has?'Claude يشوف الصورة والتحليل ويقترح شكل الأسنان والنسب واللون المناسب لوش المريض.':'اقتراحات Claude بتشتغل لما الموقع يتفتح جوه Claude. باقي التصميم شغال عادي.';
+  const o=$('#aiOut');const r=UI.ai;if(!r){o.hidden=true;o.innerHTML='';return}o.hidden=false;
+  if(r.err){o.innerHTML=`<div class="msg err">${r.err}</div>`;return}
+  const s=r.data,esc=t=>String(t==null?'':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const ch=[`${(TPL[s.template]||{}).en||s.template} form`,(PROPS[s.proportion]||{}).ar||s.proportion,`${s.teethCount} teeth`,`11/21 ${f1(s.centralWidthMm)} mm`,`incisal ${sg(s.incisalChangeMm)} mm`,`gingiva ${sg(s.gingivalChangeMm)} mm`,`shade ${s.shade}`];
+  o.innerHTML=`<div style="display:grid;gap:8px"><p class="sum">${esc(s.summary_ar)}</p>${s.faceShape?`<p class="hint">شكل الوش: <span dir="ltr">${esc(s.faceShape)}</span></p>`:''}
+    ${(s.findings_ar||[]).length?`<h3>الملاحظات</h3><ul>${s.findings_ar.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${(s.treatment_ar||[]).length?`<h3>اختيارات العلاج</h3><ul>${s.treatment_ar.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="pchips">${ch.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+    <div class="row"><button class="btn primary" id="aiApply">${r.applied?'اتطبق ✓':'طبّق الاقتراح على التصميم'}</button>${r.prev?'<button class="btn" id="aiUndo">رجّع تصميمي</button>':''}</div>
+    <p class="note">اقتراحات مساعدة من صورة واحدة. القرار السريري والتصميم النهائي ليك.</p></div>`;
+  $('#aiApply').onclick=applyAI;if($('#aiUndo'))$('#aiUndo').onclick=()=>{S.D=r.prev;r.prev=null;r.applied=false;renderAI();syncControls();scheduleRender()}}
+function cleanAI(s){const num=(v,a,b,d)=>{v=+v;return isFinite(v)?clamp(v,a,b):d};const D=S.D;
+  return{faceShape:String(s.faceShape||''),template:TPL[s.template]?s.template:D.tpl,proportion:PROPS[s.proportion]?s.proportion:D.prop,teethCount:[6,8,10].includes(+s.teethCount)?+s.teethCount:D.n,
+    centralWidthMm:num(s.centralWidthMm,7,10.5,D.W1),incisalChangeMm:num(s.incisalChangeMm,-2.5,3.5,0),gingivalChangeMm:num(s.gingivalChangeMm,-1.5,3.5,0),midlineShiftMm:num(s.midlineShiftMm,-3,3,0),smileArc:num(s.smileArc,0,1.6,1),
+    shade:SHADES[String(s.shade).toUpperCase()]?String(s.shade).toUpperCase():D.shade,summary_ar:s.summary_ar||'',findings_ar:Array.isArray(s.findings_ar)?s.findings_ar.slice(0,5):[],treatment_ar:Array.isArray(s.treatment_ar)?s.treatment_ar.slice(0,4):[],lab_notes_en:String(s.lab_notes_en||'')}}
+function applyAI(){const r=UI.ai;if(!r||!r.data)return;const s=r.data;if(!r.applied)r.prev=JSON.parse(JSON.stringify(S.D));
+  Object.assign(S.D,{tpl:s.template,prop:s.proportion,n:s.teethCount,W1:+s.centralWidthMm.toFixed(1),inc:S.ref.inc+s.incisalChangeMm,gumLift:s.gingivalChangeMm,mid:s.midlineShiftMm,arc:s.smileArc,shade:s.shade,ov:{}});
+  r.applied=true;selectTooth(null);renderAI();syncControls();scheduleRender()}
+$('#aiGo').onclick=async()=>{if(!sample||!S.D)return;aiCtl=new AbortController();$('#aiGo').disabled=true;$('#aiStop').hidden=false;UI.ai=null;renderAI();const o=$('#aiOut');o.hidden=false;o.innerHTML='<div class="msg">Claude بيشوف الصورة… ده ممكن ياخد دقيقة.</div>';
+  try{let imgs=[];if(sampleImgs>0){const P=S.photo,face=crop(P,{x:0,y:0,w:P.width,h:P.height},1280);imgs.push(await toBlob(face));if(sampleImgs>1){const b=mouthBox();if(b)imgs.push(await toBlob(crop(P,b,1100)))}}
+    const opt={signal:aiCtl.signal};if(imgs.length)opt.images=imgs;
+    const data=await sample.json(aiPrompt(imgs.length>0),opt);if(!data||typeof data!=='object')throw{code:'invalid_json'};
+    UI.ai={data:cleanAI(data),applied:false};
+  }catch(e){const c=e&&e.code;if(c==='cancelled'){UI.ai=null}
+    else UI.ai={err:{not_granted:'Claude مش مسموح له في الصفحة دي.',sampling_disabled:'Claude مش متاح للحساب ده.',rate_limited:'طلبات كتير ورا بعض — استنى شوية وجرب تاني.',invalid_json:'الرد مكانش بالشكل المطلوب. دوس تاني.',refused:'Claude ماردّش على الطلب ده.',image_rejected:'الصورة مترفضة. جرب صورة أصغر أو JPG.',images_unavailable:'إرسال الصور مش متاح هنا. دوس تاني وهيتبعت التحليل بس.',session_expired:'محتاج تسجل دخول تاني.'}[c]||'حصلت مشكلة في الاتصال. جرب تاني.'};
+    if(c==='images_unavailable')sampleImgs=0;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c))sample=null}
+  finally{$('#aiStop').hidden=true;aiCtl=null;renderAI()}};
+$('#aiStop').onclick=()=>aiCtl&&aiCtl.abort();
+
+/* ================= step 4: reel + exports ================= */
+reelInit($('#film'));
+let tNow=0,playing=false,lastTs=0,reelReady=false;
+function buildReel(){if(!ensureDesign())return false;if(!S.after||!S.teeth)renderAfter(S);prepareReel(S,{name:docName,me:ME,meas:UI.meas});reelReady=true;$('#scrub').max=DUR;return true}
+function showFrame(t){if(!reelReady)return;tNow=clamp(t,0,DUR);render(tNow);$('#scrub').value=tNow;$('#tcode').textContent=tNow.toFixed(1)+' / '+DUR.toFixed(1)}
+function loop(ts){if(!playing)return;const dt=lastTs?(ts-lastTs)/1000:0;lastTs=ts;let t=tNow+dt;if(t>=DUR)t=0;showFrame(t);requestAnimationFrame(loop)}
+function stopPlay(){playing=false;$('#play').textContent='تشغيل'}
+$('#play').onclick=()=>{if(!reelReady)return;playing=!playing;$('#play').textContent=playing?'إيقاف':'تشغيل';lastTs=0;if(playing)requestAnimationFrame(loop)};
+$('#scrub').oninput=e=>showFrame(+e.target.value);
+$('#rMeas').onchange=e=>{UI.meas=e.target.checked;buildReel();showFrame(Math.min(tNow,DUR))};
+function setMe(im){ME=im;const th=$('#meThumb');th.hidden=!im;if(im)th.src=im.src||'';if(UI.step===4){buildReel();showFrame(tNow)}}
+$('#meUp').onclick=()=>$('#meIn').click();$('#meRm').onclick=()=>setMe(null);
+$('#meIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{setMe(await loadImg(u))}catch(err){}};
+let Q=1080;document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{Q=+b.dataset.q;document.querySelectorAll('[data-q]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+let abort=null,outBlob=null,outExt='mp4';
+function setMsg(t,err){const m=$('#expMsg');m.hidden=!t;m.textContent=t||'';m.className='msg'+(err?' err':'')}
+$('#exp').onclick=async()=>{if(!buildReel())return;stopPlay();
+  $('#exp').disabled=true;$('#cancel').hidden=false;$('#prog').hidden=false;$('#prog').value=0;$('#result').hidden=true;setMsg('بيتعمل الفيديو… سيب الصفحة مفتوحة.');abort=new AbortController();
+  try{const W=Q===1080?1080:720,H=Q===1080?1920:1280;const r=await exportVideo({width:W,height:H},p=>{$('#prog').value=p},abort.signal);
+    outBlob=r.blob;outExt=r.ext;const v=$('#outVid');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(outBlob);$('#result').hidden=false;setMsg('الفيديو جاهز ('+(outBlob.size/1048576).toFixed(1)+' MB, '+outExt.toUpperCase()+').')}
+  catch(e){setMsg(e.message==='cancelled'?'اتلغى.':'حصلت مشكلة وقت عمل الفيديو: '+(e.message||e),e.message!=='cancelled')}
+  finally{$('#exp').disabled=false;$('#cancel').hidden=true;$('#prog').hidden=true;showFrame(tNow)}};
+$('#cancel').onclick=()=>abort&&abort.abort();
+let dl=null;(async()=>{try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+async function saveBlob(blob,fn,msgEl){const say=(t,err)=>{msgEl.hidden=false;msgEl.textContent=t;msgEl.className='msg'+(err?' err':'')};
+  if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();say('لو التحميل ما بدأش، افتح الملف واضغط عليه ضغطة طويلة واختار حفظ.')}catch(e){say('مقدرتش أحفظ الملف هنا.',true)}return}
+  try{await dl.save({filename:fn,data:blob});say('اتحفظ ✓')}catch(e){const c=e&&e.code;say(c==='declined'?'اتلغى الحفظ.':c==='rate_limited'?'استنى ثانية وجرب تاني.':'مقدرتش أحفظ الملف ('+(c||e)+').',c!=='declined')}}
+const slug=()=>('smile_design'+(patient?'_'+patient.replace(/[^\w؀-ۿ-]+/g,'_'):'')).slice(0,60);
+$('#save').onclick=()=>{if(outBlob)saveBlob(outBlob,slug()+'.'+outExt,$('#expMsg'))};
+
+/* ---------- lab report + before/after images ---------- */
+function mouthCrop(aspect){const b=mouthBox();if(!b)return{x:0,y:0,w:S.photo.width,h:S.photo.height};let{x,y,w,h}=b;w*=1.05;if(w/h>aspect)h=w/aspect;else w=h*aspect;const cx=b.x+b.w/2,cy=b.y+b.h/2;return{x:cx-w/2,y:cy-h/2,w,h}}
+function wrapText(c,txt,x,y,maxW,lh,maxLines=6){const rtl=/[؀-ۿ]/.test(txt);c.direction=rtl?'rtl':'ltr';c.textAlign=rtl?'right':'left';const X=rtl?x+maxW:x;
+  const out=[];String(txt).split('\n').forEach(par=>{const words=par.split(/\s+/);let line='';words.forEach(w=>{const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});
+  out.slice(0,maxLines).forEach((l,i)=>c.fillText(l,X,y+i*lh));c.direction='ltr';c.textAlign='left';return Math.min(out.length,maxLines)*lh}
+function makeReport(){if(!ensureDesign())return null;if(!S.after||!S.teeth)renderAfter(S);
+  const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='ltr';const A=S.A,D=S.D,F=A.F;
+  const ink='#1b1f24',mute='#6b7480',gold='#a7802a',rule='#e3ddcf',SER='"Cormorant Garamond","Times New Roman",serif',SAN='"IBM Plex Sans Arabic",system-ui,sans-serif';
+  x.fillStyle='#fbfaf7';x.fillRect(0,0,W,H);
+  x.fillStyle=ink;x.textBaseline='alphabetic';x.font=`italic 600 54px ${SER}`;x.fillText('Smile Design',70,108);
+  x.font=`600 18px ${SAN}`;x.fillStyle=gold;x.letterSpacing='4px';x.fillText('LAB PRESCRIPTION · DIGITAL SMILE DESIGN',72,142);x.letterSpacing='0px';
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  x.textAlign='right';x.font=`500 22px ${SAN}`;x.fillStyle=ink;x.fillText(docName?'Dr. '+docName:'',W-70,100);x.font=`400 19px ${SAN}`;x.fillStyle=mute;x.fillText(date+(patient?'  ·  Patient: '+patient:''),W-70,132);x.textAlign='left';
+  x.fillStyle=gold;x.fillRect(70,166,W-140,2.5);
+  // before / after
+  const asp=535/300,cb=mouthCrop(asp);
+  const img=(src,dx,dy,dw,dh,lab)=>{x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.drawImage(src,cb.x,cb.y,cb.w,cb.h,dx,dy,dw,dh);x.restore();x.strokeStyle=rule;x.lineWidth=2;x.strokeRect(dx,dy,dw,dh);
+    x.font=`600 15px ${SAN}`;x.letterSpacing='3px';const tw=x.measureText(lab).width+24;x.fillStyle='rgba(251,250,247,.92)';x.fillRect(dx+12,dy+12,tw,30);x.fillStyle=ink;x.fillText(lab,dx+24,dy+33);x.letterSpacing='0px'};
+  img(S.photo,70,196,535,300,'BEFORE');img(S.after,635,196,535,300,'AFTER · SIMULATION');
+  // blueprint
+  const by=526,bw=1100,bh=410,bc=mouthCrop(bw/bh);x.save();x.beginPath();x.rect(70,by,bw,bh);x.clip();x.filter='grayscale(1) contrast(.9) brightness(1.08)';x.drawImage(S.photo,bc.x,bc.y,bc.w,bc.h,70,by,bw,bh);x.filter='none';
+  x.fillStyle='rgba(251,250,247,.35)';x.fillRect(70,by,bw,bh);
+  const k=bw/bc.w,tp=p=>[70+(p[0]-bc.x)*k,by+(p[1]-bc.y)*k];
+  x.setLineDash([8,6]);x.strokeStyle=gold;x.lineWidth=2;x.beginPath();x.moveTo(...tp(F.px(D.mid,A.upY-8)));x.lineTo(...tp(F.px(D.mid,A.loY+6)));x.stroke();x.setLineDash([]);
+  S.teeth.forEach(t=>{const P=toothPoly(t,F,72).map(tp);x.beginPath();P.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle='rgba(255,255,255,.55)';x.fill();x.strokeStyle='#1b1f24';x.lineWidth=2;x.stroke();
+    const q=tp(F.px(t.xc,t.yC-1.4));x.font=`600 ${t.i<3?17:14}px ${SAN}`;x.textAlign='center';x.fillStyle='#8a1f1f';x.fillText(String(t.fdi),q[0],q[1]);
+    const q2=tp(F.px(t.xc,(t.yC+t.yI)/2+.4));x.font=`600 ${t.i<2?17:t.i<3?14:12}px ${SAN}`;x.fillStyle=ink;x.fillText(f1(t.w),q2[0],q2[1])});
+  x.textAlign='left';x.restore();x.strokeStyle=rule;x.lineWidth=2;x.strokeRect(70,by,bw,bh);
+  x.font=`600 15px ${SAN}`;x.letterSpacing='3px';x.fillStyle=mute;x.fillText('DESIGN OUTLINE · WIDTHS IN MM (APPARENT, FRONTAL VIEW)',70,by+bh+30);x.letterSpacing='0px';
+  // table
+  const rows=teethTable(S,A,S.teeth),ty=by+bh+58,cw=Math.min(96,(W-140-150)/rows.length);
+  x.font=`600 17px ${SAN}`;x.fillStyle=mute;[['Tooth',0],['Width (mm)',1],['Length (mm)',2],['W/L',3]].forEach(([s,i])=>x.fillText(s,70,ty+28+i*36));
+  rows.forEach((r,i)=>{const cx=70+150+i*cw+cw/2;x.textAlign='center';x.font=`700 18px ${SAN}`;x.fillStyle=gold;x.fillText(String(r.fdi),cx,ty+28);x.font=`500 18px ${SAN}`;x.fillStyle=ink;x.fillText(f1(r.w),cx,ty+64);x.fillText(f1(r.l),cx,ty+100);x.fillText(Math.round(r.wl*100)+'%',cx,ty+136);x.textAlign='left'});
+  x.strokeStyle=rule;x.lineWidth=1.5;for(let i=1;i<4;i++){x.beginPath();x.moveTo(70,ty+i*36+6);x.lineTo(W-70,ty+i*36+6);x.stroke()}
+  // parameters
+  const py=ty+176;const col=(title,items,x0)=>{x.font=`600 15px ${SAN}`;x.letterSpacing='3px';x.fillStyle=gold;x.fillText(title,x0,py);x.letterSpacing='0px';items.forEach(([k2,v],i)=>{x.font=`400 18px ${SAN}`;x.fillStyle=mute;x.fillText(k2,x0,py+36+i*31);x.font=`600 18px ${SAN}`;x.fillStyle=ink;x.textAlign='right';x.fillText(v,x0+520,py+36+i*31);x.textAlign='left'})};
+  const dInc=D.inc-S.ref.inc,dG=D.gumLift||0;
+  col('DESIGN',[['Tooth form',TPL[D.tpl].en],['Width proportion',propLabel(D)+(D.prop==='auto'?' (fitted to the smile)':'')],['Teeth in design',String(D.n)],['Shade',D.shade],['Central 11/21',`${f1(D.W1)} mm wide`],['Incisal edge change (11/21)',Math.abs(dInc)<.05?'none':`${dInc>0?'lengthen':'shorten'} ${f1(Math.abs(dInc))} mm`],['Gingival change (11/21)',Math.abs(dG)<.05?'none':`${dG>0?'raise':'lower'} ${f1(Math.abs(dG))} mm`],['Design midline',Math.abs(D.mid)<.05?'on facial midline':`${f1(Math.abs(D.mid))} mm to patient's ${D.mid>0?'left':'right'}`],['Lower anterior',(S.lowTeeth&&S.lowTeeth.length)?`designed · 31/41 ${f1(S.lowTeeth.find(t=>t.i===0).w)} mm · OB ≈ 2 mm`:'not designed']],70);
+  const md=Math.abs(A.midDev);
+  col('ANALYSIS (BEFORE)',[['Dental midline',md<.25?'aligned':`${f1(md)} mm to patient's ${A.midDev>0?'left':'right'}`],['Incisal plane cant',`${f1(Math.abs(A.cant))}°`],['Smile arc',A.arc||'n/a'],['Gingival display',A.gum==null?'covered by lip':A.gum<=0?'covered by lip':`${f1(A.gum)} mm`],['Central W/L',A.wl==null?'n/a':Math.round(A.wl*100)+'%'],['Incisal edge to lower lip',`${f1(A.edgeLip)} mm`],['Smile width (commissures)',`${f1(A.smileW)} mm`],['Scale reference',`IPD ${f1(S.ipd)} mm`]],650);
+  // notes
+  const ny=py+330;x.font=`600 15px ${SAN}`;x.letterSpacing='3px';x.fillStyle=gold;x.fillText('NOTES',70,ny);x.letterSpacing='0px';
+  x.fillStyle='#f3efe6';x.fillRect(70,ny+14,W-140,112);x.fillStyle=ink;x.font=`400 19px ${SAN}`;
+  let yy=ny+46;const notes=$('#notes').value.trim(),cl=UI.ai&&UI.ai.data&&UI.ai.applied?UI.ai.data.lab_notes_en:'';
+  if(notes)yy+=wrapText(x,notes,90,yy,W-180,28,3)+4;if(cl){x.fillStyle=mute;yy+=wrapText(x,cl,90,yy,W-180,28,notes?2:4)}if(!notes&&!cl){x.fillStyle=mute;x.fillText('—',90,yy)}
+  // footer
+  x.fillStyle=gold;x.fillRect(70,H-128,W-140,1.5);x.fillStyle=mute;x.font=`400 16px ${SAN}`;
+  wrapText(x,'Preliminary 2D design from a single frontal photograph. Measurements are approximate and scaled from the interpupillary distance; apparent widths are as seen in a frontal view. Confirm with a diagnostic wax-up and an intraoral mock-up before final restorations.',70,H-96,W-140,24,3);
+  return c}
+function makeBA(){if(!ensureDesign())return null;if(!S.after||!S.teeth)renderAfter(S);const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='ltr';
+  const SER='"Cormorant Garamond","Times New Roman",serif',SAN='"IBM Plex Sans Arabic",system-ui,sans-serif';x.fillStyle='#0a0c0f';x.fillRect(0,0,W,H);
+  const ph=540,cb=mouthCrop((W-80)/ph);[[S.photo,'BEFORE',100],[S.after,'AFTER',100+ph+40]].forEach(([src,lab,y])=>{x.save();x.beginPath();x.roundRect?x.roundRect(40,y,W-80,ph,22):x.rect(40,y,W-80,ph);x.clip();x.drawImage(src,cb.x,cb.y,cb.w,cb.h,40,y,W-80,ph);x.restore();
+    x.font=`600 24px ${SAN}`;x.letterSpacing='5px';const tw=x.measureText(lab).width+36;x.fillStyle=lab==='AFTER'?'#d9b45a':'rgba(246,243,236,.92)';x.beginPath();x.roundRect?x.roundRect(64,y+24,tw,46,23):x.rect(64,y+24,tw,46);x.fill();x.fillStyle='#14110a';x.fillText(lab,82,y+56);x.letterSpacing='0px'});
+  x.textAlign='center';x.font=`italic 600 46px ${SER}`;x.fillStyle='#f1dc9c';x.fillText('Smile Design',W/2,66);
+  if(docName){x.font=`italic 500 30px ${SER}`;x.fillStyle='#d9b45a';x.fillText('Dr. '+docName,W/2,H-34)}
+  x.font=`400 18px ${SAN}`;x.fillStyle='#8d97a2';x.fillText('Digital simulation · final result may vary',W/2,H-78);return c}
+const pngBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+$('#repBtn').onclick=async()=>{await document.fonts.ready;const c=makeReport();if(!c)return;const b=await pngBlob(c);const im=$('#repPrev');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);im.hidden=false;saveBlob(b,slug()+'_lab_report.png',$('#repMsg'))};
+$('#baBtn').onclick=async()=>{await document.fonts.ready;const c=makeBA();if(!c)return;const b=await pngBlob(c);saveBlob(b,slug()+'_before_after.png',$('#repMsg'))};
+
+/* ================= navigation ================= */
+function canGo(n){if(n>=2&&!S.photo)return false;if(n>=3&&!lmsDone())return false;return true}
+function updateNav(){document.querySelectorAll('.steps button').forEach(b=>{const n=+b.dataset.go;b.setAttribute('aria-current',n===UI.step?'step':'false');b.classList.toggle('done',n<UI.step);b.disabled=!canGo(n)});
+  $('#back').disabled=UI.step===1;const nx=$('#next');
+  if(UI.step===1){const run=UI.auto==='running'||UI.auto==='ai';nx.textContent=run?'بيحلل…':'صمّم الابتسامة';nx.disabled=!S.photo||run}
+  else if(UI.step===2){if(UI.mode==='points'){nx.textContent=lmsDone()?(UI.pmode==='auto'?'شوف التحليل':'حدود الشفايف'):UI.auto==='running'||UI.auto==='ai'?'بيحدد…':'كمّل النقاط';nx.disabled=!lmsDone()||UI.auto==='running'||UI.auto==='ai'}else if(UI.mode==='lips'){nx.textContent='النتائج';nx.disabled=false}else{nx.textContent='صمّم الابتسامة';nx.disabled=false}}
+  else if(UI.step===3){nx.textContent='الفيديو والتقرير';nx.disabled=!S.D}
+  else{nx.textContent='حالة جديدة';nx.disabled=false}}
+function go(n){if(!canGo(n))return;stopPlay();const prev=UI.step;UI.step=n;
+  document.querySelectorAll('section[data-step]').forEach(s=>s.hidden=+s.dataset.step!==n);$('#vwrap').hidden=!(n===2||n===3);
+  updateNav();vtopButtons();scrollTo(0,0);
+  if(n===2){requestAnimationFrame(()=>{sizeViewer();const fresh=!Object.keys(S.L).length&&UI.pmode==='auto';setMode(lmsDone()?(UI.mode||'results'):'points');if(UI.mode==='points')fitAll();if(fresh&&UI.auto==='idle')runAuto()})}
+  if(n===3){$('#autoNote').hidden=UI.pmode!=='auto';ensureDesign();updateNav();syncControls();renderAI();requestAnimationFrame(()=>{sizeViewer();fitMouth();scheduleRender()})}
+  if(n===4){buildReel();document.fonts.ready.then(()=>showFrame(Math.min(tNow,DUR)));showFrame(Math.min(tNow,DUR))}}
+document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#back').onclick=()=>{if(UI.step===2&&UI.mode!=='points'){setMode(UI.mode==='results'?'lips':'points');return}go(Math.max(1,UI.step-1))};
+$('#next').onclick=()=>{if(UI.step===2){if(UI.mode==='points'){UI.armed=null;setMode(UI.pmode==='auto'?'results':'lips');return}if(UI.mode==='lips'){setMode('results');return}go(3);return}
+  if(UI.step===4){S.photo=null;resetAnalysis();updatePreview();go(1);return}
+  if(UI.step===1){if(lmsDone()){go(3);return}if(UI.auto==='idle'){runAuto(null,ok=>go(ok?3:2));return}go(2);return}go(UI.step+1)};
+
+/* ================= boot ================= */
+heroArt();buildControls();renderPoints();updateNav();
+loadImg(ASSET.me).then(im=>setMe(im)).catch(()=>setMe(null));
+window.__smile={S,UI,go,runAuto,setPhoto,setMode,showFrame,buildReel,makeReport,makeBA,renderAfter:()=>{renderAfter(S);drawViewer()},onTap,fitMouth,ready:true,exportVideo:(w,h)=>exportVideo({width:w,height:h},()=>{})};
+})();
+
+</script>
+</body></html>
