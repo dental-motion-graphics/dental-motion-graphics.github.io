@@ -70,13 +70,29 @@ const egp=n=>n.toLocaleString('ar-EG')+' ج';
 const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 if(window.top!==window.self){html.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}
-// this device's id (random, made once, kept for every page of the site); a code works only on the device it names
-const DEV=(()=>{const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let d='';try{d=localStorage.getItem('drs-device')||''}catch(e){}
-  if(!/^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(d)){const r=crypto.getRandomValues(new Uint8Array(8));d=[...r].map(x=>A[x%A.length]).join('').replace(/^(.{4})/,'$1-');try{localStorage.setItem('drs-device',d)}catch(e){}}
+// this device's id (random, made once, kept for every page of the site); a code works only on the device it names.
+// It is tied to a few stable traits of the device (browser, CPU cores, touch, and on phones the screen size and GPU): if the
+// number is copied into another device's browser the traits differ, so that browser gets its own new number and the code fails.
+const FP=(()=>{try{const n=navigator,ua=n.userAgent,brave=!!n.brave,touch=n.maxTouchPoints>0;
+  const br=/Edg\//.test(ua)?'E':/Firefox\/|FxiOS/.test(ua)?'F':/OPR\//.test(ua)?'O':/CriOS|Chrome\//.test(ua)?'C':/Safari\//.test(ua)?'S':'X';
+  let gl='';if(touch&&!brave)try{const c=document.createElement('canvas').getContext('webgl'),x=c&&c.getExtension('WEBGL_debug_renderer_info');gl=x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}
+  const s=[br,n.platform||'',brave?'b':n.hardwareConcurrency,n.maxTouchPoints||0,touch?Math.min(screen.width,screen.height)+'x'+Math.max(screen.width,screen.height):'',gl].join('|');
+  let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}catch(e){return''}})();
+let DEVCHANGED=false;
+const DEV=(()=>{const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let d='',f='';try{d=localStorage.getItem('drs-device')||'';f=localStorage.getItem('drs-fp')||''}catch(e){}
+  const good=/^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(d);
+  if(good&&f&&FP&&f!==FP){DEVCHANGED=true;d=''}
+  if(!good||DEVCHANGED){const r=crypto.getRandomValues(new Uint8Array(8));d=[...r].map(x=>A[x%A.length]).join('').replace(/^(.{4})/,'$1-');try{localStorage.setItem('drs-device',d)}catch(e){}}
+  try{if(FP)localStorage.setItem('drs-fp',FP)}catch(e){}
   return d})();
+// trusted time: the site's own clock (Date header of revoked.json) when online, else the latest time this browser has seen,
+// so turning the computer's clock back does not stretch an expired code or reset the monthly count
+let SKEW=null;
+const now=()=>{let t=Date.now(),seen=0;if(SKEW!==null)t+=SKEW;try{seen=+localStorage.getItem('drs-t')||0}catch(e){}
+  if(SKEW===null&&t<seen)t=seen;else try{localStorage.setItem('drs-t',String(t))}catch(e){}return new Date(t)};
 const $=id=>document.getElementById(id);
 const unb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let keyP=null;const key=()=>keyP||(keyP=crypto.subtle.importKey('spki',unb(PUB),{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
 async function check(code){code=(code||'').trim().replace(/\s+/g,'');const m=code.match(/^([\w-]+)\.([\w-]+)$/);if(!m)return null;
   try{const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await key(),unb(m[2]),new TextEncoder().encode(m[1]));if(!ok)return null;
@@ -86,9 +102,14 @@ const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 // cancelled codes: /revoked.json on the site (fresh copy every visit, last one kept for offline use)
 let REV=null;async function revoked(){if(REV)return REV;let ids=null;
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),5000);const r=await fetch('revoked.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});
-    if(r.ok){ids=(await r.json()).ids;localStorage.setItem('drs-revoked',JSON.stringify(ids))}}catch(e){}
+    if(r.ok){const sd=Date.parse(r.headers.get('Date')||'');if(sd>0)SKEW=sd-Date.now();
+      ids=(await r.json()).ids;if(Array.isArray(ids)){localStorage.setItem('drs-revoked',JSON.stringify(ids));localStorage.setItem('drs-revok-t',String(+now()))}}}catch(e){}
   if(!Array.isArray(ids))try{ids=JSON.parse(localStorage.getItem('drs-revoked')||'[]')}catch(e){ids=[]}
   return REV=new Set(ids)}
+// the cancel list must have been read from the site in the last OFFLINE_DAYS days (stops blocking revoked.json to keep a cancelled code)
+const OFFLINE_DAYS=7;
+const stale=()=>{let t=0;try{t=+localStorage.getItem('drs-revok-t')||0}catch(e){}return !t||(+now()-t)>OFFLINE_DAYS*864e5};
+const OFFMSG='محتاج تفتح الموقع وانت متصل بالإنترنت علشان نتأكد من الاشتراك (مرة كل '+OFFLINE_DAYS+' أيام على الأقل).';
 let CANCELLED=null;
 async function valid(){const out=[],R=await revoked();for(const c of load()){const p=await check(c);if(!p||p.d!==DEV)continue;if(R.has(p.i)){CANCELLED=p;continue}out.push(p)}return out}
 const forTool=(L,t)=>L.filter(p=>p.t.includes(t)&&p.e>=today()).sort((a,b)=>a.e<b.e?1:-1)[0];
@@ -102,11 +123,15 @@ async function add(code){const p=await check(code);if(!p)return{err:'الكود 
   const a=load().filter(c=>c!==p.code);a.push(p.code);save(a);return{p}}
 // monthly video limit (LIMITS in build.py): counted per code and calendar month in this browser.
 // Clearing the browser data also clears the device number, so the code stops working too.
-let ACTIVE=null;const month=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const nextMonth=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})};
+let ACTIVE=null;const month=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const nextMonth=()=>{const d=now();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})};
 const ukey=()=>'drs-use-'+ACTIVE.i+'-'+month();
-function quota(){if(!TOOL||!LIMITS[TOOL]||!ACTIVE)return null;const used=+(localStorage.getItem(ukey())||0),max=LIMITS[TOOL];return{used,max,left:Math.max(0,max-used),reset:nextMonth()}}
-function useOne(){const q=quota();if(!q)return null;localStorage.setItem(ukey(),String(q.used+1));ev('video_made',{code_id:ACTIVE.i,used:q.used+1});const r=quota();document.dispatchEvent(new CustomEvent('drs-quota',{detail:r}));return r}
+// the count is kept twice (localStorage and a cookie) and the higher one wins, so deleting one copy does not reset it
+const ck=k=>{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=(\\d+)'));return m?+m[1]:0};
+const used=()=>Math.max(+(localStorage.getItem(ukey())||0)||0,ck(ukey()));
+const setUsed=n=>{localStorage.setItem(ukey(),String(n));document.cookie=ukey()+'='+n+';path=/;max-age='+(45*864e2)+';SameSite=Strict'+(location.protocol==='https:'?';Secure':'')};
+function quota(){if(!TOOL||!LIMITS[TOOL]||!ACTIVE)return null;const u=used(),max=LIMITS[TOOL];return{used:u,max,left:Math.max(0,max-u),reset:nextMonth()}}
+function useOne(){const q=quota();if(!q)return null;setUsed(q.used+1);ev('video_made',{code_id:ACTIVE.i,used:q.used+1});const r=quota();document.dispatchEvent(new CustomEvent('drs-quota',{detail:r}));return r}
 const ok=()=>!TOOL||!!ACTIVE;
 Object.defineProperty(window,'DRS',{value:Object.freeze({valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA,device:DEV,prices:PRICES,limits:LIMITS,egp,quota,useOne,ok}),writable:false,configurable:false});
 if(TOOL){
@@ -125,14 +150,16 @@ async function run(){
   if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+' رقم جهازك: '+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
   const L=await valid();document.dispatchEvent(new CustomEvent('drs-licenses',{detail:L}));
   if(!TOOL)return;
-  const p=forTool(L,TOOL);if(p){ACTIVE=p;html.classList.remove('drs-locked');badge(p);ev('tool_open',{code_id:p.i});document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}));return}
+  const p=forTool(L,TOOL),off=p&&stale();if(p&&!off){ACTIVE=p;html.classList.remove('drs-locked');badge(p);ev('tool_open',{code_id:p.i});document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}));return}
   ev('lock_shown',{});
   const [en,ar]=NAMES[TOOL];$('drs-en').textContent=en;$('drs-t').textContent=ar;$('drs-dev').textContent=DEV;
   if(LIMITS[TOOL]){$('drs-lim').hidden=false;$('drs-lim').textContent='الاشتراك فيه لحد '+LIMITS[TOOL].toLocaleString('ar-EG')+' فيديوهات في الشهر'}
   $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent='اتنسخ ✓'};
   if(linkErr){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=linkErr}
+  if(DEVCHANGED){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='رقم جهازك اتغيّر، لأن بيانات الجهاز مش زي اللي اتسجّل عليها الكود. لو ده جهازك فعلاً ابعت الرقم الجديد على واتساب وهننقل الاشتراك.';ev('device_changed',{})}
+  if(off){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=OFFMSG}
   if(CANCELLED&&CANCELLED.t.includes(TOOL)){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=CANCELMSG}
-  const expired=L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
+  const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
   const buy=$('drs-buy');let plan='y',scope='one';
   $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 5';
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
@@ -150,6 +177,7 @@ async function run(){
     if(r.err){m.className='drs-msg drs-bad';m.textContent=r.err;return}
     if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent='الكود ده صحيح بس مش للأداة دي.';return}
     if(r.p.e<today()){m.className='drs-msg drs-bad';m.textContent='الكود ده خلص يوم '+fmt(r.p.e)+'.';return}
+    if(stale()){m.className='drs-msg drs-bad';m.textContent=OFFMSG;return}
     ACTIVE=r.p;m.className='drs-msg drs-ok';m.textContent='اتفعّلت. أهلاً Dr. '+r.p.n;setTimeout(()=>{html.classList.remove('drs-locked');badge(r.p);document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}))},500)};
   $('drs-go').onclick=go;
 }
