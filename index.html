@@ -63,11 +63,11 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
+const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
 const egp=n=>n.toLocaleString('ar-EG')+' ج';
-const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد']};
+const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد'],docs:['Case Documentation','توثيق الحالات']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 if(window.top!==window.self){html.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}
 // this device's id (random, made once, kept for every page of the site); a code works only on the device it names.
@@ -161,11 +161,11 @@ async function run(){
   if(CANCELLED&&CANCELLED.t.includes(TOOL)){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=CANCELMSG}
   const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
   const buy=$('drs-buy');let plan='y',scope='one';
-  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 5';
+  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 6';
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
     document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
     const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';$('drs-save').textContent='وفّر '+egp(pr[0]*12-pr[1]);
-    const what=scope==='all'?'كل الأدوات الـ 5 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
+    const what=scope==='all'?'كل الأدوات الـ 6 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
     const lim=scope==='one'&&LIMITS[TOOL]?' · '+LIMITS[TOOL]+' فيديو في الشهر':'';
     const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+lim+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
     if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب'}
@@ -209,6 +209,7 @@ else document.readyState==='loading'?document.addEventListener('DOMContentLoaded
     <a href="cavity-reel-studio.html" >الحشو</a>
     <a href="scaling-reel-studio.html" >الجير</a>
     <a href="whitening-reel-studio.html" >التبييض وقبل/بعد</a>
+    <a href="case-doc-studio.html" >التوثيق</a>
   </div>
 </div></nav>
 <title>Dental Motion Graphics</title>
@@ -305,7 +306,7 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font
   <header class="hero w">
     <div class="name">Dental Motion Graphics</div>
     <h1>صور الحالة تدخل، وريل جاهز للنشر يطلع</h1>
-    <p>خمس أدوات في موقع واحد. كل أداة بتحلل الصور لوحدها، وتظبطها على بعض، وتطلّع فيديو 1080×1920 فيه الأدوات متحركة فوق صورك الحقيقية.</p>
+    <p>ست أدوات في موقع واحد. كل أداة بتحلل الصور لوحدها، وتظبطها على بعض، وتطلّع فيديو 1080×1920 فيه الأدوات متحركة فوق صورك الحقيقية.</p>
     <div class="cta"><a class="btn pri" href="#tools">اختار الأداة</a><a class="btn" href="whitening-reel-studio.html">جرّب التبييض الجديد</a></div>
   </header>
 
@@ -350,7 +351,7 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font
     </svg>
   </div>
   <div class="stats" dir="rtl">
-    <div><b>5</b><span>أدوات</span></div>
+    <div><b>6</b><span>أدوات</span></div>
     <div><b>1080×1920</b><span>فيديو MP4 جاهز</span></div>
     <div><b>0</b><span>صور بتطلع من جهازك</span></div>
     <div><b>EN · AR</b><span>كتابة الفيديو</span></div>
@@ -384,6 +385,11 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font
         <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g><rect x="18" y="24" width="14" height="24" rx="4" fill="#d6b881"/><rect x="36" y="24" width="14" height="24" rx="4" fill="#dcc497"/><rect x="54" y="24" width="14" height="24" rx="4" fill="#e1cda5"/><rect x="72" y="24" width="14" height="24" rx="4" fill="#e7d9ba"/><rect x="90" y="24" width="14" height="24" rx="4" fill="#eae2ce"/><rect x="108" y="24" width="14" height="24" rx="4" fill="#f2eee3"/><rect x="126" y="24" width="14" height="24" rx="4" fill="#f7f5ef"/></g><rect x="122" y="18" width="22" height="36" rx="6" fill="none" stroke="#5fd3df" stroke-width="3"/><path d="M24 74 H136" stroke="#bff6fb" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><path d="M80 66 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z" fill="#fff"/></svg></div>
         <div class="body"><span class="en">Whitening Reel Studio <span class="new">جديد</span></span><h3>التبييض وقبل وبعد</h3><p>بيقص الصورة على الابتسامة لوحده، ويلاقي الأسنان، ويقدّر اللون، ويحرك الجل والضوء ودليل الألوان. وفيه وضع قبل وبعد لأي علاج.</p>
           <dl><dt>بيدخل</dt><dd>صورة قبل، وصورة بعد لو موجودة</dd><dt>بيطلع</dt><dd>ريل تبييض أو قبل وبعد</dd></dl></div>
+        <div class="go">افتح الأداة ←</div></a>
+      <a class="tool" href="case-doc-studio.html" style="--acc:#f1dc9c">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="34" y="6" width="92" height="98" rx="8" fill="#14191f" stroke="#2c353e"/><rect x="42" y="30" width="22" height="46" rx="3" fill="#59626b"/><rect x="69" y="30" width="22" height="46" rx="3" fill="#6b747d"/><rect x="96" y="30" width="22" height="46" rx="3" fill="#7d868f"/><rect x="42" y="14" width="40" height="5" rx="2" fill="#d9b45a"/><path d="M53 86 H107" stroke="#d9b45a" stroke-width="2"/><circle cx="53" cy="86" r="5" fill="#d9b45a"/><circle cx="80" cy="86" r="5" fill="#d9b45a"/><circle cx="107" cy="86" r="5" fill="#d9b45a"/></svg></div>
+        <div class="body"><span class="en">Case Documentation <span class="new">جديد</span></span><h3>توثيق الحالات</h3><p>بوست توثيق جاهز للحالة بقالب لكل تخصص: عصب، حشو، جراحة بالـ classification، تركيبات، معرض خطوات، وملخص حالة.</p>
+          <dl><dt>بيدخل</dt><dd>صور وأشعة الحالة</dd><dt>بيطلع</dt><dd>صورة 4:5 أو 1:1 أو ستوري</dd></dl></div>
         <div class="go">افتح الأداة ←</div></a>
     </div>
   </section>
@@ -471,11 +477,11 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font
 <script>
 /* public site: lock / unlock badges on the tool cards and the subscription section (only when the lock script is on the page) */
 document.addEventListener('drs-licenses',e=>{const D=window.DRS,L=e.detail||[];document.getElementById('plans').hidden=false;
-  const ids={'smile-design-studio.html':'smile','endo-reel-studio.html':'endo','cavity-reel-studio.html':'cavity','scaling-reel-studio.html':'scaling','whitening-reel-studio.html':'whitening'};
+  const ids={'smile-design-studio.html':'smile','endo-reel-studio.html':'endo','cavity-reel-studio.html':'cavity','scaling-reel-studio.html':'scaling','whitening-reel-studio.html':'whitening','case-doc-studio.html':'docs'};
   let on=0;document.querySelectorAll('a.tool').forEach(a=>{const id=ids[a.getAttribute('href')];if(!id)return;const p=D.forTool(L,id),go=a.querySelector('.go');
     if(p){on++;go.textContent='✓ مفعّلة لحد '+D.fmt(p.e)+' · افتح ←'}else go.textContent='🔒 للمشتركين · افتح ←'});
-  const PN={smile:'تصميم الابتسامة',endo:'ريل العصب',cavity:'ريل الحشو',scaling:'ريل الجير',whitening:'التبييض وقبل وبعد',all:'كل الأدوات الـ 5'};
-  document.getElementById('priceList').innerHTML=['all','endo','smile','cavity','scaling','whitening'].map(k=>{const p=D.prices[k];
+  const PN={smile:'تصميم الابتسامة',endo:'ريل العصب',cavity:'ريل الحشو',scaling:'ريل الجير',whitening:'التبييض وقبل وبعد',docs:'توثيق الحالات',all:'كل الأدوات الـ 6'};
+  document.getElementById('priceList').innerHTML=['all','endo','smile','cavity','scaling','whitening','docs'].map(k=>{const p=D.prices[k];
     return `<div style="border:1px solid ${k==='all'?'#d9b45a':'var(--line,#232a31)'};border-radius:16px;padding:14px 16px;background:${k==='all'?'rgba(217,180,90,.08)':'transparent'}"><b style="font-size:17px">${PN[k]}</b>${k==='all'?' <span style="color:#d9b45a;font-size:13px">الأوفر</span>':''}<div style="margin-top:4px;color:var(--mute,#8d97a2)"><b style="color:inherit;font-size:20px;color:#f1dc9c">${D.egp(p[0])}</b> / شهر · <b style="font-size:16px;color:#e8ebee">${D.egp(p[1])}</b> / سنة</div>${D.limits&&D.limits[k]?`<div style="margin-top:4px;font-size:13px;color:#bff6fb">لحد ${D.limits[k].toLocaleString('ar-EG')} فيديوهات في الشهر</div>`:''}</div>`}).join('');
   const b=document.getElementById('buyWa');if(D.wa){b.hidden=false;b.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('عاوز أشترك في أدوات Dental Motion Graphics\nرقم جهازي: '+D.device)}
   const me=L.find(p=>p.e>=D.today());document.getElementById('myPlan').textContent=(me?('مفعّل لـ Dr. '+me.n+' في '+on+' أداة · '):(D.wa?'':'للاشتراك كلّمنا على واتساب · '))+'رقم جهازك: '+D.device});

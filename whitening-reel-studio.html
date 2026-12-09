@@ -63,11 +63,11 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='whitening',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
+const TOOL='whitening',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
 const egp=n=>n.toLocaleString('ar-EG')+' ج';
-const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد']};
+const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد'],docs:['Case Documentation','توثيق الحالات']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 if(window.top!==window.self){html.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}
 // this device's id (random, made once, kept for every page of the site); a code works only on the device it names.
@@ -161,11 +161,11 @@ async function run(){
   if(CANCELLED&&CANCELLED.t.includes(TOOL)){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=CANCELMSG}
   const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
   const buy=$('drs-buy');let plan='y',scope='one';
-  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 5';
+  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 6';
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
     document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
     const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';$('drs-save').textContent='وفّر '+egp(pr[0]*12-pr[1]);
-    const what=scope==='all'?'كل الأدوات الـ 5 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
+    const what=scope==='all'?'كل الأدوات الـ 6 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
     const lim=scope==='one'&&LIMITS[TOOL]?' · '+LIMITS[TOOL]+' فيديو في الشهر':'';
     const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+lim+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
     if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب'}
@@ -209,6 +209,7 @@ else document.readyState==='loading'?document.addEventListener('DOMContentLoaded
     <a href="cavity-reel-studio.html" >الحشو</a>
     <a href="scaling-reel-studio.html" >الجير</a>
     <a href="whitening-reel-studio.html" aria-current="page">التبييض وقبل/بعد</a>
+    <a href="case-doc-studio.html" >التوثيق</a>
   </div>
 </div></nav>
 <title>Whitening Reel Studio</title>
