@@ -1,4 +1,90 @@
-<!doctype html><html lang=ar><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=description content="صورة قبل وبعد تتحول لريل تنضيف وتلميع."><link rel=canonical href="https://dental-motion-graphics.github.io/scaling-reel-studio.html"><link rel=icon href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111'/><path d='M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z' fill='%23d9b45a'/></svg>"><meta name=theme-color content="#0d0e12"><meta property=og:type content=website><meta property=og:site_name content="Dental Reel Studios"><meta property=og:title content="Scaling Reel Studio: ريل تنضيف الجير"><meta property=og:description content="صورة قبل وبعد تتحول لريل تنضيف وتلميع."><meta property=og:url content="https://dental-motion-graphics.github.io/scaling-reel-studio.html"><meta property=og:locale content=ar_EG><meta property=og:image content="https://dental-motion-graphics.github.io/og.jpg"><meta property=og:image:width content=1200><meta property=og:image:height content=630><meta name=twitter:card content=summary_large_image></head><body><!-- site bar: injected by build.py at the top of every page of dist/site/. {{CUR}} marks the current page. -->
+<!doctype html><html lang=ar><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=description content="صورة قبل وبعد تتحول لريل تنضيف وتلميع."><link rel=canonical href="https://dental-motion-graphics.github.io/scaling-reel-studio.html"><link rel=icon href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111'/><path d='M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z' fill='%23d9b45a'/></svg>"><meta name=theme-color content="#0d0e12"><meta property=og:type content=website><meta property=og:site_name content="Dental Reel Studios"><meta property=og:title content="Scaling Reel Studio: ريل تنضيف الجير"><meta property=og:description content="صورة قبل وبعد تتحول لريل تنضيف وتلميع."><meta property=og:url content="https://dental-motion-graphics.github.io/scaling-reel-studio.html"><meta property=og:locale content=ar_EG><meta property=og:image content="https://dental-motion-graphics.github.io/og.jpg"><meta property=og:image:width content=1200><meta property=og:image:height content=630><meta name=twitter:card content=summary_large_image></head><body><!-- Subscription lock for the public website (web build only; build.py fills the tokens).
+     A code is base64url(JSON {n:name, t:[tool ids], e:expiry date, p:plan, i:id}) "." base64url(ECDSA P-256 raw signature).
+     Only Dr. Abdullah's private key (tools/license.py) can sign one; the page checks it with the public key below.
+     Codes arrive as a link (#k=CODE, the fragment never reaches a server) or are pasted in the lock screen,
+     and are kept in localStorage for every page of the site. -->
+<style>
+html.drs-locked body>*:not(#drs-gate):not(.drs-keep){visibility:hidden!important}
+#drs-gate{position:fixed;inset:0;z-index:2147483000;display:none;overflow:auto;background:radial-gradient(70% 60% at 50% 30%,#16232a,#07090c 70%);color:#e8ebee;font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl}
+html.drs-locked #drs-gate{display:block}
+#drs-gate .drs-box{max-width:480px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px;text-align:center}
+#drs-gate .drs-lock{width:64px;height:64px;margin:8px auto 10px;border-radius:20px;display:grid;place-items:center;background:#141b20;border:1px solid #2a343c}
+#drs-gate h2{margin:0;font-size:26px;line-height:1.25}
+#drs-gate .drs-en{font:italic 600 22px "Cormorant Garamond",serif;color:#f1dc9c;direction:ltr}
+#drs-gate p{color:#8d97a2;margin:8px 0 0}
+#drs-gate .drs-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
+#drs-gate .drs-plan{background:#0f1418;border:1px solid #1f272e;border-radius:16px;padding:14px 10px}
+#drs-gate .drs-plan b{display:block;font-size:18px}
+#drs-gate .drs-plan span{color:#8d97a2;font-size:14px}
+#drs-gate .drs-plan.drs-best{border-color:#d9b45a}
+#drs-gate .drs-btn{box-sizing:border-box;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:16px;border-radius:14px;border:0;background:#d9b45a;color:#16130b;font:700 16px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;cursor:pointer;width:100%}
+#drs-gate .drs-btn.drs-alt{background:#141b20;color:#e8ebee;border:1px solid #2a343c}
+#drs-gate .drs-or{margin:22px 0 6px;color:#8d97a2;font-size:14px}
+#drs-gate textarea{box-sizing:border-box;width:100%;min-height:76px;border-radius:12px;border:1px solid #2a343c;background:#0b1014;color:#e8ebee;padding:10px 12px;font:13px/1.4 ui-monospace,monospace;direction:ltr;resize:vertical}
+#drs-gate .drs-msg{min-height:24px;margin-top:8px;font-size:15px}
+#drs-gate .drs-msg.drs-bad{color:#ff8f8f}#drs-gate .drs-msg.drs-ok{color:#8fe3a8}
+#drs-gate .drs-home{display:inline-block;margin-top:22px;color:#8d97a2;font-size:14px}
+#drs-badge{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:rgba(15,20,24,.92);border:1px solid #2a343c;color:#c9cfd4;border-radius:999px;padding:5px 12px;font:13px "IBM Plex Sans Arabic",sans-serif;direction:rtl;cursor:pointer}
+#drs-badge.warn{border-color:#d9b45a;color:#f1dc9c}
+</style>
+<div id="drs-gate" role="dialog" aria-modal="true" aria-labelledby="drs-t"><div class="drs-box">
+  <div class="drs-lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+  <div class="drs-en" id="drs-en"></div>
+  <h2 id="drs-t"></h2>
+  <p>الأداة دي للمشتركين. اشترك واستلم كود التفعيل باسمك على واتساب، وافتح الأداة على أي جهاز.</p>
+  <div class="drs-plans"><div class="drs-plan"><b>شهري</b><span>السعر على واتساب</span></div><div class="drs-plan drs-best"><b>سنوي</b><span>أوفر من الشهري</span></div></div>
+  <a class="drs-btn" id="drs-buy" target="_blank" rel="noopener"></a>
+  <div class="drs-or">عندك كود تفعيل؟</div>
+  <textarea id="drs-code" placeholder="الصق الكود هنا" aria-label="كود التفعيل" spellcheck="false" autocomplete="off"></textarea>
+  <button class="drs-btn drs-alt" id="drs-go" type="button">فعّل</button>
+  <div class="drs-msg" id="drs-msg" role="status"></div>
+  <a class="drs-home" href="index.html">← الرجوع للرئيسية</a>
+</div></div>
+<script>
+(()=>{
+const TOOL='scaling',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes';
+const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد']};
+const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
+const $=id=>document.getElementById(id);
+const unb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let keyP=null;const key=()=>keyP||(keyP=crypto.subtle.importKey('spki',unb(PUB),{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
+async function check(code){code=(code||'').trim().replace(/\s+/g,'');const m=code.match(/^([\w-]+)\.([\w-]+)$/);if(!m)return null;
+  try{const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await key(),unb(m[2]),new TextEncoder().encode(m[1]));if(!ok)return null;
+    const p=JSON.parse(new TextDecoder().decode(unb(m[1])));return p&&p.n&&Array.isArray(p.t)&&p.e?{...p,code}:null}catch(e){return null}}
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+async function valid(){const out=[];for(const c of load()){const p=await check(c);if(p)out.push(p)}return out}
+const forTool=(L,t)=>L.filter(p=>p.t.includes(t)&&p.e>=today()).sort((a,b)=>a.e<b.e?1:-1)[0];
+const fmt=e=>new Date(e+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+async function add(code){const p=await check(code);if(!p)return{err:'الكود ده مش صحيح. اتأكد إنك نسخته كامل.'};
+  const a=load().filter(c=>c!==p.code);a.push(p.code);save(a);return{p}}
+window.DRS={valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA};
+function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep';document.body.appendChild(b)}
+  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent='✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e);b.classList.toggle('warn',left<=5);b.title='الكود: '+p.i;
+  b.onclick=()=>b.remove()}
+async function run(){
+  // a code in the link (#k=…) activates on any page, then the fragment is cleared
+  const h=location.hash.match(/[#&]k=([\w.-]+)/);if(h){await add(h[1]);history.replaceState(null,'',location.pathname+location.search)}
+  const L=await valid();document.dispatchEvent(new CustomEvent('drs-licenses',{detail:L}));
+  if(!TOOL)return;
+  const p=forTool(L,TOOL);if(p){html.classList.remove('drs-locked');badge(p);return}
+  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=en;$('drs-t').textContent=ar;
+  const expired=L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
+  const buy=$('drs-buy');const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+ar+' ('+en+')';
+  if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=expired?'جدّد على واتساب':'اشترك على واتساب'}else{buy.removeAttribute('href');buy.textContent='للاشتراك كلّم د. عبدالله السيد';buy.classList.add('drs-alt')}
+  const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent='بيتأكد…';const r=await add($('drs-code').value);
+    if(r.err){m.className='drs-msg drs-bad';m.textContent=r.err;return}
+    if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent='الكود ده صحيح بس مش للأداة دي.';return}
+    if(r.p.e<today()){m.className='drs-msg drs-bad';m.textContent='الكود ده خلص يوم '+fmt(r.p.e)+'.';return}
+    m.className='drs-msg drs-ok';m.textContent='اتفعّلت. أهلاً Dr. '+r.p.n;setTimeout(()=>{html.classList.remove('drs-locked');badge(r.p)},500)};
+  $('drs-go').onclick=go;
+}
+if(!window.isSecureContext||!crypto.subtle){if(TOOL){document.addEventListener('DOMContentLoaded',()=>{$('drs-t').textContent='افتح الموقع من اللينك الرسمي (https)'})}}
+else document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run();
+})();
+</script>
+<!-- site bar: injected by build.py at the top of every page of dist/site/. {{CUR}} marks the current page. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
 <style>
 .dsnav{position:relative;z-index:40;background:#07090c;border-bottom:1px solid #1d232a;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#e8ebee}
@@ -210,6 +296,7 @@ progress{width:100%;height:10px;accent-color:var(--teal)}
     <section data-step="3" hidden>
       <div class="film-wrap"><canvas id="film" width="1080" height="1920"></canvas></div>
       <div class="player" dir="ltr"><button class="btn small" id="play">تشغيل</button><input id="scrub" type="range" min="0" max="25" step="0.01" value="0" aria-label="الوقت"><span id="tcode">0.0 / 0.0</span></div>
+      <div id="themePick"></div>
       <div class="card">
         <h2>الفيديو</h2>
         <div class="row"><img id="meThumb" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px;background:#000"><div class="row"><button class="btn small" id="meUp">صورتك/صورتكم في الآخر</button><button class="btn small" id="meRm">من غير صورة</button></div></div>
@@ -232,6 +319,83 @@ progress{width:100%;height:10px;accent-color:var(--teal)}
 
 <script>
 const ASSET={me:''};
+const THEME_DEFAULT=["#5fd3df", "#9fe7ef", "#062227"];
+/* Reel colour themes, shared by every studio (build.py puts THEME_DEFAULT, the app's own colours, right before this file).
+   The engines draw their accent with TH.a (main), TH.a2 (light) and TH.d (deep, text on an accent pill), and thA(alpha)
+   for the main accent with alpha. render(t) reads TH at draw time, so a theme change only needs a redraw.
+   The choice is kept in localStorage ('drs-theme') and shared by all the tools, so one doctor's reels always match. */
+const THEMES=[
+  ['classic','الأصلي',null],
+  ['gold','دهبي',['#d9b45a','#f1dc9c','#2a2210']],
+  ['teal','تركواز',['#5fd3df','#9fe7ef','#062227']],
+  ['rose','روز',['#e98a9b','#f6c3cc','#2b0f16']],
+  ['ruby','أحمر',['#e5484d','#f7a6a8','#2a0a0c']],
+  ['coral','مرجاني',['#ff8a65','#ffc7b5','#2e120a']],
+  ['amber','برتقالي',['#f5a524','#fbd38d','#2b1a04']],
+  ['lime','ليموني',['#b5e350','#e1f5b3','#1d2606']],
+  ['emerald','زمردي',['#3fcf8e','#a6f0cb','#06261a']],
+  ['mint','نعناعي',['#7fe0c4','#c8f5e8','#08241d']],
+  ['sky','سماوي',['#56b4f5','#b9e0fc','#061c2e']],
+  ['royal','أزرق ملكي',['#6f9bff','#bcd0ff','#0d1733']],
+  ['violet','بنفسجي',['#a98bff','#d9ccff','#1a1033']],
+  ['magenta','فوشيا',['#e45fc9','#f6b8ea','#2a0a24']],
+  ['silver','فضي',['#cfd6dd','#f1f4f7','#1a1f24']],
+];
+const TH={a:THEME_DEFAULT[0],a2:THEME_DEFAULT[1],d:THEME_DEFAULT[2],id:'classic',frame:'none'};
+/* frame styles drawn over every frame (build.py wraps render(t) to call themeOverlay) */
+const FRAMES=[['none','من غير'],['line','إطار'],['corners','زوايا'],['glow','إضاءة'],['double','إطار مزدوج'],['film','شريط']];
+const hexRgb=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,c=>c+c);const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const mixHex=(h,w,k)=>{const a=hexRgb(h),b=hexRgb(w);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+function thA(al){const[r,g,b]=hexRgb(TH.a);return`rgba(${r},${g},${b},${al})`}
+/* id: a theme id, or a custom colour '#rrggbb' (light and deep are mixed from it) */
+function setTheme(id,quiet){let p=null;
+  if(/^#[0-9a-f]{6}$/i.test(id||''))p=[id,mixHex(id,'#ffffff',.55),mixHex(id,'#000000',.86)];
+  else{const t=THEMES.find(t=>t[0]===id);if(!t)id='classic';p=t&&t[2]}
+  [TH.a,TH.a2,TH.d]=p||THEME_DEFAULT;TH.id=id||'classic';
+  try{localStorage.setItem('drs-theme',TH.id)}catch(e){}
+  if(!quiet)document.dispatchEvent(new CustomEvent('drs-theme',{detail:TH}));
+  document.querySelectorAll('.th-sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===TH.id)));
+  const ci=document.querySelector('.th-custom input');if(ci&&TH.id[0]==='#')ci.value=TH.id}
+try{setTheme(localStorage.getItem('drs-theme')||'classic',true)}catch(e){}
+function setFrame(id,quiet){TH.frame=FRAMES.some(f=>f[0]===id)?id:'none';try{localStorage.setItem('drs-frame',TH.frame)}catch(e){}
+  document.querySelectorAll('.th-fr').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fr===TH.frame)));
+  if(!quiet)document.dispatchEvent(new CustomEvent('drs-theme',{detail:TH}))}
+try{setFrame(localStorage.getItem('drs-frame')||'none',true)}catch(e){}
+function themeOverlay(){if(TH.frame==='none'||typeof cv==='undefined')return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,u=W/1080;c.save();c.setLineDash([]);c.globalAlpha=1;c.shadowBlur=0;
+  const rr=(m,r)=>{c.beginPath();c.roundRect(m,m,W-2*m,H-2*m,r)};
+  if(TH.frame==='line'){rr(26*u,34*u);c.strokeStyle=thA(.9);c.lineWidth=5*u;c.stroke()}
+  else if(TH.frame==='double'){rr(22*u,34*u);c.strokeStyle=thA(.95);c.lineWidth=4*u;c.stroke();rr(38*u,26*u);c.strokeStyle=thA(.45);c.lineWidth=2*u;c.stroke()}
+  else if(TH.frame==='corners'){const m=34*u,L=120*u;c.strokeStyle=TH.a;c.lineWidth=7*u;c.lineCap='round';
+    for(const[x,y,sx,sy]of[[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]]){c.beginPath();c.moveTo(x,y+sy*L);c.lineTo(x,y);c.lineTo(x+sx*L,y);c.stroke()}}
+  else if(TH.frame==='glow'){let g=c.createLinearGradient(0,0,0,H*.16);g.addColorStop(0,thA(.38));g.addColorStop(1,thA(0));c.fillStyle=g;c.fillRect(0,0,W,H*.16);
+    g=c.createLinearGradient(0,H,0,H*.84);g.addColorStop(0,thA(.38));g.addColorStop(1,thA(0));c.fillStyle=g;c.fillRect(0,H*.84,W,H*.16);c.fillStyle=TH.a;c.fillRect(0,0,W,6*u);c.fillRect(0,H-6*u,W,6*u)}
+  else if(TH.frame==='film'){c.fillStyle=TH.a;c.fillRect(0,0,14*u,H);c.fillRect(W-14*u,0,14*u,H);c.fillStyle=thA(.35);c.fillRect(20*u,0,3*u,H);c.fillRect(W-23*u,0,3*u,H)}
+  c.restore()}
+/* the picker: <div id="themePick"></div> anywhere in the page */
+function mountThemePicker(){const el=document.getElementById('themePick');if(!el||el.dataset.on)return;el.dataset.on=1;
+  const st=document.createElement('style');st.textContent=`
+#themePick{margin-top:10px}#themePick .th-h{font-size:14px;opacity:.8;margin-bottom:6px}
+#themePick .th-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.th-sw{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.th-sw[aria-pressed="true"]{box-shadow:0 0 0 2px #0b0d10,0 0 0 4px #fff}
+.th-sw:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.th-sw span{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 55%,var(--b) 55% 100%)}
+.th-custom{display:inline-flex;align-items:center;gap:6px;font-size:13px;opacity:.9;cursor:pointer}
+.th-fr{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font-size:13px}
+.th-fr[aria-pressed="true"]{background:#fff;color:#111}
+.th-fr:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.th-custom input{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}`;document.head.appendChild(st);
+  el.innerHTML='<div class="th-h">ألوان الفيديو (بتتحفظ لكل الأدوات)</div><div class="th-row"></div>';const row=el.lastChild;
+  THEMES.forEach(([id,ar,p])=>{const q=p||THEME_DEFAULT,b=document.createElement('button');b.type='button';b.className='th-sw';b.dataset.th=id;b.title=ar;b.setAttribute('aria-label',ar);
+    b.style.setProperty('--a',q[0]);b.style.setProperty('--b',q[2]);b.innerHTML='<span></span>';b.onclick=()=>setTheme(id);row.appendChild(b)});
+  const c=document.createElement('label');c.className='th-custom';c.innerHTML='<input type="color" aria-label="لون العيادة"> لون عيادتك';row.appendChild(c);
+  const inp=c.querySelector('input');inp.value=TH.id[0]==='#'?TH.id:TH.a;inp.oninput=()=>setTheme(inp.value);
+  const fh=document.createElement('div');fh.className='th-h';fh.style.marginTop='10px';fh.textContent='شكل الإطار';el.appendChild(fh);
+  const fr=document.createElement('div');fr.className='th-row';el.appendChild(fr);
+  FRAMES.forEach(([id,ar])=>{const b=document.createElement('button');b.type='button';b.className='th-fr';b.dataset.fr=id;b.textContent=ar;b.onclick=()=>setFrame(id);fr.appendChild(b)});
+  setTheme(TH.id,true);setFrame(TH.frame,true)}
+if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',mountThemePicker):setTimeout(mountThemePicker);
+
 /* ================= analysis: auto-alignment (after → before), calculus / change map, instrument path =================
    Everything runs locally on small working copies. A transform is a canvas matrix [a,b,c,d,e,f]:
    x' = a·x + c·y + e,  y' = b·x + d·y + f   (maps the other photo's pixels into the BEFORE photo's pixels). */
@@ -657,12 +821,12 @@ function text(s,x,y,o={}){cx.save();let sz=o.size||40;cx.font=font(o.kind||'ui',
 /* kinetic title: words rise and unblur one after another */
 function kinetic(lines,x,y,size,p,o={}){lines.forEach((ln,i)=>{const q=eOut(seg(p,i*.18,.55+i*.18)),yy=y+i*size*(isAr()?1.05:.92);
   cx.save();cx.globalAlpha=q*(o.a==null?1:o.a);cx.translate(x,yy+(1-q)*size*.5);cx.scale(1+(1-q)*.25,1+(1-q)*.25);
-  text(ln,0,0,{kind:'big',size,color:i?(o.c2||'#9fe7ef'):(o.c1||'#fff'),spacing:isAr()?0:size*.03,weight:isAr()?'800':'',a:1,blur:30});cx.restore()})}
+  text(ln,0,0,{kind:'big',size,color:i?(o.c2||TH.a2):(o.c1||'#fff'),spacing:isAr()?0:size*.03,weight:isAr()?'800':'',a:1,blur:30});cx.restore()})}
 function pill(s,x,y,o={}){cx.save();cx.font=font('ui',o.size||30,'700');cx.direction=isAr()?'rtl':'ltr';const w=cx.measureText(s).width+(o.pad||28)*2,h=(o.size||30)*1.75;
   const X=o.align==='left'?x:o.align==='right'?x-w:x-w/2;cx.globalAlpha=o.a==null?1:o.a;cx.fillStyle=o.bg||'rgba(10,14,18,.62)';cx.beginPath();cx.roundRect(X,y-h/2,w,h,h/2);cx.fill();
   if(o.stroke){cx.strokeStyle=o.stroke;cx.lineWidth=2;cx.stroke()}cx.fillStyle=o.color||'#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s,X+w/2,y+1);cx.restore();return w}
 function hudTitle(t1,t2,p,y=210){const a=eOut(seg(p,0,.25))*(1-seg(p,.9,1));if(a<=0)return;
-  cx.save();cx.globalAlpha=a;const w=Math.min(560,eOut(seg(p,0,.3))*560);cx.fillStyle='#5fd3df';cx.fillRect(FW/2-w/2,y-78,w,4);cx.restore();
+  cx.save();cx.globalAlpha=a;const w=Math.min(560,eOut(seg(p,0,.3))*560);cx.fillStyle=TH.a;cx.fillRect(FW/2-w/2,y-78,w,4);cx.restore();
   text(t1,FW/2,y,{kind:'big',size:isAr()?70:92,a,spacing:isAr()?0:4,weight:isAr()?'800':''});if(t2)text(t2,FW/2,y+56,{size:30,weight:'500',color:'#cfeff3',a:a*.95})}
 
 /* ---------- photo window with camera ---------- */
@@ -708,22 +872,22 @@ function sceneHook(t,s){const p=(t-s.a)/(s.b-s.a);
   // title
   const ttl=R.type==='cavity'?tx('ctitle'):tx('title');kinetic(ttl,FW/2,FH*.42,isAr()?120:168,seg(t,s.a+.15,s.b-.2),{a:1-seg(t,s.b-.25,s.b)});
   text(R.title||tx('real'),FW/2,FH*.42+(isAr()?300:330),{size:34,weight:'600',color:'#e8f7f9',a:eOut(seg(t,s.a+.6,s.a+1.1))*(1-seg(t,s.b-.25,s.b))});
-  if(!(R.clips&&R.clips.length))pill(tx('hook'),FW/2,FH*.8,{size:30,a:eOut(seg(t,s.a+.9,s.a+1.3))*(1-seg(t,s.b-.25,s.b)),bg:'rgba(95,211,223,.18)',stroke:'rgba(95,211,223,.7)'})}
+  if(!(R.clips&&R.clips.length))pill(tx('hook'),FW/2,FH*.8,{size:30,a:eOut(seg(t,s.a+.9,s.a+1.3))*(1-seg(t,s.b-.25,s.b)),bg:thA(.18),stroke:thA(.7)})}
 function sceneAnalysis(t,s){const p=(t-s.a)/(s.b-s.a),T=R.teeth,z=overviewZoom()*(1+.06*p),V=view((T.x0+T.x1)/2,(T.y0+T.y1)/2,z);
   drawBg(R.bgB);drawPhoto(V,R.Bc);
   // scanning beam reveals the heat map (calculus / change)
   const sy=lerp(T.y0-60,T.y1+60,eOut(seg(t,s.a+.2,s.a+1.6))),hp=seg(t,s.a+.2,s.a+1.7);
   cx.save();const r=photoRect(V);cx.beginPath();cx.rect(0,r.y,FW,Math.min(V.Y(sy),r.y1)-r.y);cx.clip();cx.globalAlpha=.55+.15*Math.sin(t*6);cx.globalCompositeOperation='screen';
   cx.drawImage(R.heatC,V.X(0),V.Y(0),R.before.width*z,R.before.height*z);cx.restore();
-  if(hp<1){const Y=V.Y(sy);const g=cx.createLinearGradient(0,Y-60,0,Y+6);g.addColorStop(0,'rgba(95,211,223,0)');g.addColorStop(1,'rgba(95,211,223,.55)');cx.fillStyle=g;cx.fillRect(0,Y-60,FW,66);cx.fillStyle='#bff6fb';cx.fillRect(0,Y-2,FW,3)}
+  if(hp<1){const Y=V.Y(sy);const g=cx.createLinearGradient(0,Y-60,0,Y+6);g.addColorStop(0,thA(0));g.addColorStop(1,thA(.55));cx.fillStyle=g;cx.fillRect(0,Y-60,FW,66);cx.fillStyle='#bff6fb';cx.fillRect(0,Y-2,FW,3)}
   windowEdges(V);
   // callouts
   const lo=R.blobs.filter(b=>b.cy>R.L.occ),up=R.blobs.filter(b=>b.cy<=R.L.occ),cav=R.type==='cavity';
   const items=cav?[[R.blobs[0],tx('caries')]]:[[lo[0]||R.blobs[0],tx('calc')],[up[0],tx('stain')],[lo[0]?{cx:lo[0].cx+(lo[0].x1-lo[0].x0)*.1,cy:Math.min(R.L.bot+(R.L.bot-R.L.occ)*.12,R.before.height-10)}:null,tx('gum')]];
   items.forEach(([b,label],i)=>{if(!b)return;const q=eOut(seg(t,s.a+1.4+i*.35,s.a+1.9+i*.35));if(q<=0)return;const X=V.X(b.cx),Y=V.Y(b.cy),side=X<FW/2?1:-1,ly=i===1?WIN.y0+120:i===2?WIN.y1-110:Y<FH/2?WIN.y0+220:WIN.y1-200,lx=FW/2+side*260;
     cx.save();cx.globalAlpha=q;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(lerp(X,lx,q),lerp(Y,ly,q));cx.stroke();
-    cx.fillStyle='#5fd3df';cx.beginPath();cx.arc(X,Y,10+4*Math.sin(t*8),0,TAU);cx.fill();cx.strokeStyle='rgba(95,211,223,.5)';cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,22+10*((t*1.5)%1),0,TAU);cx.stroke();cx.restore();
-    pill(label,lx,ly,{size:34,a:q,align:side>0?'left':'right',bg:'rgba(10,14,18,.78)',stroke:'rgba(95,211,223,.8)'})});
+    cx.fillStyle=TH.a;cx.beginPath();cx.arc(X,Y,10+4*Math.sin(t*8),0,TAU);cx.fill();cx.strokeStyle=thA(.5);cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,22+10*((t*1.5)%1),0,TAU);cx.stroke();cx.restore();
+    pill(label,lx,ly,{size:34,a:q,align:side>0?'left':'right',bg:'rgba(10,14,18,.78)',stroke:thA(.8)})});
   {const pr=photoRect(V);pill(tx('before'),40,pr.y+50,{align:'left',size:30,a:eOut(seg(p,0,.15)),bg:'rgba(10,14,18,.72)'})}
   hudTitle(tx('scan'),cav?tx('caries'):`${tx('calc')} · ${tx('stain')} · ${tx('gum')}`,p,190)}
 function instrumentScene(t,s,o){const p=(t-s.a)/(s.b-s.a),u=clamp((t-s.a-.5)/(s.b-s.a-1),0,1),T=R.teeth,z0=overviewZoom(),zf=Math.max(z0*(o.zoom||1.9),(WIN.y1-WIN.y0)/R.before.height*1.02);
@@ -743,7 +907,7 @@ function sceneScale(t,s){const r=instrumentScene(t,s,{key:'scale',path:R.P,r:R.P
     parts:(t,src,u)=>{particles(cx,t,src,'mist',u,60,.5,{per:3,speed:3.4,spread:1.25});particles(cx,t,src,'chips',u,12,.9,{per:1,speed:2.6,grav:6,spread:1.1,size:.1})}});
   hudTitle(tx('scaling'),tx('hz'),r.p,190);
   const pr=Math.round(100*ease(r.u));const a=eOut(seg(t,s.a+.5,s.a+.9));if(a>0){cx.save();cx.globalAlpha=a;const y=WIN.y1+110;cx.fillStyle='rgba(255,255,255,.18)';cx.beginPath();cx.roundRect(160,y,760,14,7);cx.fill();
-    const g=cx.createLinearGradient(160,0,920,0);g.addColorStop(0,'#5fd3df');g.addColorStop(1,'#e8fbff');cx.fillStyle=g;cx.beginPath();cx.roundRect(160,y,Math.max(14,760*pr/100),14,7);cx.fill();cx.restore();
+    const g=cx.createLinearGradient(160,0,920,0);g.addColorStop(0,TH.a);g.addColorStop(1,'#e8fbff');cx.fillStyle=g;cx.beginPath();cx.roundRect(160,y,Math.max(14,760*pr/100),14,7);cx.fill();cx.restore();
     text(`${tx('removed')}  ${pr}%`,FW/2,y-26,{size:34,weight:'700',a})}}
 function scenePolish(t,s){const r=instrumentScene(t,s,{key:'polish',path:R.polish,r:R.polish.r,base:stageState('scaled'),top:R.Ac,tool:'prophy',cam:true,zoom:1.4,unit:1.05,out:false,
     full:t=>ease(seg(t,s.b-1.2,s.b-.3)),extra:(V,u,t)=>{const k=seg(t,s.b-1.1,s.b);if(k>0){for(let i=0;i<7;i++){const b=R.blobs[i%Math.max(1,R.blobs.length)];if(!b)break;const ph=seg(t,s.b-1.1+i*.1,s.b-.5+i*.1);sparkle(cx,V.X(b.cx+(hash(i)-.5)*120),V.Y(b.cy+(hash(i+9)-.5)*80),22+10*hash(i*3),Math.sin(ph*Math.PI))}}},
@@ -762,19 +926,19 @@ function sceneCompare(t,s){const p=(t-s.a)/(s.b-s.a),T=R.focus||R.teeth;
   if(p<.55){const q=p/.55,z=overviewZoom(),V=view((T.x0+T.x1)/2,(T.y0+T.y1)/2,z);drawBg(R.bgA);drawPhoto(V,R.Bc);
     const sx=FW*(.5+.42*Math.cos(Math.PI*(.5+1.5*ease(q))));const pr=photoRect(V);cx.save();cx.beginPath();cx.rect(sx,pr.y,FW-sx,pr.y1-pr.y);cx.clip();drawPhoto(V,R.Ac);cx.restore();
     cx.fillStyle='#fff';cx.fillRect(sx-2,pr.y,4,pr.y1-pr.y);cx.beginPath();cx.arc(sx,(pr.y+pr.y1)/2,34,0,TAU);cx.fill();cx.fillStyle='#0b1014';text('⟷',sx,(pr.y+pr.y1)/2+12,{size:34,color:'#0b1014',shadow:false});
-    windowEdges(V);pill(tx('before'),40,pr.y-50,{align:'left',size:32});pill(tx('after'),FW-40,pr.y-50,{align:'right',size:32,bg:'rgba(95,211,223,.85)',color:'#062227'})}
+    windowEdges(V);pill(tx('before'),40,pr.y-50,{align:'left',size:32});pill(tx('after'),FW-40,pr.y-50,{align:'right',size:32,bg:thA(.85),color:TH.d})}
   else{const q=eOut(seg(p,.55,.7)),z=FW*.98/(T.x1-T.x0)/1.04*(1+.04*seg(p,.55,1)),h=(T.y1-T.y0)*1.15*z,gap=40,y0=FH/2-h-gap/2,y1=FH/2+gap/2;drawBg(R.bgA);
     const panel=(src,y,lbl,acc)=>{cx.save();cx.globalAlpha=q;cx.beginPath();cx.roundRect(24,y,FW-48,h,28);cx.clip();const cxp=(T.x0+T.x1)/2,cyp=(T.y0+T.y1)/2;cx.drawImage(src,FW/2-cxp*z,y+h/2-cyp*z,R.before.width*z,R.before.height*z);cx.restore();
-      pill(lbl,60,y+50,{align:'left',size:30,a:q,bg:acc?'rgba(95,211,223,.9)':'rgba(10,14,18,.7)',color:acc?'#062227':'#fff'})};
+      pill(lbl,60,y+50,{align:'left',size:30,a:q,bg:acc?thA(.9):'rgba(10,14,18,.7)',color:acc?TH.d:'#fff'})};
     panel(R.Bc,y0,tx('before'),false);panel(R.Ac,y1,tx('after'),true);
     for(let i=0;i<5;i++){const b=R.blobs[i];if(!b)break;const ph=seg(p,.7+i*.05,.95+i*.05);sparkle(cx,FW/2+(b.cx-(T.x0+T.x1)/2)*z,y1+h/2+(b.cy-(T.y0+T.y1)/2)*z,26,Math.sin(ph*Math.PI))}}
   const tt=R.type==='cavity'?tx('ctitle'):tx('title');text(tt.join(' '),FW/2,200,{kind:'big',size:isAr()?64:84,spacing:isAr()?0:3,a:eOut(seg(p,0,.15)),weight:isAr()?'800':''})}
 function sceneEnd(t,s){const p=(t-s.a)/(s.b-s.a);drawBg(R.bgA,1);cx.fillStyle='rgba(6,10,13,.35)';cx.fillRect(0,0,FW,FH);
   const a=eOut(seg(p,0,.25));let y=FH*.36;
-  if(R.me){const r=170;cx.save();cx.globalAlpha=a;cx.beginPath();cx.arc(FW/2,y,r,0,TAU);cx.clip();cover(R.me,FW/2-r,y-r,2*r,2*r,1);cx.restore();cx.save();cx.globalAlpha=a;cx.strokeStyle='#5fd3df';cx.lineWidth=5;cx.beginPath();cx.arc(FW/2,y,r+8,0,TAU);cx.stroke();cx.restore();y+=r+120}else y=FH*.42;
+  if(R.me){const r=170;cx.save();cx.globalAlpha=a;cx.beginPath();cx.arc(FW/2,y,r,0,TAU);cx.clip();cover(R.me,FW/2-r,y-r,2*r,2*r,1);cx.restore();cx.save();cx.globalAlpha=a;cx.strokeStyle=TH.a;cx.lineWidth=5;cx.beginPath();cx.arc(FW/2,y,r+8,0,TAU);cx.stroke();cx.restore();y+=r+120}else y=FH*.42;
   cx.save();cx.globalAlpha=a;cx.font=`italic 600 84px ${FONT.serif}`;cx.textAlign='center';cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=20;cx.fillText(drNames().join(' & '),FW/2,y);cx.restore();
-  const tt=R.type==='cavity'?tx('ctitle'):tx('title');text(tt.join(' '),FW/2,y+80,{size:38,weight:'700',color:'#9fe7ef',a,spacing:isAr()?0:6});
-  pill(tx('book'),FW/2,y+190,{size:34,a:eOut(seg(p,.25,.45)),bg:'#5fd3df',color:'#062227'});
+  const tt=R.type==='cavity'?tx('ctitle'):tx('title');text(tt.join(' '),FW/2,y+80,{size:38,weight:'700',color:TH.a2,a,spacing:isAr()?0:6});
+  pill(tx('book'),FW/2,y+190,{size:34,a:eOut(seg(p,.25,.45)),bg:TH.a,color:TH.d});
   text(tx('disc'),FW/2,FH-120,{size:24,weight:'500',color:'rgba(255,255,255,.75)',a:a*.9})}
 const SCENES={hook:sceneHook,analysis:sceneAnalysis,scale:sceneScale,polish:scenePolish,bur:sceneBur2,cure:sceneCure2,compare:sceneCompare,end:sceneEnd2,preop:scenePreop,outline:sceneOutline,fill:sceneFill,post:scenePost};
 
@@ -834,7 +998,7 @@ function sceneBur2(t,s){if(!R.cav)return sceneBur(t,s);const C=R.cavity,p=(t-s.a
   caption(tx('prep'),t,s.a)}
 function sceneOutline(t,s){const p=(t-s.a)/(s.b-s.a),V=cavView(1.18+.05*p);drawBg(R.bgB);drawPhoto(V,R.Dc);
   const sp=eOut(seg(t,s.a+.2,s.a+.7));if(sp>0){cx.save();cx.beginPath();cx.rect(0,0,FW,FH);contourPath(V,1.12);cx.fillStyle=`rgba(0,0,0,${.38*sp})`;cx.fill('evenodd');cx.restore()}
-  windowEdges(V);const tr=seg(t,s.a+.3,s.a+1.4);if(tr>0){cx.save();contourPath(V,1.06);const per=2*Math.PI*R.cav.r*V.z*1.06*1.15;cx.setLineDash([per*tr,per]);cx.strokeStyle='#5fd3df';cx.lineWidth=8;cx.shadowColor='#5fd3df';cx.shadowBlur=22;cx.stroke();cx.restore()}
+  windowEdges(V);const tr=seg(t,s.a+.3,s.a+1.4);if(tr>0){cx.save();contourPath(V,1.06);const per=2*Math.PI*R.cav.r*V.z*1.06*1.15;cx.setLineDash([per*tr,per]);cx.strokeStyle=TH.a;cx.lineWidth=8;cx.shadowColor=TH.a;cx.shadowBlur=22;cx.stroke();cx.restore()}
   const X=V.X(R.cav.c[0]),Y=V.Y(R.cav.c[1]),rr=Math.max(150,R.cav.r*V.z*2.1);arcText(tx('outline'),X,Y,rr,-Math.PI/2,isAr()?60:68,{p:seg(t,s.a+.5,s.a+1.4)})}
 function sceneFill(t,s){if(!R.cav)return sceneCure(t,s);const C=R.cavity,p=(t-s.a)/(s.b-s.a),u=clamp((t-s.a-.6)/(s.b-s.a-1.2),0,1),V=cavView(1.18);
   const base=R.Dc||stageState('prep'),full=R.mat==='composite'?0:ease(seg(t,s.b-.6,s.b));drawBg(R.bgB);drawPhoto(V,base);drawLayer(V,cavRevealed(R.Ac,mask('fill',C.fill,C.fill.r,u),0));if(full>0)drawPhoto(V,R.Ac,full);windowEdges(V);
@@ -842,7 +1006,7 @@ function sceneFill(t,s){if(!R.cav)return sceneCure(t,s);const C=R.cavity,p=(t-s.
   if(q){const X=V.X(q.x),Y=V.Y(q.y),off=(1-enter+leave)*FW;TOOLS.plastic(cx,[X+Math.cos(ang)*off,Y+Math.sin(ang)*off],ang,unit,t,{on,mat:R.mat==='amalgam'?'#9aa1a8':'#f2efe6'})}
   const lbl=R.matName||tx(R.mat||'temporary');caption(`${tx('place')} ${tx(R.mat||'temporary')}`,t,s.a);
   if(R.matImg){const k=eOut(seg(t,s.a+.8,s.a+1.2))*(1-seg(t,s.b-.3,s.b)),w=300,h=w*R.matImg.height/R.matImg.width;if(k>0){cx.save();cx.translate(60+w/2,WIN.y1-h/2-40);cx.scale(.6+.4*k,.6+.4*k);cx.rotate((1-k)*-.3);cx.globalAlpha=k;cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=24;cx.drawImage(R.matImg,-w/2,-h/2,w,h);cx.restore()}}
-  if(R.matName)pill(R.matName,FW/2,WIN.y1+110,{size:36,a:eOut(seg(t,s.a+1,s.a+1.4))*(1-seg(t,s.b-.3,s.b)),bg:'rgba(10,14,18,.75)',stroke:'rgba(95,211,223,.8)'})}
+  if(R.matName)pill(R.matName,FW/2,WIN.y1+110,{size:36,a:eOut(seg(t,s.a+1,s.a+1.4))*(1-seg(t,s.b-.3,s.b)),bg:'rgba(10,14,18,.75)',stroke:thA(.8)})}
 function sceneCure2(t,s){if(!R.cav)return sceneCure(t,s);const p=(t-s.a)/(s.b-s.a),a=seg(t,s.a+.4,s.b-.5),V=cavView(1.18);const base=R.Dc||stageState('prep');
   drawBg(R.bgB);drawPhoto(V,base);drawLayer(V,cavRevealed(R.Ac,mask('fill',R.cavity.fill,R.cavity.fill.r,1),0));drawPhoto(V,R.Ac,ease(seg(t,s.b-.7,s.b)));windowEdges(V);
   const on=t>s.a+.4&&t<s.b-.4,enter=eOut(seg(t,s.a,s.a+.4)),leave=eIn(seg(t,s.b-.4,s.b)),X=V.X(R.cav.c[0]),Y=V.Y(R.cav.c[1]),unit=cavUnit(V),ang=-.8,off=(1-enter+leave)*FW;
@@ -861,7 +1025,7 @@ function sceneEnd2(t,s){const p=(t-s.a)/(s.b-s.a);drawBg(R.bgA,1);cx.fillStyle='
     cx.save();cx.globalAlpha=eOut(seg(p,.35,.6));cx.font=`120px ${FONT.script}`;cx.textAlign='center';cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=18;cx.fillText(isAr()?tx('thanks'):'Thank You',FW/2,y+h+150);cx.restore()}
   else{names.forEach((n,i)=>{cx.save();cx.globalAlpha=a;cx.font=`italic 600 84px ${FONT.serif}`;cx.textAlign='center';cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=20;cx.fillText(n,FW/2,FH*.42+i*100);cx.restore()});
     cx.save();cx.globalAlpha=eOut(seg(p,.3,.55));cx.font=`130px ${FONT.script}`;cx.textAlign='center';cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=18;cx.fillText(isAr()?tx('thanks'):'Thank You',FW/2,FH*.42+names.length*100+120);cx.restore()}
-  const tt=R.type==='cavity'?tx('ctitle'):tx('title');text(tt.join(' '),FW/2,200,{size:36,weight:'700',color:'#9fe7ef',a,spacing:isAr()?0:6});
+  const tt=R.type==='cavity'?tx('ctitle'):tx('title');text(tt.join(' '),FW/2,200,{size:36,weight:'700',color:TH.a2,a,spacing:isAr()?0:6});
   text(tx('disc'),FW/2,FH-90,{size:24,weight:'500',color:'rgba(255,255,255,.75)',a:a*.9})}
 
 /* ================= video export: WebCodecs H.264 -> MP4 (own muxer), MediaRecorder fallback ================= */
@@ -958,6 +1122,7 @@ async function exportVideo(opts,onProgress,signal){
   return{blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'};
 }
 
+{const _r=render;render=function(){const o=_r.apply(this,arguments);themeOverlay();return o}}
 /* ================= UI ================= */
 const $=s=>document.querySelector(s);
 const S={mat:'composite',matImg:null,type:'scaling',before:null,after:null,during:null,clips:[],lang:'en',grade:'cine',AL:null,ALd:null,adj:{after:{dx:0,dy:0,k:1,r:0},during:{dx:0,dy:0,k:1,r:0}},view:'after',dirty:true,step:1};
@@ -1089,6 +1254,9 @@ $('#save').onclick=()=>{if(outBlob)saveBlob(outBlob,(S.type==='cavity'?'cavity_f
 window.addEventListener('resize',()=>{if(S.step===2&&S.AL)drawAlign()});
 updateNav();
 window.__app={S,go,setSlot,addClip,renderClips,get R(){return R},showFrame,buildReel};
+
+// reel colours: redraw the current frame when the theme changes (render reads TH)
+document.addEventListener('drs-theme',()=>{if(R)showFrame(tNow)});
 
 </script>
 </body></html>
