@@ -1,5 +1,7 @@
 <!doctype html><html lang=ar><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=description content="صورة قبل وبعد تتحول لريل تنضيف وتلميع."><link rel=canonical href="https://dental-motion-graphics.github.io/scaling-reel-studio.html"><link rel=icon href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111'/><path d='M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z' fill='%23d9b45a'/></svg>"><meta name=theme-color content="#0d0e12"><meta property=og:type content=website><meta property=og:site_name content="Dental Reel Studios"><meta property=og:title content="Scaling Reel Studio: ريل تنضيف الجير"><meta property=og:description content="صورة قبل وبعد تتحول لريل تنضيف وتلميع."><meta property=og:url content="https://dental-motion-graphics.github.io/scaling-reel-studio.html"><meta property=og:locale content=ar_EG><meta property=og:image content="https://dental-motion-graphics.github.io/og.jpg"><meta property=og:image:width content=1200><meta property=og:image:height content=630><meta name=twitter:card content=summary_large_image></head><body><!-- Subscription lock for the public website (web build only; build.py fills the tokens).
-     A code is base64url(JSON {n:name, t:[tool ids], e:expiry date, p:plan, i:id}) "." base64url(ECDSA P-256 raw signature).
+     A code is base64url(JSON {n:name, t:[tool ids], e:expiry date, p:plan, i:id, d:device}) "." base64url(ECDSA P-256 raw signature).
+     d binds the code to ONE device: a random id made on first visit and kept in localStorage (drs-device). The subscriber
+     sends it on WhatsApp (it is in the buy message), and a code only opens the tools on the device whose id it carries.
      Only Dr. Abdullah's private key (tools/license.py) can sign one; the page checks it with the public key below.
      Codes arrive as a link (#k=CODE, the fragment never reaches a server) or are pasted in the lock screen,
      and are kept in localStorage for every page of the site. -->
@@ -23,6 +25,10 @@ html.drs-locked #drs-gate{display:block}
 #drs-gate textarea{box-sizing:border-box;width:100%;min-height:76px;border-radius:12px;border:1px solid #2a343c;background:#0b1014;color:#e8ebee;padding:10px 12px;font:13px/1.4 ui-monospace,monospace;direction:ltr;resize:vertical}
 #drs-gate .drs-msg{min-height:24px;margin-top:8px;font-size:15px}
 #drs-gate .drs-msg.drs-bad{color:#ff8f8f}#drs-gate .drs-msg.drs-ok{color:#8fe3a8}
+#drs-gate .drs-dev{margin:20px 0 0;padding:12px 14px;border-radius:14px;background:#0f1418;border:1px solid #2a343c}
+#drs-gate .drs-dev b{display:block;font:700 26px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#f1dc9c;direction:ltr}
+#drs-gate .drs-dev button{all:unset;cursor:pointer;color:#8d97a2;font-size:13px;text-decoration:underline}
+#drs-gate .drs-warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(217,180,90,.1);border:1px solid rgba(217,180,90,.35);color:#f1dc9c;font-size:14px;line-height:1.6;text-align:right}
 #drs-gate .drs-home{display:inline-block;margin-top:22px;color:#8d97a2;font-size:14px}
 #drs-badge{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:rgba(15,20,24,.92);border:1px solid #2a343c;color:#c9cfd4;border-radius:999px;padding:5px 12px;font:13px "IBM Plex Sans Arabic",sans-serif;direction:rtl;cursor:pointer}
 #drs-badge.warn{border-color:#d9b45a;color:#f1dc9c}
@@ -31,8 +37,11 @@ html.drs-locked #drs-gate{display:block}
   <div class="drs-lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
   <div class="drs-en" id="drs-en"></div>
   <h2 id="drs-t"></h2>
-  <p>الأداة دي للمشتركين. اشترك واستلم كود التفعيل باسمك على واتساب، وافتح الأداة على أي جهاز.</p>
+  <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
   <div class="drs-plans"><div class="drs-plan"><b>شهري</b><span>السعر على واتساب</span></div><div class="drs-plan drs-best"><b>سنوي</b><span>أوفر من الشهري</span></div></div>
+  <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
+  <div class="drs-warn">⚠️ الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده.
+    اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</div>
   <a class="drs-btn" id="drs-buy" target="_blank" rel="noopener"></a>
   <div class="drs-or">عندك كود تفعيل؟</div>
   <textarea id="drs-code" placeholder="الصق الكود هنا" aria-label="كود التفعيل" spellcheck="false" autocomplete="off"></textarea>
@@ -45,6 +54,10 @@ html.drs-locked #drs-gate{display:block}
 const TOOL='scaling',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes';
 const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
+// this device's id (random, made once, kept for every page of the site); a code works only on the device it names
+const DEV=(()=>{const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let d='';try{d=localStorage.getItem('drs-device')||''}catch(e){}
+  if(!/^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(d)){const r=crypto.getRandomValues(new Uint8Array(8));d=[...r].map(x=>A[x%A.length]).join('').replace(/^(.{4})/,'$1-');try{localStorage.setItem('drs-device',d)}catch(e){}}
+  return d})();
 const $=id=>document.getElementById(id);
 const unb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -54,24 +67,29 @@ async function check(code){code=(code||'').trim().replace(/\s+/g,'');const m=cod
     const p=JSON.parse(new TextDecoder().decode(unb(m[1])));return p&&p.n&&Array.isArray(p.t)&&p.e?{...p,code}:null}catch(e){return null}}
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
 const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
-async function valid(){const out=[];for(const c of load()){const p=await check(c);if(p)out.push(p)}return out}
+async function valid(){const out=[];for(const c of load()){const p=await check(c);if(p&&p.d===DEV)out.push(p)}return out}
 const forTool=(L,t)=>L.filter(p=>p.t.includes(t)&&p.e>=today()).sort((a,b)=>a.e<b.e?1:-1)[0];
 const fmt=e=>new Date(e+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+const NOTDEV='الكود ده مش للجهاز ده. كل اشتراك بيشتغل على جهاز واحد بس (الجهاز اللي رقمه في الكود). لو عاوز تشتغل من هنا، ابعت رقم الجهاز ده على واتساب.';
 async function add(code){const p=await check(code);if(!p)return{err:'الكود ده مش صحيح. اتأكد إنك نسخته كامل.'};
+  if(p.d!==DEV)return{err:NOTDEV};
   const a=load().filter(c=>c!==p.code);a.push(p.code);save(a);return{p}}
-window.DRS={valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA};
+window.DRS={valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA,device:DEV};
 function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep';document.body.appendChild(b)}
   const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent='✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e);b.classList.toggle('warn',left<=5);b.title='الكود: '+p.i;
   b.onclick=()=>b.remove()}
 async function run(){
   // a code in the link (#k=…) activates on any page, then the fragment is cleared
-  const h=location.hash.match(/[#&]k=([\w.-]+)/);if(h){await add(h[1]);history.replaceState(null,'',location.pathname+location.search)}
+  let linkErr='';const h=location.hash.match(/[#&]k=([\w.-]+)/);if(h){linkErr=(await add(h[1])).err||'';history.replaceState(null,'',location.pathname+location.search)}
+  if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+' رقم جهازك: '+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
   const L=await valid();document.dispatchEvent(new CustomEvent('drs-licenses',{detail:L}));
   if(!TOOL)return;
   const p=forTool(L,TOOL);if(p){html.classList.remove('drs-locked');badge(p);return}
-  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=en;$('drs-t').textContent=ar;
+  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=en;$('drs-t').textContent=ar;$('drs-dev').textContent=DEV;
+  $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent='اتنسخ ✓'};
+  if(linkErr){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=linkErr}
   const expired=L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
-  const buy=$('drs-buy');const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+ar+' ('+en+')';
+  const buy=$('drs-buy');const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+ar+' ('+en+')\nرقم جهازي: '+DEV;
   if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=expired?'جدّد على واتساب':'اشترك على واتساب'}else{buy.removeAttribute('href');buy.textContent='للاشتراك كلّم د. عبدالله السيد';buy.classList.add('drs-alt')}
   const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent='بيتأكد…';const r=await add($('drs-code').value);
     if(r.err){m.className='drs-msg drs-bad';m.textContent=r.err;return}
