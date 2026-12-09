@@ -657,6 +657,297 @@ function drawPlastic(c,P,ang,u,t,o={}){
 }
 TOOLS.plastic=drawPlastic;
 
+const {autoDetect}=(()=>{const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const sstep=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function yAtX(poly,x){ // poly in mm sorted roughly by x
+  for(let i=0;i<poly.length-1;i++){const a=poly[i],b=poly[i+1];if((x-a[0])*(x-b[0])<=0&&a[0]!==b[0])return lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}
+  return x<poly[0][0]?poly[0][1]:poly[poly.length-1][1];
+}
+/* ================= automatic landmark detection (local image analysis, no network) =================
+   Finds the smile (bright low-chroma teeth band framed by red lips), the pupils (dark round blobs with bright sclera on both sides,
+   symmetric above the smile), the facial midline (mirror symmetry of the nose/philtrum band), then the dental points from
+   interproximal valleys and tooth edges at full resolution. Every point gets a confidence 0..1. `prior` (optional) = rough
+   points from Claude, used to choose between candidates and as a fallback. */
+function autoDetect(P,prior){
+  const out={L:{},conf:{},ok:false,msg:''};
+  const sc=Math.min(1,900/Math.max(P.width,P.height)),w=Math.max(8,Math.round(P.width*sc)),h=Math.max(8,Math.round(P.height*sc)),N=w*h;
+  const ac=document.createElement('canvas');ac.width=w;ac.height=h;const ax=ac.getContext('2d',{willReadFrequently:true});ax.imageSmoothingQuality='high';ax.drawImage(P,0,0,w,h);
+  const px=ax.getImageData(0,0,w,h).data;
+  const Y=new Float32Array(N),Cr=new Float32Array(N),Cb=new Float32Array(N),Sa=new Float32Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2];Y[i]=.299*r+.587*g+.114*b;Cr[i]=.5*r-.4187*g-.0813*b;Cb[i]=-.1687*r-.3313*g+.5*b;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);Sa[i]=(mx-mn)/(mx+1)}
+  const pri=prior?Object.fromEntries(Object.entries(prior).filter(([k,v])=>v).map(([k,v])=>[k,[v[0]*sc,v[1]*sc]])):null;
+  // ---- 1. teeth candidates: bright, low chroma, clearly less red than their surroundings
+  const ys=[];for(let y=Math.round(h*.08);y<h*.96;y+=2)for(let x=Math.round(w*.08);x<w*.92;x+=2)ys.push(Y[y*w+x]);ys.sort((a,b)=>a-b);
+  const p99=ys[Math.floor(ys.length*.995)]||255;
+  const rL=Math.max(3,Math.round(w*.035)),CrL=boxBlur(Cr,w,h,rL),YL=boxBlur(Y,w,h,rL),SaL=boxBlur(Sa,w,h,rL);
+  const tooth=new Uint8Array(N);
+  const rB=Math.max(6,Math.round(w*.11)),CrB=boxBlur(Cr,w,h,rB),YB=boxBlur(Y,w,h,rB),SaB=boxBlur(Sa,w,h,rB);
+  for(let i=0;i<N;i++){if(!(Sa[i]<.42&&Cr[i]<20&&Y[i]>Math.max(55,.38*p99)))continue;
+    if((Sa[i]<.88*SaL[i]+.02&&Cr[i]<CrL[i]-5&&Y[i]>.92*YL[i])||(Sa[i]<.85*SaB[i]+.02&&Cr[i]<CrB[i]-6&&Y[i]>1.02*YB[i]))tooth[i]=1}
+  const r=Math.max(1,Math.round(w/320));
+  const closed=morph(morph(tooth,w,h,r,1),w,h,r,0);
+  const{lab,comps:raw}=components(closed,w,h,Math.max(30,N*.00025));
+  // teeth separated by dark contacts or a diastema form one dentition: merge blobs that sit side by side on the same band
+  const okMerge=(G,c,hg,hc,ov,gap)=>{const hr=Math.max(hg,hc)/Math.min(hg,hc),dc=Math.abs((G.y0+G.y1)/2-(c.y0+c.y1)/2),W2=Math.max(G.x1,c.x1)-Math.min(G.x0,c.x0);
+    return ov>=.35*Math.min(hc,hg)&&gap<=.6*Math.max(hc,hg)&&gap<=.06*w&&hr<2.6&&dc<.45*Math.max(hg,hc)&&W2<.8*w&&c.n<6*G.n+1e9*0};
+  const comps=[];raw.slice().sort((a,b)=>b.n-a.n).forEach(c=>{const hc=c.y1-c.y0+1;let g=null;
+    for(const G of comps){const hg=G.y1-G.y0+1,ov=Math.min(G.y1,c.y1)-Math.max(G.y0,c.y0),gap=Math.max(G.x0,c.x0)-Math.min(G.x1,c.x1);if(okMerge(G,c,hg,hc,ov,gap)){g=G;break}}
+    if(g){g.x0=Math.min(g.x0,c.x0);g.x1=Math.max(g.x1,c.x1);g.y0=Math.min(g.y0,c.y0);g.y1=Math.max(g.y1,c.y1);g.n+=c.n;g.ids.add(c.id)}else comps.push({...c,ids:new Set([c.id])})});
+  // a second pass lets groups that grew sideways absorb their neighbours
+  for(let pass=0;pass<2;pass++)for(let i=0;i<comps.length;i++)for(let j=comps.length-1;j>i;j--){const G=comps[i],c=comps[j];const hc=c.y1-c.y0+1,hg=G.y1-G.y0+1,ov=Math.min(G.y1,c.y1)-Math.max(G.y0,c.y0),gap=Math.max(G.x0,c.x0)-Math.min(G.x1,c.x1);
+    if(okMerge(G,c,hg,hc,ov,gap)){G.x0=Math.min(G.x0,c.x0);G.x1=Math.max(G.x1,c.x1);G.y0=Math.min(G.y0,c.y0);G.y1=Math.max(G.y1,c.y1);G.n+=c.n;c.ids.forEach(v=>G.ids.add(v));comps.splice(j,1)}}
+  if(!comps.length){out.msg='no-teeth';return out}
+  const clampBox=(x0,x1,y0,y1)=>[Math.max(0,Math.round(x0)),Math.min(w-1,Math.round(x1)),Math.max(0,Math.round(y0)),Math.min(h-1,Math.round(y1))];
+  const meanBand=(ch,x0,x1,y0,y1)=>{let s=0,n=0;[x0,x1,y0,y1]=clampBox(x0,x1,y0,y1);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){s+=ch[y*w+x];n++}return n?s/n:0};
+  const fracBand=(f,x0,x1,y0,y1)=>{let s=0,n=0;[x0,x1,y0,y1]=clampBox(x0,x1,y0,y1);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){s+=f(y*w+x)?1:0;n++}return n?s/n:0};
+  // ---- 2. pupils for a given mouth candidate: dark round blobs with bright sclera both sides, symmetric above the smile
+  const eyeCache=new Map();
+  const eyesFor=c=>{if(eyeCache.has(c.id))return eyeCache.get(c.id);const bw=c.bw,rb=Math.max(1,Math.round(.065*bw));
+    if(!eyesFor.blur||eyesFor.rb!==rb){eyesFor.blur=boxBlur(Y,w,h,rb);eyesFor.rb=rb}const Yb=eyesFor.blur;
+    const yb=(x,y)=>Yb[clamp(Math.round(y),0,h-1)*w+clamp(Math.round(x),0,w-1)];
+    const ex0=Math.max(1,Math.round(c.cx-1.6*bw)),ex1=Math.min(w-2,Math.round(c.cx+1.6*bw)),ey0=Math.max(1,Math.round(c.cy-2.6*bw)),ey1=Math.max(1,Math.round(c.cy-.6*bw));
+    const st=Math.max(1,Math.round(rb*.8)),cands=[];
+    for(let y=ey0;y<ey1;y+=st)for(let x=ex0;x<ex1;x+=st){const v=yb(x,y);let isMin=true;for(let dy=-2;dy<=2&&isMin;dy++)for(let dx=-2;dx<=2;dx++){if((dx||dy)&&yb(x+dx*st,y+dy*st)<v){isMin=false;break}}
+      if(!isMin)continue;const d2=.25*bw,L=yb(x-d2,y),R=yb(x+d2,y),B=yb(x,y+.2*bw);cands.push({x,y,v,like:(Math.min(L,R)-v)+.4*(B-v)})}
+    cands.sort((a,b)=>b.like-a.like);const top=cands.slice(0,30);let pair=null;
+    for(let i=0;i<top.length;i++)for(let j=0;j<top.length;j++){const a=top[i],b=top[j];if(b.x<=a.x)continue;const sep=b.x-a.x;
+      if(sep<.85*bw||sep>2.5*bw)continue;const dy=Math.abs(a.y-b.y);if(dy>.16*sep)continue;const mid=(a.x+b.x)/2;
+      const ratio=(c.cy-(a.y+b.y)/2)/sep;if(ratio<.7||ratio>1.7)continue;
+      let sc2=a.like+b.like-120*dy/sep-100*Math.abs(mid-c.cx)/sep-60*Math.abs(ratio-1.1);
+      if(pri&&pri.pR&&pri.pL){const pd=(Math.hypot(a.x-pri.pR[0],a.y-pri.pR[1])+Math.hypot(b.x-pri.pL[0],b.y-pri.pL[1]))/sep;sc2+=120*Math.max(0,1-pd*2)}
+      if(!pair||sc2>pair.s)pair={a,b,s:sc2}}
+    eyeCache.set(c.id,pair);return pair};
+  const scored=[];
+  for(const c of comps){const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,asp=bw/bh,fill=c.n/(bw*bh),cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;
+    if(bw<w*.035||bw>w*.85)continue;
+    const xa=c.x0+.22*bw,xb=c.x1-.22*bw,band=Math.max(2,.3*bh);
+    const crS=meanBand(Cr,xa,xb,c.y0-1.7*bh,c.y0-1.1*bh);
+    const isLip=i=>Cr[i]>16&&Cr[i]>crS+3&&Cb[i]>-34&&Y[i]>35&&Sa[i]>.1;
+    const la=fracBand(isLip,xa,xb,c.y0-band,c.y0-1),lb=fracBand(isLip,xa,xb,c.y1+1,c.y1+band*1.3);
+    const lipS=Math.min(la,lb)*1.4+(la+lb)*.5;
+    const sA=asp<1.4?asp/1.4-.3:asp>9?Math.max(0,1-(asp-9)/4):1;
+    const sF=fill<.25?fill/.25:fill>.93?Math.max(0,1-(fill-.93)*12):1;
+    const sP=1-Math.min(1,Math.abs(cx/w-.5)*1.6)+(cy/h>.3&&cy/h<.95?.3:-.5);
+    const sS=bw/w<.06?bw/w/.06:1;
+    const isSkin=i=>Cr[i]>5&&Cr[i]<48&&Cb[i]>-44&&Cb[i]<3&&Y[i]>40&&Sa[i]>.05&&Sa[i]<.62;
+    const skinS=(fracBand(isSkin,c.x0-.5*bw,c.x0-.12*bw,cy-.25*bw,cy+.25*bw)+fracBand(isSkin,c.x1+.12*bw,c.x1+.5*bw,cy-.25*bw,cy+.25*bw)+fracBand(isSkin,cx-.25*bw,cx+.25*bw,c.y0-.6*bw,c.y0-.3*bw)+fracBand(isSkin,cx-.25*bw,cx+.25*bw,c.y1+.35*bw,c.y1+.6*bw))/4;
+    let nv=0;{const yy=Math.round(cy),row=[];for(let x=c.x0;x<=c.x1;x++){let t=0;for(let d=-2;d<=2;d++)t+=Y[clamp(yy+d,0,h-1)*w+x];row.push(t/5)}nv=findValleys(gsmooth(row,1),Math.max(3,Math.round(bw/14))).filter(v=>v.prom>4).length}
+    const tex=Math.min(nv,6)/6;
+    let score=(3*lipS+2*tex+sA+sF+sP+sS)*(.45+.55*skinS)+3*tex*Math.min(1,bw/(.25*w))*Math.min(1,lipS);
+    if(pri&&pri.cR&&pri.cL){const mc=[(pri.cR[0]+pri.cL[0])/2,(pri.cR[1]+pri.cL[1])/2],mw=Math.abs(pri.cL[0]-pri.cR[0])||bw;score+=3*Math.max(0,1-Math.hypot(cx-mc[0],cy-mc[1])/(.6*mw))}
+    scored.push({...c,bw,bh,cx,cy,score,lipS,tex,skinS})}
+  scored.sort((a,b)=>b.score-a.score);
+  let best=null;
+  for(const c of scored.slice(0,5)){const pr=eyesFor(c);c.eyeS=pr?clamp(pr.s/220,0,1.5):0;c.total=c.score+4*c.eyeS;(out.dbg=out.dbg||[]).push({x0:c.x0/sc|0,y0:c.y0/sc|0,x1:c.x1/sc|0,y1:c.y1/sc|0,score:+c.score.toFixed(2),lipS:+c.lipS.toFixed(2),tex:+c.tex.toFixed(2),skin:+c.skinS.toFixed(2),eyeS:+c.eyeS.toFixed(2)});if(!best||c.total>best.total)best=c}
+  if(!best||best.lipS<.12){out.msg='no-smile';return out}
+  const T=best,confMouth=clamp(T.lipS*.6+T.tex*.4,.25,1);
+  {const bh0=T.y1-T.y0+1,cy0=(T.y0+T.y1)/2,lim=Math.round(.035*w),maxExt=.3*(T.x1-T.x0+1);for(const s2 of[-1,1]){let x=s2<0?T.x0:T.x1,miss=0;const xs0=x;while(miss<lim&&Math.abs(x-xs0)<maxExt){x+=s2;if(x<0||x>=w)break;let hit=false;for(let y=Math.round(cy0-.45*bh0);y<=cy0+.45*bh0;y++){if(y>=0&&y<h&&tooth[y*w+x]){hit=true;break}}if(hit){miss=0;if(s2<0)T.x0=x;else T.x1=x;const id=lab[Math.round(cy0)*w+x];}else miss++}}
+    for(let i=0;i<N;i++){const x=i%w,y=(i-x)/w;if(tooth[i]&&lab[i]&&x>=T.x0&&x<=T.x1&&y>=T.y0-.2*bh0&&y<=T.y1+.2*bh0)T.ids.add(lab[i])}
+    T.bw=T.x1-T.x0+1;T.cx=(T.x0+T.x1)/2}
+  // per-column tooth extent of the chosen blob (analysis scale) + quadratic centre line
+  const colTop=new Float32Array(w).fill(NaN),colBot=new Float32Array(w).fill(NaN);
+  for(let x=T.x0;x<=T.x1;x++){let a=-1,b=-1;for(let y=T.y0;y<=T.y1;y++){const i=y*w+x;if(T.ids.has(lab[i])&&tooth[i]){if(a<0)a=y;b=y}}if(a>=0){colTop[x]=a;colBot[x]=b}}
+  const q=fitQuad([...Array(T.x1-T.x0+1)].map((_,k)=>T.x0+k).filter(x=>!isNaN(colTop[x])).map(x=>[x,(colTop[x]+colBot[x])/2]));
+  const yc=x=>q[0]*x*x+q[1]*x+q[2];
+  const bw=T.bw,bh=T.bh;
+  const pair=eyesFor(T);
+  const FR=fullRes(P);
+  let pR,pL,confEye=0,closeup=false;
+  if(pair){pR=[pair.a.x/sc,pair.a.y/sc];pL=[pair.b.x/sc,pair.b.y/sc];confEye=clamp(pair.s/200,.2,1)}
+  else if(pri&&pri.pR&&pri.pL){pR=[pri.pR[0]/sc,pri.pR[1]/sc];pL=[pri.pL[0]/sc,pri.pL[1]/sc];confEye=.35}
+  else closeup=true;
+  let pm,ang=0,tn=0,midAt,symConf=0,yref=T.cy;
+  if(!closeup){
+    pR=refinePupil(FR,pR,.07*bw/sc);pL=refinePupil(FR,pL,.07*bw/sc);
+    const ipx=dist(pR,pL);pm=ipx/63;ang=Math.atan2(pL[1]-pR[1],pL[0]-pR[0]);tn=Math.tan(ang);
+    // ---- 3. facial midline from mirror symmetry of the nose/philtrum band
+    const eyeY=(pR[1]+pL[1])/2*sc,mY=T.cy,pmid=(pR[0]+pL[0])/2*sc;
+    const by0=clamp(Math.round(eyeY+.5*(mY-eyeY)),0,h-1),by1=clamp(Math.round(eyeY+.86*(mY-eyeY)),0,h-1),sepA=ipx*sc;yref=(by0+by1)/2;
+    let symX=null;{const costs=[];const span=Math.round(.15*sepA),D=Math.round(.3*sepA);
+      const base=pmid-tn*(yref-eyeY);
+      for(let cx=Math.round(base-span);cx<=base+span;cx++){let s2=0,n=0;for(let y=by0;y<=by1;y+=2){const ax=cx-tn*(y-yref);for(let dd=2;dd<=D;dd+=2){const xa=Math.round(ax-dd),xb=Math.round(ax+dd);if(xa<0||xb>=w)continue;s2+=Math.abs(Y[y*w+xa]-Y[y*w+xb]);n++}}costs.push([cx,n?s2/n:1e9])}
+      const okc=costs.filter(c=>isFinite(c[1])&&c[1]<1e8);if(okc.length>4){const sorted=okc.map(c=>c[1]).sort((a,b)=>a-b),mn=sorted[0],med=sorted[Math.floor(sorted.length/2)];const bi=okc.reduce((a,c)=>c[1]<a[1]?c:a);symX=bi[0];symConf=clamp((med-mn)/(med+1e-6)*3,0,1)}}
+    const baseX=pmid-tn*(yref-eyeY),symOk=symX!=null&&Math.abs(symX-baseX)<4*pm*sc,mx=symOk?lerp(baseX,symX,.25+.35*symConf):baseX;
+    midAt=yy=>(mx-tn*(yy-yref))/sc;
+  }else{pm=(bw/sc)/44;const mx0=T.cx/sc;midAt=()=>mx0}
+  // ---- 4. dental points at full resolution
+  const tx0=T.x0/sc,tx1=T.x1/sc,ty0=T.y0/sc,ty1=T.y1/sc,bwF=bw/sc,bhF=bh/sc;
+  const R=FR.region(tx0-.6*bwF,ty0-1.4*bhF,tx1+.6*bwF,ty1+1.6*bhF);
+  const ycF=x=>yc(x*sc)/sc;
+  // reference colour of the teeth found
+  let tY=[],tC=[];for(let y=T.y0;y<=T.y1;y++)for(let x=T.x0;x<=T.x1;x++){const i=y*w+x;if(T.ids.has(lab[i])&&tooth[i]){tY.push(Y[i]);tC.push(Cr[i])}}tY.sort((a,b)=>a-b);tC.sort((a,b)=>a-b);
+  const Yt=tY[Math.floor(tY.length*.5)]||200,Ct=tC[Math.floor(tC.length*.5)]||5;
+  const isT=p=>p&&p.Y>.66*Yt&&p.Cr<Ct+9,isTup=p=>{if(!p||p.Y<.55*Yt)return false;const mx=Math.max(p.r,p.g,p.b),sat=(mx-Math.min(p.r,p.g,p.b))/(mx+1),hue=Math.atan2(1.732*(p.g-p.b),2*p.r-p.g-p.b)*57.3;return sat<.21||(hue>17&&hue<75&&sat<.42)};
+  const colCache=new Map();
+  const col=x=>{x=Math.round(x);if(colCache.has(x))return colCache.get(x);const c0=ycF(x);let y0=null;for(let d=0;d<.4*bhF&&y0==null;d++){for(const sg2 of[1,-1]){const y=Math.round(c0+sg2*d);if(isT(R.px(x,y))){y0=y;break}}}
+    let res=null;if(y0!=null){const gap=Math.max(2,Math.round(.35*pm));let t=y0,miss=0;for(let y=y0;y>y0-1.6*bhF;y--){if(isTup(R.px(x,y))){t=y;miss=0}else if(++miss>gap)break}
+      let b=y0;miss=0;for(let y=y0;y<y0+1.6*bhF;y++){if(isT(R.px(x,y))){b=y;miss=0}else if(++miss>gap)break}res={top:t,bot:b}}
+    colCache.set(x,res);return res};
+  const topF=x=>{const c=col(x);return c?c.top:null},botF=x=>{const c=col(x);return c?c.bot+1:null};
+  // interproximal valley profile across the middle of the teeth
+  const X0=Math.round(tx0-.08*bwF),X1=Math.round(tx1+.08*bwF),xs=[],prof=[];
+  for(let x=X0;x<=X1;x++){const c=col(x);xs.push(x);if(!c){prof.push(NaN);continue}const a=c.top+.25*(c.bot-c.top),b2=c.bot-.2*(c.bot-c.top);let sm2=0,n=0;for(let y=Math.round(a);y<=b2;y++){const v=R.Y(x,y);if(v!=null){sm2+=v;n++}}prof.push(n?sm2/n:NaN)}
+  const smp=gsmooth(fillNaN(prof),Math.max(1,.2*pm));
+  const valleys=[];findValleys(smp,Math.round(2.6*pm)).map(v=>({x:xs[v.i],prom:v.prom})).sort((a,b)=>a.x-b.x).forEach(v=>{const l=valleys[valleys.length-1];
+    if(l&&v.x-l.x<2.4*pm){l.x=(l.x+v.x)/2;l.prom=Math.max(l.prom,v.prom)+3;l.gap=true}else valleys.push({...v})}); // a diastema shows as two close valleys
+  const midTeethY=ycF((tx0+tx1)/2);let fmx=midAt(midTeethY*sc);
+  if(closeup){let bv=null;for(const v of valleys){if(Math.abs(v.x-(tx0+tx1)/2)>.22*(tx1-tx0))continue;if(!bv||v.prom>bv.prom)bv=v}if(bv)fmx=bv.x}
+  out.dbgV={pm,fmx,valleys:valleys.map(v=>[Math.round(v.x),+v.prom.toFixed(1)])};
+  const pick=(lo,hi,ref)=>{let b=null;for(const v of valleys){if(v.x<lo||v.x>hi)continue;const s2=v.prom/(1+(ref==null?0:Math.abs(v.x-ref)/(2.5*pm)));if(!b||s2>b.s)b={...v,s:s2}}return b};
+  // dental midline = the contact between the two widest, similar teeth near the facial midline
+  const maxP=Math.max(0,...valleys.map(v=>v.prom)),strong=valleys.filter(v=>v.prom>=Math.max(5,.3*maxP));
+  let cp=null;for(let i=1;i<strong.length-1;i++){const a=strong[i-1],v=strong[i],b=strong[i+1],wl=(v.x-a.x)/pm,wr=(b.x-v.x)/pm;if(wl<5.5||wl>11.5||wr<5.5||wr>11.5)continue;
+    const sc2=(wl+wr)/17+Math.min(wl,wr)/Math.max(wl,wr)-(closeup?Math.abs(v.x-(tx0+tx1)/2)/(.5*(tx1-tx0)):Math.abs(v.x-fmx)/(6*pm))+v.prom/25;if(!cp||sc2>cp.s)cp={s:sc2,x:v.x,wl:v.x-a.x,wr:b.x-v.x,prom:v.prom}}
+  let dmx,w11,w21,confDm;
+  if(cp&&(closeup?Math.abs(cp.x-(tx0+tx1)/2)<.3*(tx1-tx0):Math.abs(cp.x-fmx)<7*pm)){dmx=cp.x;w11=cp.wl;w21=cp.wr;confDm=clamp(.45+cp.prom/25,.45,1)}
+  else{const vm=pick(fmx-5.5*pm,fmx+5.5*pm,fmx);dmx=vm?vm.x:fmx;confDm=vm?clamp(vm.prom/14,.25,.6):.2;
+    const vR1=pick(dmx-11*pm,dmx-6*pm,dmx-8.6*pm),vL1=pick(dmx+6*pm,dmx+11*pm,dmx+8.6*pm);w11=vR1?dmx-vR1.x:null;w21=vL1?vL1.x-dmx:null;if(w11==null&&w21!=null)w11=w21;if(w21==null&&w11!=null)w21=w11;if(w11==null){w11=w21=8.4*pm}}
+  const c11=dmx-w11/2,c21=dmx+w21/2;
+  const edgeY=(x,y0,dir,range)=>{let best=null;for(let y=Math.round(y0-range);y<=y0+range;y++){const a=R.Ym(x,y-2,1.5),b=R.Ym(x,y+2,1.5);if(a==null||b==null)continue;const g=dir>0?a-b:b-a;if(!best||g>best.g)best={y,g}}return best};
+  const incAt=x=>{let b0=botF(x)??(ycF(x)+.45*bhF);const t0=topF(x),Lc=1.2*Math.max(w11,w21);
+    if(t0!=null&&b0-t0>1.4*Lc){let mn=null;for(let y=Math.round(t0+.7*Lc);y<=t0+1.4*Lc;y++){const v=R.Ym(x,y,2);if(v!=null&&(!mn||v<mn.v))mn={y,v}}if(mn)b0=mn.y} // upper + lower teeth merged: cut at the darkest line
+    const e=edgeY(x,b0,1,.8*pm);return e&&e.g>6?e.y:b0};
+  const topAt=x=>topF(x)??(ycF(x)-.45*bhF); // no edge snapping: the lip/gum edge above is stronger than the gum/tooth edge
+  const iR=[c11,incAt(c11)],iL=[c21,incAt(c21)];
+  const dm=[dmx,(iR[1]+iL[1])/2-.3*pm];
+  // upper lip line + zeniths: is there gum between the tooth top and the lip?
+  const gumCheck=(x,upMM)=>{const yT=topAt(x);let bestE=null;for(let y=Math.round(yT-(upMM||6.5)*pm);y<=yT-.8*pm;y++){const a=R.px(x,y-2),b=R.px(x,y+2);if(!a||!b)continue;const s2=Math.abs(a.Y-b.Y)+1.6*Math.abs(a.Cr-b.Cr);if(!bestE||s2>bestE.s)bestE={y,s:s2}}
+    if(autoDetect.dbgGum)autoDetect.dbgGum.push({x:Math.round(x),yT,E:bestE&&bestE.y,s:bestE&&Math.round(bestE.s),Ct:Math.round(Ct)});
+    if(!bestE||bestE.s<16)return{yT,lip:yT,gum:false};
+    const gum=R.mean(x-.6*pm,yT-Math.max(.5*pm,(yT-bestE.y)*.6),x+.6*pm,yT-.3*pm),lip=R.mean(x-.6*pm,bestE.y-1.6*pm,x+.6*pm,bestE.y-.4*pm);
+    const isGum=gum&&lip&&gum.Cr>Ct+8&&(gum.Y-lip.Y>4||Math.abs(gum.Cr-lip.Cr)>3)&&(yT-bestE.y)>.7*pm;
+    if(autoDetect.dbgGum)autoDetect.dbgGum.push({gum,lip,isGum});
+    return isGum?{yT,lip:bestE.y,gum:true}:{yT,lip:yT,gum:false}};
+  const gR=gumCheck(c11),gL=gumCheck(c21);
+  const uL=[dmx,(gR.lip+gL.lip)/2];
+  // lower lip: first sustained lip-red below the incisal edges
+  const lipLow=(x,y0,ref)=>{const hw=Math.max(1,Math.round(.5*pm)),L4=Math.max(4,Math.round(3.2*pm)),strong=[],weak=[];
+    for(let y=Math.round(y0);y<y0+20*pm;y++){let ls=0,lw=0,n=0;for(let dx=-hw;dx<=hw;dx+=Math.max(1,hw>>1)){const p=R.px(x+dx,y);if(p){const mx=Math.max(p.r,p.g,p.b),sat=(mx-Math.min(p.r,p.g,p.b))/(mx+1),red=(p.r-(p.g+p.b)/2)/255;if(ref){const hue=Math.atan2(1.732*(p.g-p.b),2*p.r-p.g-p.b)*57.3,ok=Math.abs(hue-ref.h)<9&&sat>.72*ref.s&&p.Y>50;if(ok&&red>.75*ref.r)ls++;if(ok&&red>.55*ref.r)lw++}else{if(red>.2&&sat>.36&&p.Y>60)ls++;if(red>.1&&sat>.24&&p.Y>60)lw++}n++}}if(!n)break;strong.push(ls/n>.5?1:0);weak.push(lw/n>.5?1:0)}
+    const first=pr=>{let run=0;for(let i=0;i<Math.min(L4,pr.length);i++)run+=pr[i];for(let i=0;i+L4<=pr.length;i++){if(i>0)run+=pr[i+L4-1]-pr[i-1];if(pr[i]&&run>=.68*L4)return Math.round(y0)+i}return null};
+    // a saturated red band is the lower lip; pale lips fall back to the weaker test (lower gum papillae are pale and short)
+    return first(strong)??first(weak)};
+  let lLy=null;
+  lLy=lipLow(dmx,(iR[1]+iL[1])/2+.4*pm);
+  let lipRef=null;if(lLy!=null){let h2=0,s2=0,r2=0,n2=0;for(let y=lLy+.8*pm;y<lLy+2.6*pm;y++)for(let x=dmx-1.2*pm;x<=dmx+1.2*pm;x++){const p=R.px(x,y);if(!p)continue;const mx=Math.max(p.r,p.g,p.b);s2+=(mx-Math.min(p.r,p.g,p.b))/(mx+1);h2+=Math.atan2(1.732*(p.g-p.b),2*p.r-p.g-p.b)*57.3;r2+=(p.r-(p.g+p.b)/2)/255;n2++}
+    if(n2>4)lipRef={h:h2/n2,s:s2/n2,r:r2/n2}}const lL=[dmx,lLy??((iR[1]+iL[1])/2+2.5*pm)];
+  // canines: next two contacts beyond the centrals, tip = lowest point of that crown
+  const canine=s2=>{const c1=s2<0?dmx-w11:dmx+w21,W=s2<0?w11:w21;const vl=pick(s2<0?c1-.95*W:c1+.42*W,s2<0?c1-.42*W:c1+.95*W,c1+s2*.68*W);const l=vl?vl.x:c1+s2*.68*W;
+    const vk=pick(s2<0?l-.85*W:l+.3*W,s2<0?l-.3*W:l+.85*W,l+s2*.52*W);const k=vk?vk.x:l+s2*.52*W;
+    let tip=null;const xa=Math.min(l,k),xb=Math.max(l,k),m=.12*(xb-xa);for(let x=Math.round(xa+m);x<=xb-m;x++){const b=botF(x);if(b!=null&&(!tip||b>tip[1]))tip=[x,b]}
+    if(!tip)return{p:null,conf:0};const e=edgeY(tip[0],tip[1],1,.8*pm);return{p:[tip[0],e&&e.g>6?e.y:tip[1]],conf:(vl?.5:.2)+(vk?.4:.1)}};
+  const kR=canine(-1),kL=canine(1);
+  // commissures: march along the smile line while the opening between the lips continues (small gaps allowed)
+  const yS=meanBand(Y,T.cx-.3*bw,T.cx+.3*bw,T.y0-1.3*bh,T.y0-.9*bh);
+  const isOpen=i=>Y[i]<.5*yS||(Sa[i]<.4&&Cr[i]<CrL[i]-4&&Y[i]>35);
+  // commissures: the dark buccal-corridor blob at each end of the smile line; its outer tip is the mouth corner
+  const ycl=(x,s2)=>{const e=s2<0?T.x0:T.x1,sl=(yc(e+1)-yc(e-1))/2;return yc(e)+sl*.6*(x-e)};
+  const corner=s2=>{const e=s2<0?T.x0:T.x1,xa=Math.round(s2<0?e-.45*bw:e-.12*bw),xb=Math.round(s2<0?e+.12*bw:e+.45*bw),win=.32*bh;
+    const pts=new Map();for(let x=Math.max(1,xa);x<=Math.min(w-2,xb);x++){const c=ycl(x,s2);for(let y=Math.max(0,Math.round(c-win));y<=Math.min(h-1,c+win);y++){const i=y*w+x;if(Y[i]<.42*yS)pts.set(i,1)}}
+    // connected groups among those pixels
+    const seen=new Set(),groups=[];for(const i of pts.keys()){if(seen.has(i))continue;const st2=[i],g=[];seen.add(i);while(st2.length){const j=st2.pop();g.push(j);for(const n of[j-1,j+1,j-w,j+w,j-w-1,j-w+1,j+w-1,j+w+1])if(pts.has(n)&&!seen.has(n)){seen.add(n);st2.push(n)}}if(g.length>=4)groups.push(g)}
+    if(!groups.length)return null;
+    let bestG=null;for(const g of groups){const xsG=g.map(j=>j%w),inner=s2<0?Math.max(...xsG):Math.min(...xsG),near=Math.abs(inner-e)/bw,sc2=g.length/(1+6*near);if(!bestG||sc2>bestG.s)bestG={g,s:sc2}}
+    const xsG=bestG.g.map(j=>j%w),ext=s2<0?Math.min(...xsG):Math.max(...xsG),span=Math.max(...xsG)-Math.min(...xsG),tipPts=bestG.g.filter(j=>Math.abs(j%w-ext)<=Math.max(1,.12*span));
+    const ty=tipPts.reduce((a2,j)=>a2+Math.floor(j/w),0)/tipPts.length;return[ext,ty]};
+  if(autoDetect.debug){const om=new Uint8Array(N);for(let i=0;i<N;i++)om[i]=isOpen(i)?1:0;out._m={w,h,tooth,om,T:{x0:T.x0,x1:T.x1,y0:T.y0,y1:T.y1},q}}
+  let cR=corner(-1),cL=corner(1);if(cR)cR[0]=Math.max(cR[0],1);if(cL)cL[0]=Math.min(cL[0],w-2);
+  const confC=(cR&&cL)?.75:.3;
+  // a corner on the photo border means the mouth runs out of the frame (close-ups): the lips must not be pinched there
+  const edgeR=cR?cR[0]<=3:tx0-.12*bwF<=3/sc,edgeL=cL?cL[0]>=w-4:tx1+.12*bwF>=(w-4)/sc;
+  cR=cR?[cR[0]/sc,cR[1]/sc]:[Math.max(1/sc,tx0-.12*bwF),ycF(tx0)];cL=cL?[cL[0]/sc,cL[1]/sc]:[Math.min((w-2)/sc,tx1+.12*bwF),ycF(tx1)];
+  // inner lip contour traced column by column between the commissures
+  // a red run can be the lower gum: if lower-tooth enamel shows just below it, the lip starts after those teeth
+  // generic red-run test, moved further down when the lip's own colour (sampled under the centrals) starts a little later
+  const lowRef=(x,y0)=>{const d0=lipLow(x,y0);if(!lipRef||d0==null)return d0;const dr=lipLow(x,y0,lipRef);return dr!=null&&dr>d0&&dr-d0<3.5*pm?dr:d0};
+  const pastLowerTeeth=(x,d)=>{for(let k=0;k<2&&d!=null;k++){const hw=Math.max(1,Math.round(.4*pm));let a=null,b=null,miss=0;
+      for(let y=Math.round(d+.3*pm);y<d+5*pm;y++){let n=0,t=0;for(let dx=-hw;dx<=hw;dx+=Math.max(1,hw>>1)){const p=R.px(x+dx,y);if(p){n++;const mx=Math.max(p.r,p.g,p.b),sat=(mx-Math.min(p.r,p.g,p.b))/(mx+1);if(p.Y>.5*Yt&&sat<.42&&(p.r-(p.g+p.b)/2)<26)t++}}
+        if(n&&t/n>.5){if(a==null)a=y;b=y;miss=0}else if(a!=null&&++miss>Math.max(2,.3*pm))break}
+      if(a==null||b-a<.8*pm)break;const d2=lowRef(x,b+1);if(d2==null)break;d=d2}return d};
+  const gumUp=clamp(Math.max(gR.gum?(gR.yT-gR.lip)/pm:0,gL.gum?(gL.yT-gL.lip)/pm:0)+3,3,6.5);
+  const trace=()=>{const xa=cR[0],xb=cL[0],st=Math.max(1,.5*pm),U=[],Dn=[];
+    for(let x=xa+st;x<xb-st*.5;x+=st){const c=col(x);let u=null,d=null;
+      if(c&&c.bot-c.top>1.2*pm){u=gumCheck(x,gumUp).lip;d=pastLowerTeeth(x,lowRef(x,c.bot+.3*pm))}
+      else if(x>tx0-.02*bwF&&x<tx1+.02*bwF){}
+      else{const xa2=Math.round(x*sc);if(xa2>=0&&xa2<w){const cy=ycl(xa2,xa2<T.cx?-1:1);let y0=null;for(let dd=0;dd<.4*bh&&y0==null;dd++)for(const s3 of[1,-1]){const yy2=Math.round(cy+s3*dd);if(yy2>=0&&yy2<h&&isOpen(yy2*w+xa2)){y0=yy2;break}}
+        if(y0!=null){let a2=y0,b2=y0;while(a2>0&&isOpen((a2-1)*w+xa2)&&y0-a2<bh)a2--;while(b2<h-1&&isOpen((b2+1)*w+xa2)&&b2-y0<bh)b2++;u=a2/sc;d=(b2+1)/sc}}}
+      U.push([x,u]);Dn.push([x,d])}
+    const fix=(arr,y0,y1)=>{const v=arr.filter(p=>p[1]!=null);if(!v.length)return arr.map(([x])=>[x,(y0+y1)/2]);const k8=Math.max(2,Math.round(v.length*.12)),sl=q=>{if(q.length<2)return 0;const n3=q.length,mx=q.reduce((a,p)=>a+p[0],0)/n3,my=q.reduce((a,p)=>a+p[1],0)/n3;let sxy=0,sxx=0;q.forEach(p=>{sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2});return sxx?sxy/sxx:0};
+      const s0=sl(v.slice(0,k8)),s1=sl(v.slice(-k8)),f0=v[0],f1=v[v.length-1];
+      const pts=[...(edgeR?[]:[[xa,y0]]),...v,...(edgeL?[]:[[xb,y1]])];
+      return arr.map(([x])=>[x,edgeR&&x<f0[0]?f0[1]+s0*(x-f0[0]):edgeL&&x>f1[0]?f1[1]+s1*(x-f1[0]):yAtX(pts,x)])};
+    // the inner lip line is a smooth curve: robust polynomial fit (Tukey weights) and pull outliers back toward it
+    const robust=(a2,tol,deg)=>{const n2=a2.length;if(n2<8)return a2;const xm=(a2[0][0]+a2[n2-1][0])/2,hw=Math.max(1,(a2[n2-1][0]-a2[0][0])/2),X=a2.map(p=>(p[0]-xm)/hw),Yv=a2.map(p=>p[1]);
+      const fit=(wt,dg)=>{const m=dg+1,M=Array.from({length:m},()=>new Array(m+1).fill(0));for(let i=0;i<n2;i++){if(!wt[i])continue;const pw=[1];for(let k=1;k<m;k++)pw.push(pw[k-1]*X[i]);for(let r=0;r<m;r++){for(let c=0;c<m;c++)M[r][c]+=wt[i]*pw[r]*pw[c];M[r][m]+=wt[i]*pw[r]*Yv[i]}}
+        for(let r=0;r<m;r++)M[r][r]+=1e-6;for(let c=0;c<m;c++){let pv=c;for(let r=c+1;r<m;r++)if(Math.abs(M[r][c])>Math.abs(M[pv][c]))pv=r;[M[c],M[pv]]=[M[pv],M[c]];for(let r=0;r<m;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<=m;k++)M[r][k]-=f*M[c][k]}}
+        const co=M.map((r,i)=>r[m]/r[i]);return X.map(x=>{let y=0,p2=1;for(const cc of co){y+=cc*p2;p2*=x}return y})};
+      let wt=new Array(n2).fill(1),f=fit(wt,2);const c2=tol*2.2;
+      for(let it=0;it<6;it++){wt=Yv.map((y,i)=>{const r=Math.abs(y-f[i])/c2;return r>=1?0:(1-r*r)*(1-r*r)});f=fit(wt,it<2?2:deg)}
+      return a2.map((p,i)=>[p[0],clamp(p[1],f[i]-tol,f[i]+tol)])};
+    const med=a2=>a2.map((p,i)=>{const w5=a2.slice(Math.max(0,i-3),i+4).map(q=>q[1]).sort((m,n)=>m-n);return[p[0],w5[w5.length>>1]]});
+    const smo=a2=>{const ys2=gsmooth(a2.map(p=>p[1]),Math.max(1,.9*pm/st));return a2.map((p,i)=>[p[0],ys2[i]])};
+    // the lip does not dip into the papillae between teeth: remove narrow downward dips (morphological opening on y)
+    const open1=(a2,r2)=>{const k2=Math.max(1,Math.round(r2*pm/st)),mn=a2.map((p,i)=>{let v=1e9;for(let j=-k2;j<=k2;j++){const q=a2[i+j];if(q)v=Math.min(v,q[1])}return v});return a2.map((p,i)=>{let v=-1e9;for(let j=-k2;j<=k2;j++){if(mn[i+j]!=null&&i+j>=0&&i+j<mn.length)v=Math.max(v,mn[i+j])}return[p[0],v]})};
+    let Uf=smo(robust(med(open1(fix(U,cR[1],cL[1]),2.6)),1.3*pm,4)),Df=smo(robust(med(fix(Dn,cR[1],cL[1])),1.8*pm,4));
+    // converge smoothly into the commissures
+    const n=Uf.length;for(let i=0;i<n;i++){const t2=(i<n/2&&edgeR)||(i>=n/2&&edgeL)?2:Math.min(i+1,n-i)/(n*.1);if(t2<1){const e=i<n/2?cR[1]:cL[1];Uf[i][1]=lerp(e,Uf[i][1],sstep(0,1,t2));Df[i][1]=lerp(e,Df[i][1],sstep(0,1,t2))}if(Df[i][1]<Uf[i][1]+.3*pm)Df[i][1]=Uf[i][1]+.3*pm}
+    return{U:Uf,D:Df}};
+  const tr=trace();
+  // mouth running out of the frame: put the corner outside the photo where the two lip lines would meet
+  if(tr.U.length>4){const n=tr.U.length;if(edgeR){const g=tr.D[0][1]-tr.U[0][1];cR=[tr.U[0][0]-1.4*g,(tr.U[0][1]+tr.D[0][1])/2]}if(edgeL){const g=tr.D[n-1][1]-tr.U[n-1][1];cL=[tr.U[n-1][0]+1.4*g,(tr.U[n-1][1]+tr.D[n-1][1])/2]}}
+  out.dbgU={gR,gL,uL0:uL[1],trU:tr.U.length>4?yAtX(tr.U,dmx):null,trUs:tr.U.filter((p,i)=>i%6==0).map(p=>[Math.round(p[0]),Math.round(p[1])])};
+  if(tr.U.length>4){uL[1]=yAtX(tr.U,dmx);lL[1]=yAtX(tr.D,dmx);out.lipU=tr.U;out.lipD=tr.D}
+  if(closeup){const wc=(w11+w21)/2;if(wc>4*pm&&wc<14*pm)pm=wc/8.6;const mxc=dmx;pR=[mxc-31.5*pm,uL[1]-75*pm];pL=[mxc+31.5*pm,uL[1]-75*pm];out.closeup=true;out.virtual=['pR','pL','ph']}
+  // philtrum point on the facial midline, between nose and lip
+  const phY=uL[1]-10*pm*Math.cos(ang),ph=closeup?[dmx,phY]:[midAt(phY*sc),phY];
+  Object.assign(out.L,{pR,pL,ph,cR,cL,uL,lL,dm,iR,iL});
+  if(gR.gum)out.L.zR=[c11+.06*w11,gR.yT];if(gL.gum)out.L.zL=[c21-.06*w21,gL.yT];
+  if(kR.p&&kR.conf>.35)out.L.kR=kR.p;if(kL.p&&kL.conf>.35)out.L.kL=kL.p;
+  Object.assign(out.conf,{pR:confEye,pL:confEye,ph:.4+.5*symConf,cR:confC,cL:confC,uL:(gR.gum||gL.gum)?.55:.7,lL:lLy!=null?.7:.3,dm:confDm,iR:.75*confMouth,iL:.75*confMouth,zR:.55,zL:.55,kR:kR.conf,kL:kL.conf});
+  {const prof=[];const step=Math.max(1,1.2*pm);for(let x=tx0-.05*bwF;x<=tx1+.05*bwF;x+=step){const c=col(x);if(c)prof.push([x,c.top,c.bot+1])}out.prof=prof}
+  out.skipped=['zR','zL','kR','kL'].filter(k=>!out.L[k]);
+  out.ok=true;out.mouthConf=confMouth;out.eyeConf=confEye;
+  return out;
+}
+function morph(m,w,h,r,dil){const t=new Uint8Array(m.length),o=new Uint8Array(m.length);
+  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){let v=dil?0:1;for(let k=-r;k<=r;k++){const xx=x+k;const s=xx<0||xx>=w?(dil?0:1):m[row+xx];if(dil?s:!s){v=dil?1:0;break}}t[row+x]=v}}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=dil?0:1;for(let k=-r;k<=r;k++){const yy=y+k;const s=yy<0||yy>=h?(dil?0:1):t[yy*w+x];if(dil?s:!s){v=dil?1:0;break}}o[y*w+x]=v}
+  return o}
+function components(m,w,h,minN){const lab=new Int32Array(m.length),comps=[];let id=0;const st=new Int32Array(m.length);
+  for(let i=0;i<m.length;i++){if(!m[i]||lab[i])continue;id++;let sp=0,n=0,x0=1e9,y0=1e9,x1=-1,y1=-1;st[sp++]=i;lab[i]=id;
+    while(sp){const j=st[--sp];n++;const x=j%w,y=(j-x)/w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&m[j-1]&&!lab[j-1]){lab[j-1]=id;st[sp++]=j-1}if(x<w-1&&m[j+1]&&!lab[j+1]){lab[j+1]=id;st[sp++]=j+1}if(y>0&&m[j-w]&&!lab[j-w]){lab[j-w]=id;st[sp++]=j-w}if(y<h-1&&m[j+w]&&!lab[j+w]){lab[j+w]=id;st[sp++]=j+w}}
+    if(n>=minN)comps.push({id,n,x0,y0,x1,y1})}
+  return{lab,comps}}
+function boxBlur(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++){let s=0;const row=y*w;for(let x=-r;x<=r;x++)s+=a[row+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[row+x]=s/(2*r+1);s+=a[row+clamp(x+r+1,0,w-1)]-a[row+clamp(x-r,0,w-1)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/(2*r+1);s+=t[clamp(y+r+1,0,h-1)*w+x]-t[clamp(y-r,0,h-1)*w+x]}}
+  return o}
+function fitQuad(P){if(P.length<3)return[0,0,P.length?P[0][1]:0];let s=[0,0,0,0,0],t=[0,0,0];P.forEach(([x,y])=>{const x2=x*x;s[0]++;s[1]+=x;s[2]+=x2;s[3]+=x2*x;s[4]+=x2*x2;t[0]+=y;t[1]+=x*y;t[2]+=x2*y});
+  const M=[[s[4],s[3],s[2]],[s[3],s[2],s[1]],[s[2],s[1],s[0]]],v=[t[2],t[1],t[0]];
+  const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const D=det(M);if(Math.abs(D)<1e-9){const my=t[0]/s[0];return[0,0,my]}
+  return[0,1,2].map(k=>det(M.map((row,i)=>row.map((c,j)=>j===k?v[i]:c)))/D)}
+function fillNaN(a){const o=a.slice();let last=null;for(let i=0;i<o.length;i++){if(isNaN(o[i]))o[i]=last??NaN;else last=o[i]}let nx=null;for(let i=o.length-1;i>=0;i--){if(isNaN(o[i]))o[i]=nx??0;else nx=o[i]}return o}
+function gsmooth(a,s){const r=Math.ceil(2.5*s),k=[];let ks=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*s*s));k.push(v);ks+=v}return a.map((_,i)=>{let t=0;for(let j=-r;j<=r;j++)t+=a[clamp(i+j,0,a.length-1)]*k[j+r];return t/ks})}
+function findValleys(a,win){const out=[];for(let i=1;i<a.length-1;i++){if(!(a[i]<=a[i-1]&&a[i]<a[i+1]))continue;let lm=a[i],rm=a[i];for(let j=Math.max(0,i-win);j<i;j++)lm=Math.max(lm,a[j]);for(let j=i+1;j<=Math.min(a.length-1,i+win);j++)rm=Math.max(rm,a[j]);const prom=Math.min(lm,rm)-a[i];if(prom>1.5)out.push({i,prom})}return out}
+/* full-resolution accessor: reads only the regions it is asked for */
+function fullRes(P){const ctx=P.getContext('2d',{willReadFrequently:true});
+  return{region(x0,y0,x1,y1){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(P.width,Math.ceil(x1));y1=Math.min(P.height,Math.ceil(y1));const W=Math.max(1,x1-x0),H=Math.max(1,y1-y0);
+    const d=ctx.getImageData(x0,y0,W,H).data;const at=(x,y)=>{x=Math.round(x)-x0;y=Math.round(y)-y0;if(x<0||y<0||x>=W||y>=H)return-1;return(y*W+x)*4};
+    const R={px(x,y){const k=at(x,y);if(k<0)return null;const r=d[k],g=d[k+1],b=d[k+2];return{r,g,b,Y:.299*r+.587*g+.114*b,Cr:.5*r-.4187*g-.0813*b}},
+      Y(x,y){const k=at(x,y);return k<0?null:.299*d[k]+.587*d[k+1]+.114*d[k+2]},
+      Ym(x,y,rr){let s=0,n=0;for(let dx=-rr;dx<=rr;dx++){const v=R.Y(x+dx,y);if(v!=null){s+=v;n++}}return n?s/n:null},
+      mean(xa,ya,xb,yb){let sY=0,sC=0,n=0;for(let y=Math.round(ya);y<=yb;y++)for(let x=Math.round(xa);x<=xb;x++){const p=R.px(x,y);if(p){sY+=p.Y;sC+=p.Cr;n++}}return n?{Y:sY/n,Cr:sC/n}:null}};
+    return R}}}
+function refinePupil(FR,p,rad){const R=FR.region(p[0]-rad*1.6,p[1]-rad*1.6,p[0]+rad*1.6,p[1]+rad*1.6);const vals=[];
+  for(let y=Math.round(p[1]-rad);y<=p[1]+rad;y++)for(let x=Math.round(p[0]-rad);x<=p[0]+rad;x++){if(Math.hypot(x-p[0],y-p[1])>rad)continue;const v=R.Y(x,y);if(v!=null)vals.push([x,y,v])}
+  if(vals.length<9)return p;const sorted=vals.map(v=>v[2]).sort((a,b)=>a-b),thr=sorted[Math.floor(sorted.length*.12)];
+  let sx=0,sy=0,sw=0;vals.forEach(([x,y,v])=>{if(v<=thr){const wgt=thr-v+1;sx+=x*wgt;sy+=y*wgt;sw+=wgt}});if(!sw)return p;
+  const q=[sx/sw,sy/sw];return dist(q,p)>rad?p:q}
+
+return{autoDetect}})();
 /* ================= Whitening & Before/After reel: 1080×1920, render(t) is a pure function of t =================
    Uses from cavity-reel-studio: align.js (toCanvas, pixels, toothMap, blurMap, autoAlign, autoLevel, mulM)
    and tools.js (TAU, hash, sparkle, cyl, STEEL, WHITE). */
@@ -681,7 +972,42 @@ const tx=k=>TXT[isAr()?'ar':'en'][k];
 /* ---------- analysis (once per case) ---------- */
 function workCanvas(img,maxSide=1700){const k=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c}
 /* teeth: enamel-like pixels (toothMap), keep the biggest central blob and its neighbours on the same band */
-function findTeeth(src){const T=toCanvas(src,360),w=T.w,h=T.h,m=blurMap(toothMap(pixels(T),w,h),w,h,Math.max(1,w/160)),bin=new Uint8Array(w*h);
+/* Auto crop: a face photo becomes a smile close-up before anything else runs (teeth mask, shade, alignment, reel).
+   Uses the smile studio's landmark finder (commissures, lips) on a reduced copy, then cuts from the full-size photo.
+   A photo that is already a close-up keeps its framing. Returns the mouth points in the output's pixels either way. */
+function smileCrop(c,maxSide=1700){
+  const k=Math.min(1,1400/Math.max(c.width,c.height));let small=c;
+  if(k<1){small=document.createElement('canvas');small.width=Math.round(c.width*k);small.height=Math.round(c.height*k);const g=small.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,small.width,small.height)}
+  let L=null;if(typeof autoDetect==='function'){try{const r=autoDetect(small);L=r&&r.L}catch(e){L=null}}
+  const ok=L&&L.cR&&L.cL&&L.uL&&L.lL;
+  const W=ok?Math.hypot(L.cL[0]-L.cR[0],L.cL[1]-L.cR[1])/k:0;
+  let x0=0,y0=0,cw=c.width,ch=c.height,crop=null;
+  if(ok&&W>40&&W<c.width*.5){
+    const mx=(L.cR[0]+L.cL[0])/2/k,my=(L.uL[1]+L.lL[1])/2/k;
+    cw=Math.min(c.width,W*2.1);ch=Math.min(c.height,W*1.7);
+    x0=clamp(mx-cw/2,0,c.width-cw);y0=clamp(my+W*.03-ch/2,0,c.height-ch);crop={x0,y0,cw,ch,W}}
+  const s=Math.min(1,maxSide/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.round(cw*s);o.height=Math.round(ch*s);
+  const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);
+  const P=q=>[(q[0]/k-x0)*s,(q[1]/k-y0)*s];
+  const mouth=ok&&W>40?{cR:P(L.cR),cL:P(L.cL),uL:P(L.uL),lL:P(L.lL)}:null;
+  return{c:o,crop,mouth};
+}
+/* Teeth-safe levels: brightens dim photos like autoLevel, but the gain stops where the brightest 0.3 % (the teeth)
+   would reach 248, so enamel never clips flat. autoLevel alone keys on the 98.5th percentile, which is skin here. */
+function teethSafeLevel(c){
+  const T=toCanvas(c,240),d=pixels(T),hist=new Uint32Array(256);for(let i=0;i<d.length;i+=4)hist[Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2])]++;
+  const tot=d.length/4,pct=q=>{let a=0;for(let v=0;v<256;v++){a+=hist[v];if(a>=tot*q)return v}return 255};
+  const lo=pct(.01),hi=pct(.985),top=pct(.997),off=lo*.6;
+  const gain=Math.min(clamp(236/Math.max(40,hi-off),1,2.4),Math.max(1,248/Math.max(1,top-off)));
+  const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);o.levels={lo,hi,top,gain};
+  if(gain<1.04)return o;
+  const id=x.getImageData(0,0,o.width,o.height),p=id.data;for(let i=0;i<p.length;i+=4){p[i]=(p[i]-off)*gain;p[i+1]=(p[i+1]-off)*gain;p[i+2]=(p[i+2]-off)*gain}x.putImageData(id,0,0);return o}
+/* parabola through three points (the lip line through both commissures and the lip midpoint) */
+function lipCurve(a,m,b){return x=>{const l0=(x-m[0])*(x-b[0])/((a[0]-m[0])*(a[0]-b[0])),l1=(x-a[0])*(x-b[0])/((m[0]-a[0])*(m[0]-b[0])),l2=(x-a[0])*(x-m[0])/((b[0]-a[0])*(b[0]-m[0]));return a[1]*l0+m[1]*l1+b[1]*l2}}
+function findTeeth(src,mouth){const T=toCanvas(src,360),w=T.w,h=T.h,m=blurMap(toothMap(pixels(T),w,h),w,h,Math.max(1,w/160)),bin=new Uint8Array(w*h);
+  if(mouth){// keep only what lies between the lips: teeth can't be outside the mouth opening
+    const q=w/src.width,P=p=>[p[0]*q,p[1]*q],cR=P(mouth.cR),cL=P(mouth.cL),W=Math.abs(cL[0]-cR[0]),up=lipCurve(cR,P(mouth.uL),cL),lo=lipCurve(cR,P(mouth.lL),cL),f=Math.max(1.5,W*.025);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;const u=clamp(Math.min(x-cR[0],cL[0]-x)/f,0,1),a=clamp((y-up(x)+W*.02)/f,0,1),b=clamp((lo(x)+W*.03-y)/f,0,1);m[i]*=u*a*b}}
   for(let i=0;i<bin.length;i++)bin[i]=m[i]>.42?1:0;
   const lab=new Int32Array(w*h).fill(-1),comps=[],st=new Int32Array(w*h);
   for(let s=0;s<bin.length;s++){if(!bin[s]||lab[s]>=0)continue;let n=0,sp=0,x0=w,x1=0,y0=h,y1=0,sx=0,sy=0;st[sp++]=s;lab[s]=comps.length;
@@ -706,8 +1032,12 @@ function estimateShade(src,M){const w=src.width,h=src.height,x=src.getContext?sr
   let best=0,bd=1e9;SHADES.forEach(([nm,c],i)=>{const q=feat(...c);const dd=((f[0]/wb)-q[0])**2*1.2+(f[1]-q[1])**2*6;if(dd<bd){bd=dd;best=i}});return SHADES[best][0]}
 /* simulated whitening: lift lightness and pull yellow out, only under the enamel mask */
 function whiten(src,M,k){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);const id=x.getImageData(0,0,w,h),d=id.data,m=maskData(M);
-  for(let i=0;i<d.length;i+=4){const a=m[i+3]/255;if(a<.01)continue;const r=d[i],g=d[i+1],b=d[i+2],Y=.299*r+.587*g+.114*b,yel=Math.max(0,(r+g)/2-b),lift=.22*k*clamp(Y/200,.3,1);
-    let nr=r-(r-g)*.28*k,ng=g,nb=b+yel*.78*k;nr+=(255-nr)*lift;ng+=(255-ng)*lift;nb+=(255-nb)*lift;d[i]=lerp(r,nr,a);d[i+1]=lerp(g,ng,a);d[i+2]=lerp(b,nb,a)}
+  // 1) pull the yellow out (chroma), 2) add the same lift to all channels so the enamel texture survives,
+  //    less in the dark gaps between teeth (they stay separate) and less near white (nothing clips flat)
+  for(let i=0;i<d.length;i+=4){const a=m[i+3]/255;if(a<.01)continue;const r=d[i],g=d[i+1],b=d[i+2],Y=.299*r+.587*g+.114*b,yel=Math.max(0,(r+g)/2-b);
+    let nr=r-(r-g)*.3*k,ng=g-yel*.08*k,nb=b+yel*.62*k;
+    const gap=clamp((Y-70)/90,0,1),room=clamp((246-Y)/60,0,1),lift=34*k*gap*room;nr+=lift;ng+=lift;nb+=lift*1.04;
+    d[i]=lerp(r,Math.min(252,nr),a);d[i+1]=lerp(g,Math.min(252,ng),a);d[i+2]=lerp(b,Math.min(252,nb),a)}
   x.putImageData(id,0,0);return c}
 function warpOver(base,img,m){const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const x=c.getContext('2d');x.drawImage(base,0,0);x.setTransform(...m);x.imageSmoothingQuality='high';x.drawImage(img,0,0);x.setTransform(1,0,0,1,0,0);return c}
 function makeBg(src){const w=180,h=Math.round(w*src.height/src.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.filter='blur(6px) saturate(1.1)';x.drawImage(src,-10,-10,w+20,h+20);return c}
@@ -925,8 +1255,9 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.data
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));S.dirtyReel=true});
 ['#title','#name','#gel'].forEach(id=>$(id).addEventListener('input',()=>S.dirtyReel=true));
 let slotFor=null;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=e=>{if(e.target.classList.contains('x')){setPhoto(b.dataset.slot,null);return}slotFor=b.dataset.slot;$('#phIn').click()});
-$('#phIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!slotFor)return;try{const u=URL.createObjectURL(f),im=await loadImg(u);setPhoto(slotFor,workCanvas(autoLevel(im),1700),u)}catch(err){showP1('الصورة دي مش بتفتح، جرّب JPG أو PNG.')}};
-function setPhoto(slot,c,url){S[slot]=c;S.urls[slot]=url||null;S.dirty=true;S.dirtyReel=true;if(slot==='before'){S.teeth=null}S.AL=null;S.alt=0;S.adj={dx:0,dy:0,k:1,r:0};if(!S.shadeTouched)S.est={};
+$('#phIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!slotFor)return;try{const u=URL.createObjectURL(f),im=await loadImg(u);setPhoto(slotFor,im,u)}catch(err){showP1('الصورة دي مش بتفتح، جرّب JPG أو PNG.')}};
+// crop the smile first, then level the crop: the teeth set the range, so they never clip
+function setPhoto(slot,c,url){const sc=smileCrop(c);c=teethSafeLevel(sc.c);S.crops=S.crops||{};S.mouth=S.mouth||{};S.crops[slot]=sc.crop;S.mouth[slot]=sc.mouth;S[slot]=c;S.urls[slot]=url||null;S.dirty=true;S.dirtyReel=true;if(slot==='before'){S.teeth=null}S.AL=null;S.alt=0;S.adj={dx:0,dy:0,k:1,r:0};if(!S.shadeTouched)S.est={};
   const b=document.querySelector(`[data-slot="${slot}"]`);b.classList.toggle('has',!!c);b.querySelectorAll('img,.x').forEach(n=>n.remove());
   if(c){const i=document.createElement('img');i.src=url;i.alt='';b.prepend(i);const x=document.createElement('span');x.className='x';x.textContent='×';x.setAttribute('aria-label','شيل الصورة');b.append(x)}showP1('');updateNav()}
 function showP1(t){const m=$('#p1Msg');m.hidden=!t;m.textContent=t||''}
@@ -953,7 +1284,7 @@ $('#to').onchange=e=>{S.shadeTouched=true;S.to=e.target.value;if(shadeIdx(S.to)>
 function alMsg(t,k){const m=$('#alMsg');m.hidden=!t;m.textContent=t||'';m.className='msg'+(k?' '+k:'')}
 async function enterReview(){$('#adjCard').hidden=!S.after;$('#blendBox').hidden=!S.after&&S.mode==='ba';$('#blend').value=S.after?.5:0;
   if(S.dirty){busy=true;updateNav();$('#alSpin').hidden=false;await new Promise(r=>setTimeout(r,60));
-    try{S.teeth=findTeeth(S.before);
+    try{S.teeth=findTeeth(S.before,S.mouth&&S.mouth.before);
       if(S.after){S.AL=autoAlign(S.before,S.after,{split:false,maxRot:12,fast:true,cands:8});S.alt=0}
       S.dirty=false;S.dirtyReel=true}
     catch(e){alMsg('حصلت مشكلة في التحليل: '+(e.message||e),'err')}
