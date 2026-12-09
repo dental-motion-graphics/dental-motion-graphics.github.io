@@ -49,7 +49,7 @@ html.drs-locked #drs-gate{display:block}
   <h2 id="drs-t"></h2>
   <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
   <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
-  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i>شهرين ببلاش</i></button></div>
+  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i id="drs-save"></i></button></div>
   <div class="drs-lim" id="drs-lim" hidden></div>
   <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
   <div class="drs-warn">⚠️ الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده.
@@ -63,7 +63,7 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "all": [450, 4500]},LIMITS={"endo": 6};
+const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
 const egp=n=>n.toLocaleString('ar-EG')+' ج';
@@ -128,7 +128,7 @@ async function run(){
   $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 5';
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
     document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
-    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';
+    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';$('drs-save').textContent='وفّر '+egp(pr[0]*12-pr[1]);
     const what=scope==='all'?'كل الأدوات الـ 5 (Dental Reel Studios)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
     const lim=scope==='one'&&LIMITS[TOOL]?' · '+LIMITS[TOOL]+' فيديو في الشهر':'';
     const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+lim+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
@@ -359,7 +359,7 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font
     <p class="lead" style="color:#f1dc9c">⚠️ الاشتراك لجهاز واحد بس: الكود بيتعمل لرقم جهازك، ولو اتبعت لحد تاني مش هيشتغل عنده. اشترك من الجهاز اللي هتشتغل عليه.</p>
     <div class="steps">
       <div class="step"><b>1</b><h3>اختار الأدوات</h3><p>اللي محتاجها بس: تصميم الابتسامة، العصب، الحشو، الجير، أو التبييض.</p></div>
-      <div class="step"><b>2</b><h3>ادفع على واتساب</h3><p>شهري أو سنوي. السنوي بشهرين ببلاش.</p></div>
+      <div class="step"><b>2</b><h3>ادفع على واتساب</h3><p>شهري أو سنوي. السنوي أوفر من 12 شهر.</p></div>
       <div class="step"><b>3</b><h3>دوس على لينك التفعيل</h3><p>من نفس الجهاز اللي بعت منه. الكود باسمك، لجهازك بس، ولحد تاريخ معين.</p></div>
     </div>
     <div id="priceList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:18px 0 6px"></div>
