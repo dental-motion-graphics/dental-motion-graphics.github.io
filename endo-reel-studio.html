@@ -144,7 +144,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
         <label class="f">اسم السيلر<input id="sealer" type="text" dir="ltr"></label>
         <label class="f">الاسم على الفيديو (بعد Dr.)<input id="name" type="text" dir="ltr"></label>
       </div>
-      <p class="hint">الـ WL بيستخدم علشان يظبط مقاس الأدوات على الأشعة.</p>
+      <div class="prot"><span>نوع الفايلات (Rotary)</span><div class="row" id="pFiles"></div></div>
+      <p class="hint">الـ WL بيستخدم علشان يظبط مقاس الأدوات على الأشعة. نوع الفايلات بيغيّر شكلها ولونها في الفيديو (رسم توضيحي).</p>
     </div>
     <div class="card">
       <h2>بروتوكول الإريجيشن</h2>
@@ -282,24 +283,39 @@ function grooves(P,sTip,u0,u1,radFn,pitch,phase,alpha=.5,lean=.42){
 }
 function tipCap(P,sTip,r,c){const[x,y]=at(P,sTip);ctx.fillStyle=rgb(c);ctx.beginPath();ctx.arc(x,y,Math.max(1,r),0,7);ctx.fill()}
 
-/* rainbow NiTi rotary file */
+/* NiTi rotary file systems (illustrations, no brand). The user picks one in step 1; FILESYS holds the key. */
+const STEEL=[178,184,192];
+const FSYS={
+  rainbow:{label:'Rotary NiTi Files',ar:'ملوّنة (Rainbow)',
+    flute:m=>hsl2rgb(305-m*17.5,.72,.52),neck:m=>hsl2rgb(250-(m-16)*6,.62,.5),tip:hsl2rgb(305,.6,.45),hl:.62,shank:STEEL,stop:null},
+  blue:{label:'Heat-Treated Blue NiTi Files',ar:'زرقا (Heat-treated)',
+    flute:m=>hsl2rgb(224+Math.sin(m*.9)*4,.58,.36+m*.004),neck:m=>hsl2rgb(226,.52,.42),tip:hsl2rgb(226,.55,.3),hl:.7,shank:STEEL,stop:[150,190,240]},
+  gold:{label:'Gold Heat-Treated NiTi Files',ar:'دهبي (Gold)',
+    flute:m=>hsl2rgb(42+Math.sin(m*.8)*3,.62,.5),neck:m=>hsl2rgb(43,.6,.52),tip:hsl2rgb(40,.6,.38),hl:.78,shank:[214,174,82],stop:'iso'},
+  silver:{label:'Classic NiTi Files',ar:'فضي (NiTi عادي)',
+    flute:m=>[196,202,210],neck:m=>[186,192,200],tip:[150,156,164],hl:.8,shank:STEEL,stop:null},
+};
+let FILESYS='rainbow';
+const fsys=()=>FSYS[FILESYS]||FSYS.rainbow;
 function rotary(P,sTip,size,spin,opt={}){
+  const Y=FSYS[opt.sys]||fsys();
   const tip=size/100,tp=opt.taper??.06,R=rotR(tip,tp),F=16*PXMM,NECK=25*PXMM,COL=NECK+1.4*PXMM,SH=COL+(opt.shank??5)*PXMM;
-  const shaftR=u=>1.175*PXMM, colR=u=>1.62*PXMM;
-  // shank (steel)
-  ribbon(P,sTip,COL,SH,shaftR,u=>{const ring=u>COL+1.2*PXMM&&u<COL+2.0*PXMM;return{c:ring?ISOC(size):[178,184,192],h:.34,hl:.7}},4);
-  // collar
-  ribbon(P,sTip,NECK,COL,colR,u=>({c:ISOC(size),h:.32,hl:.45}),3);
-  // neck: anodised violet-blue with white depth bands
-  ribbon(P,sTip,F,NECK,R,u=>{const m=mm(u);const band=[18,19,20,22].some(b=>Math.abs(m-b)<.28);return{c:band?[236,236,240]:hsl2rgb(250-(m-16)*6,.62,.5),h:.34,hl:.55}},3);
+  const shaftR=u=>1.175*PXMM, colR=u=>1.62*PXMM, stopR=u=>2.1*PXMM;
+  // shank, with the ISO size ring
+  ribbon(P,sTip,COL,SH,shaftR,u=>{const ring=u>COL+1.2*PXMM&&u<COL+2.0*PXMM;return{c:ring?ISOC(size):Y.shank,h:.34,hl:.7}},4);
+  // collar (or a silicone stopper ring, as on the blue and gold systems)
+  if(Y.stop)ribbon(P,sTip,NECK-.2*PXMM,COL,stopR,u=>({c:Y.stop==='iso'?ISOC(size):Y.stop,h:.3,hl:.4}),3);
+  else ribbon(P,sTip,NECK,COL,colR,u=>({c:ISOC(size),h:.32,hl:.45}),3);
+  // neck with white depth bands
+  ribbon(P,sTip,F,NECK,R,u=>{const m=mm(u);const band=[18,19,20,22].some(b=>Math.abs(m-b)<.28);return{c:band?[236,236,240]:Y.neck(m),h:.34,hl:.55}},3);
   // flutes
   const pitch=u=>.95*PXMM+u*.05;
   ribbon(P,sTip,0,F,u=>{const r=R(u),ph=u/pitch(u)+spin;return r*(.8+.2*Math.abs(Math.cos(Math.PI*ph)))},u=>{
-    const m=mm(u),ph=u/pitch(u)+spin;const hue=305-m*17.5;
-    return{c:hsl2rgb(hue,.72,.52),h:.5+.3*Math.sin(Math.PI*2*ph),hl:.62};
+    const m=mm(u),ph=u/pitch(u)+spin;
+    return{c:Y.flute(m),h:.5+.3*Math.sin(Math.PI*2*ph),hl:Y.hl};
   },2.5);
   grooves(P,sTip,PXMM*.3,F,R,.95*PXMM,spin,.55,.5);
-  tipCap(P,sTip,R(2)*.9,hsl2rgb(305,.6,.45));
+  tipCap(P,sTip,R(2)*.9,Y.tip);
   return{collarS:sTip-COL,shankTopS:sTip-SH};
 }
 /* stainless K-file */
@@ -425,9 +441,14 @@ function drawCardTool(k,t,a,b,e){
   if(k==='c10'){ctx.save();ctx.translate(540,330+dy+fl);ctx.scale(.362,.362);const L=linePath(0,0,40*PXMM);
     // tip at bottom: sTip=len, path goes downward
     kfile(L,36.4*PXMM,10,(t-a)*.8,{stop:(36.4-12.5)*PXMM-0});ctx.restore();}
-  if(k==='cRot'){const keys=['os','f15','f20','f25','f30','f35'];const lab=['','15','20','25','30','35'];
-    keys.forEach((kk,i)=>{const ei=eout(seg(t,a+.1+i*.09,a+.7+i*.09));const x=540+(i-2.5)*150;const img=IM[kk];const h=800;
-      ctx.save();ctx.globalAlpha*=ei;drawImg(img,x,980+(1-ei)*-160+Math.sin((t-a)*2+i)*5,h);ctx.restore();
+  if(k==='cRot'){const keys=['os','f15','f20','f25','f30','f35'];const lab=['','15','20','25','30','35'];const vec=FILESYS!=='rainbow';
+    keys.forEach((kk,i)=>{const ei=eout(seg(t,a+.1+i*.09,a+.7+i*.09));const x=540+(i-2.5)*150;const y=980+(1-ei)*-160+Math.sin((t-a)*2+i)*5;
+      ctx.save();ctx.globalAlpha*=ei;
+      if(vec){// shank at the top, tip at the bottom, about the height of the photo files
+        const size=i?+lab[i]:25,tp=i?.06:.08,sh=i?5:3.5,len=25+1.4+sh+.3,sc=800/(32*PXMM);ctx.translate(x,y-400);ctx.scale(sc*1.55,sc);ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=24/sc;
+        const L=linePath(0,0,34*PXMM);rotary(L,len*PXMM,size,(t-a)*.5+i*.2,{taper:tp,shank:sh})}
+      else drawImg(IM[kk],x,y,800);
+      ctx.restore();
       if(lab[i])txt(lab[i],x,540,40,WHT,t,a+.5+i*.08,b-.02,{wipe:.3});});}
   if(k==='cNd')drawImg(IM.needle,540,960+dy+fl,980);
   if(k==='cSl')drawImg(IM.sealer,540,980+dy+fl,1000);
@@ -479,7 +500,7 @@ const plen=pts=>{let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pt
 /* ---------- prepare a case ---------- */
 const FULLNAME={P:'Palatal',B:'Buccal',L:'Lingual',D:'Distal',M:'Mesial',MB:'MB',ML:'ML',DB:'DB',DL:'DL',MB2:'MB2'};
 function prepareCase(c){
-  C=c;GP_SIZE=c.size;GP_TAPER=c.taper;
+  C=c;FILESYS=FSYS[c.fileSys]?c.fileSys:'rainbow';GP_SIZE=c.size;GP_TAPER=c.taper;
   const c0=c.canals[0].pts;
   const L0=Math.hypot(c0[0][0]-c.occ[0],c0[0][1]-c.occ[1])+plen(c0);
   const pxImg=L0/(c.wl+1);WS=PXMM/pxImg;
@@ -570,7 +591,7 @@ function buildTimeline(){
   FLUIDS.forEach(f=>{if(f.cap)CAPS.push([f.a+.2,f.b-.1,f.cap])});
   if(S.act)CAPS.push([S.act[0]+.2,S.act[1]-.1,(C.act==='Sonic'?'Sonic Activation':'Ultrasonic Activation')]);
   if(S.pp)CAPS.push([S.pp[0]+.2,S.pp[1]-.1,'Drying  ·  Paper Points']);
-  CARDS=[{k:'c10',label:'K-File  # 10',cap:'Patency & Negotiation'},{k:'cRot',label:'Rotary NiTi Files',cap:'Shaping up to '+C.size+' / .'+String(Math.round(C.taper*100)).padStart(2,'0')},
+  CARDS=[{k:'c10',label:'K-File  # 10',cap:'Patency & Negotiation'},{k:'cRot',label:fsys().label,cap:'Shaping up to '+C.size+' / .'+String(Math.round(C.taper*100)).padStart(2,'0')},
     {k:'cNd',label:'Side-Vented Needle',cap:'Irrigation'},{k:'cSl',label:C.sealer||'Sealer',cap:C.sealerCap||'Root Canal Sealer'},{k:'cGP',label:'Gutta-Percha  '+C.size+' / .'+String(Math.round(C.taper*100)).padStart(2,'0'),cap:'Master Cone'}];
   // camera cuts
   CUTS=[KF[0].tOut];
@@ -986,7 +1007,7 @@ const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(
 const SLOTS=[{k:'pre',name:'Pre-op',req:true},{k:'wl',name:'W-L'},{k:'mc',name:'Master Cone'},{k:'ob',name:'Obturation'},{k:'fin',name:'Final'}];
 const FINALS=[['20/.06',20,.06],['25/.04',25,.04],['25/.06',25,.06],['30/.04',30,.04],['30/.06',30,.06],['35/.04',35,.04],['40/.04',40,.04]];
 const store={get(k,d){try{const v=localStorage.getItem('ers_'+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('ers_'+k,v)}catch(e){}}};
-const ST={arch:'Lower',num:5,n:1,labels:[''],finalIdx:2,wl:22,sealer:store.get('sealer','CeraSeal'),name:store.get('name',''),
+const ST={arch:'Lower',num:5,n:1,labels:[''],finalIdx:2,wl:22,sealer:store.get('sealer','CeraSeal'),fileSys:store.get('fileSys','rainbow'),name:store.get('name',''),
   xr:{},rev:true,me:null,naocl:store.get('naocl','2.5%'),edta:store.get('edta','1')==='1',act:store.get('act',''),rinse:store.get('rinse','naocl'),pp:store.get('pp','1')==='1',occ:null,canals:[[]],active:'occ',sample:true};
 let step=1;
 
@@ -1028,6 +1049,7 @@ function renderStep1(){
   if(ST.n>1)ST.labels.forEach((lab,i)=>{const w=document.createElement('label');w.className='f';w.textContent='قناة '+(i+1);const inp=document.createElement('input');inp.type='text';inp.id='lab'+i;inp.value=lab;inp.maxLength=4;inp.oninput=()=>{ST.labels[i]=inp.value.trim();dirty();renderItems()};w.appendChild(inp);L.appendChild(w)});
   const sel=$('#final');if(!sel.options.length)FINALS.forEach(([t],i)=>{const o=document.createElement('option');o.value=i;o.textContent=t;sel.appendChild(o)});sel.value=ST.finalIdx;
   $('#naocl').value=ST.naocl;
+  chipRow($('#pFiles'),Object.entries(FSYS).map(([k,v])=>[k,v.ar]),ST.fileSys,v=>{ST.fileSys=v;store.set('fileSys',v);dirty();renderStep1()});
   chipRow($('#pEdta'),[[true,'On'],[false,'Off']],ST.edta,v=>{ST.edta=v;store.set('edta',v?'1':'0');dirty();renderStep1()});
   chipRow($('#pAct'),[['','None'],['Ultrasonic','Ultrasonic'],['Sonic','Sonic']],ST.act,v=>{ST.act=v;store.set('act',v);dirty();renderStep1()});
   chipRow($('#pRinse'),[['','None'],['naocl','NaOCl'],['saline','Saline'],['chx','CHX 2%']],ST.rinse,v=>{ST.rinse=v;store.set('rinse',v);dirty();renderStep1()});
@@ -1149,7 +1171,7 @@ function buildCase(){
   IM.pre=pre;
   prepareCase({pre,occ:ST.occ,canals:ST.canals.map((pts,i)=>({label:ST.n>1?ST.labels[i]:'',pts})),wl:ST.wl,size:F[1],taper:F[2],tooth:ST.arch+' '+ST.num,
     sealer:ST.sealer||'Sealer',sealerCap:/cera|bio|total|well/i.test(ST.sealer)?'Bioceramic Sealer':'Root Canal Sealer',name:(ST.name||'').replace(/^dr\.?\s*/i,'').trim(),me:ST.me,
-    naocl:ST.naocl,edta:ST.edta,act:ST.act,rinse:ST.rinse,pp:ST.pp,
+    fileSys:ST.fileSys,naocl:ST.naocl,edta:ST.edta,act:ST.act,rinse:ST.rinse,pp:ST.pp,
     finalImg:last?last.out:null,board:board.length>1?board:[]});
   $('#scrub').max=DUR.toFixed(2);built=true;
 }
