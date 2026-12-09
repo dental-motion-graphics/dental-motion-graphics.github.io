@@ -15,10 +15,19 @@ html.drs-locked #drs-gate{display:block}
 #drs-gate .drs-en{font:italic 600 22px "Cormorant Garamond",serif;color:#f1dc9c;direction:ltr}
 #drs-gate p{color:#8d97a2;margin:8px 0 0}
 #drs-gate .drs-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
-#drs-gate .drs-plan{background:#0f1418;border:1px solid #1f272e;border-radius:16px;padding:14px 10px}
+#drs-gate .drs-plan{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:#0f1418;border:2px solid #1f272e;border-radius:16px;padding:14px 10px;position:relative}
+#drs-gate .drs-plan[aria-pressed="true"]{border-color:#d9b45a;background:#1a1810}
+#drs-gate .drs-plan[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;left:10px;color:#d9b45a;font-weight:700}
+#drs-gate .drs-plan:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#drs-gate .drs-scope{display:flex;gap:8px;justify-content:center;margin:20px 0 0;flex-wrap:wrap}
+#drs-gate .drs-scope button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid #2a343c;font-size:14px;color:#c9cfd4}
+#drs-gate .drs-scope button[aria-pressed="true"]{background:#d9b45a;color:#16130b;border-color:#d9b45a;font-weight:700}
+#drs-gate .drs-scope button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#drs-gate .drs-plan span b{display:inline;font-size:22px;color:#e8ebee}
+#drs-gate .drs-plans{margin-top:12px!important}
+#drs-gate .drs-plan i{display:block;font-style:normal;color:#d9b45a;font-size:12px;margin-top:2px}
 #drs-gate .drs-plan b{display:block;font-size:18px}
 #drs-gate .drs-plan span{color:#8d97a2;font-size:14px}
-#drs-gate .drs-plan.drs-best{border-color:#d9b45a}
 #drs-gate .drs-btn{box-sizing:border-box;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:16px;border-radius:14px;border:0;background:#d9b45a;color:#16130b;font:700 16px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;cursor:pointer;width:100%}
 #drs-gate .drs-btn.drs-alt{background:#141b20;color:#e8ebee;border:1px solid #2a343c}
 #drs-gate .drs-or{margin:22px 0 6px;color:#8d97a2;font-size:14px}
@@ -38,7 +47,8 @@ html.drs-locked #drs-gate{display:block}
   <div class="drs-en" id="drs-en"></div>
   <h2 id="drs-t"></h2>
   <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
-  <div class="drs-plans"><div class="drs-plan"><b>شهري</b><span>السعر على واتساب</span></div><div class="drs-plan drs-best"><b>سنوي</b><span>أوفر من الشهري</span></div></div>
+  <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
+  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i>شهرين ببلاش</i></button></div>
   <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
   <div class="drs-warn">⚠️ الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده.
     اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</div>
@@ -51,7 +61,8 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='smile',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes';
+const TOOL='smile',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [200, 2000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "all": [450, 4500]};
+const egp=n=>n.toLocaleString('ar-EG')+' ج';
 const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 // this device's id (random, made once, kept for every page of the site); a code works only on the device it names
@@ -74,7 +85,7 @@ const NOTDEV='الكود ده مش للجهاز ده. كل اشتراك بيشت
 async function add(code){const p=await check(code);if(!p)return{err:'الكود ده مش صحيح. اتأكد إنك نسخته كامل.'};
   if(p.d!==DEV)return{err:NOTDEV};
   const a=load().filter(c=>c!==p.code);a.push(p.code);save(a);return{p}}
-window.DRS={valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA,device:DEV};
+window.DRS={valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA,device:DEV,prices:PRICES,egp};
 function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep';document.body.appendChild(b)}
   const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent='✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e);b.classList.toggle('warn',left<=5);b.title='الكود: '+p.i;
   b.onclick=()=>b.remove()}
@@ -89,8 +100,17 @@ async function run(){
   $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent='اتنسخ ✓'};
   if(linkErr){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=linkErr}
   const expired=L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
-  const buy=$('drs-buy');const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+ar+' ('+en+')\nرقم جهازي: '+DEV;
-  if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=expired?'جدّد على واتساب':'اشترك على واتساب'}else{buy.removeAttribute('href');buy.textContent='للاشتراك كلّم د. عبدالله السيد';buy.classList.add('drs-alt')}
+  const buy=$('drs-buy');let plan='y',scope='one';
+  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 5';
+  const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
+    document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
+    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';
+    const what=scope==='all'?'كل الأدوات الـ 5 (Dental Reel Studios)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
+    const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
+    if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب'}
+    else{buy.removeAttribute('href');buy.textContent='للاشتراك كلّم د. عبدالله السيد';buy.classList.add('drs-alt')}};
+  document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.onclick=()=>{plan=b.dataset.plan;upd()});
+  document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;upd()});upd();
   const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent='بيتأكد…';const r=await add($('drs-code').value);
     if(r.err){m.className='drs-msg drs-bad';m.textContent=r.err;return}
     if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent='الكود ده صحيح بس مش للأداة دي.';return}
