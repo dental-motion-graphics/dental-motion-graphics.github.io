@@ -788,6 +788,7 @@ const SND=(()=>{
         case 'step':case 'fnext':case 'visit':c.push({t:a+.35,k:'pop',p:900+i*15,v:.45});break;
         case 'outline':case 'map':case 'curve':case 'plan':case 'wire':case 'ana':c.push({t:a+.4,k:'swish',d:Math.min(1.6,d*.6),v:.5});break;
         case 'compare':case 'fcompare':case 'rev':case 'reveal':case 'cmp':case 'after':case 'result':case 'fin':case 'post':c.push({t:a+.5,k:'chime',v:.6});break;
+        case 'teeth':for(let k=0;k<8;k++)c.push({t:a+.5+k*.2,k:'pop',p:700+k*60,v:.35});c.push({t:a+.3,k:'swish',d:1.6,v:.5});break;
         case 'journey':case 'grid':case 'board':case 'kit':case 'lapse':for(let k=0;k<4;k++)c.push({t:a+.3+k*.18,k:'pop',p:800+k*90,v:.35});break;
         case 'end':c.push({t:a,k:'hit'},{t:a+.12,k:'chime',p:1568,v:.75});break}});
     return c}
@@ -1556,7 +1557,7 @@ async function exportVideo0(opts,onProgress,signal){
 }
 
 {const _r=render;render=function(){const o=_r.apply(this,arguments);themeOverlay();wmOverlay();trialMark();return o}}
-/* Simple / Professional mode, shared by every tool (Dr. Abdullah, 11 Dec 2026).
+/* Simple / Professional mode, shared by every tool (11 Dec 2026).
    Simple = the quick path with few settings. Professional = every option. Anything with class "pro" shows only in Professional.
    The choice is saved in localStorage (drs-mode) for all tools; a change fires the 'drs-mode' event. The switch mounts in
    #modePick, or at the top of the first <section>. */
@@ -1725,6 +1726,7 @@ const I18N={
  "(لو محتاج)": "(if needed)",
  "(من 2 لـ 8 صور، بالترتيب)": "(2 to 8 photos, in order)",
  "(نقطتين على الأقل)": "(at least two points)",
+ "+ سنة": "+ tooth",
  "+ ضيف أداة تانية": "+ Add another instrument",
  "+ ضيف خطوة": "+ Add step",
  "4:5 بوست": "4:5 post",
@@ -1812,6 +1814,8 @@ const I18N={
  "احفظ الفيديو": "Save video",
  "احفظ الفيديو على الجهاز": "Save video to device",
  "احفظ تقرير المعمل (PNG)": "Save lab report (PNG)",
+ "اختار السنان 🦷": "Pick the teeth 🦷",
+ "اختار تلقائي": "Pick automatically",
  "اختار صورة الابتسامة": "Choose the smile photo",
  "اختيارات العلاج": "Treatment options",
  "اختياري": "Optional",
@@ -1939,8 +1943,10 @@ const I18N={
  "الزرعة": "Implant",
  "الزوم": "Zoom",
  "السطر الصغير اللي فوق": "Small line above",
+ "السنان اللي اتعملت": "Treated teeth",
  "السنة": "Tooth",
  "السنة / المنطقة (اختياري)": "Tooth / area (optional)",
+ "السيستم قسّم السنان واختار اللي اتغيرت لوحده. دوس على أي سنة علشان تختارها أو تشيلها، أو اسحب صباعك على كذا سنة مرة واحدة.": "The system split the teeth and picked the ones that changed. Tap a tooth to add or remove it, or drag your finger across several at once.",
  "الشفة بتغطي حافة اللثة (low/medium smile line).": "The lip covers the gingival margin (low/medium smile line).",
  "الشهر": "Month",
  "الشهور بتتوزع على الصور لوحدها. تقدر تعدّل شهر كل صورة في الوضع الاحترافي.": "Months are spread over the photos automatically. You can edit each photo's month in Professional mode.",
@@ -1971,6 +1977,8 @@ const I18N={
  "الـ Working length للقناة 1 (mm)": "Working length of canal 1 (mm)",
  "الـ cavity": "the cavity",
  "الـ lateral ظاهر": "Lateral visible",
+ "الفك السفلي": "Lower arch",
+ "الفك العلوي": "Upper arch",
  "الفيديو": "Video",
  "الفيديو جاهز (": "Video ready (",
  "الفيديو من غير صوت — ضيف المزيكا من إنستجرام أو تيك توك. الأدوات رسوم توضيحية، والصور هي اللي حقيقية.": "The video has no sound: add music in Instagram or TikTok. Instruments are illustrations; the photos are real.",
@@ -2089,6 +2097,7 @@ const I18N={
  "تفاصيل الحشو": "Filling details",
  "تقدر تسحب أي نقطة لو محتاجة تتظبط، أو كمّل على حدود الشفايف.": "You can drag any point that needs adjusting, or continue to the lip outline.",
  "تقرير المعمل": "Lab report",
+ "تقسيم السنان مش مظبوط؟": "Teeth split wrong?",
  "تقويم · شهر بشهر": "Ortho · month by month",
  "تكبير": "Zoom in",
  "تكبير +": "Zoom in +",
@@ -2124,6 +2133,7 @@ const I18N={
  "حشو Class": "Class filling",
  "حشو Inlay": "Inlay",
  "حشو Onlay": "Onlay",
+ "حشو عصب فشل · Failed RCT": "Failed root canal",
  "حشو وتركيبات مرحلة بمرحلة": "Fillings and crowns, stage by stage",
  "حشو، كراون، فينير، Inlay، Onlay أو بريدج: ارفع صور الحالة بالترتيب (قبل، التحضير، المؤقت، النهائي…). الموقع بيظبطهم كلهم على نفس السنة، ويحدد مكان الشغل لوحده، ويطلّع ريل فيه كل مرحلة بالأداة بتاعتها.": "Filling, crown, veneer, inlay, onlay or bridge: upload the case photos in order (before, prep, temporary, final…). The site aligns them all on the same tooth, finds the treated area by itself, and makes a reel with each stage and its own instrument.",
  "حصلت مشكلة في الاتصال. جرب تاني.": "Connection problem. Try again.",
@@ -2147,6 +2157,7 @@ const I18N={
  "دايرة برتقاني. اسحب أي نقطة لمكانها، أو اختار اسمها من تحت والمس مكانها.": "an orange circle. Drag any point into place, or choose its name below and tap its place.",
  "دهبي": "Gold",
  "دهبي (Gold)": "Gold",
+ "دوس على أي سنة علشان تشيلها من التبييض أو تزوّدها (مثلاً سنة عليها كراون).": "Tap a tooth to remove it from the whitening or add it back (e.g. a tooth with a crown).",
  "راجع": "Review",
  "راجع النقاط": "Review the points",
  "راجع النقط بسرعة. اسحب أي نقطة لمكانها، أو اختار اسمها من تحت والمس مكانها.": "Review the points quickly. Drag any point into place, or choose its name below and tap its place.",
@@ -2186,9 +2197,14 @@ const I18N={
  "زوّد ✎": "Add ✎",
  "زي الصورة": "As in the photo",
  "زي ما هي في ظل": "As is, in shadow",
+ "سبب التعويض": "Reason for the implant",
  "سريع وأوتوماتيك": "Quick and automatic",
  "سطر تحت العنوان (اختياري)": "Line under the title (optional)",
  "سماوي": "Sky blue",
+ "سنان": "teeth",
+ "سنة": "tooth",
+ "سنة مكسورة · Fractured tooth": "Fractured tooth",
+ "سنة ناقصة · Missing tooth": "Missing tooth",
  "سيبهم فاضيين علشان يتكتبوا لوحدهم. ممكن تكتب مثلاً \"Retreatment\" أو \"#36\" أو \"Lower Left 6\".": "Leave them empty to fill in automatically. You can type e.g. \"Retreatment\", \"#36\" or \"Lower Left 6\".",
  "سيراميك": "Ceramic",
  "سينمائي": "Cinematic",
@@ -2296,6 +2312,8 @@ const I18N={
  "قبل وبعد (أي علاج)": "Before & after (any treatment)",
  "قبل وبعد جنب بعض": "Before and after side by side",
  "قبل ↔ بعد": "Before ↔ after",
+ "قسّم أدق": "Split finer",
+ "قسّم أقل": "Split coarser",
  "قمة الـ cusp": "Cusp tip",
  "قناة": "Canal",
  "قوس الابتسامة": "Smile arc",
@@ -2303,6 +2321,7 @@ const I18N={
  "كبير": "Large",
  "كراون": "Crown",
  "كل الاختيارات والتعديلات": "All options and adjustments",
+ "كل السنان": "All teeth",
  "كل النقاط اتحددت ✓": "All points placed ✓",
  "كل خطوة بتظهر على الأشعة بلون السائل بتاعها، والـ paper points بتنشف كل قناة لوحدها قبل السيلر.": "Each step appears on the radiograph in its fluid's colour, and paper points dry each canal on its own before the sealer.",
  "كلام العلامة المائية": "Watermark text",
@@ -2391,6 +2410,7 @@ const I18N={
  "مقدرتش أعمل الصورة.": "Couldn't create the image.",
  "مقدرتش أفتح الصورة دي. جرب JPG أو PNG.": "Couldn't open this image. Try JPG or PNG.",
  "مقدرتش أفتح الصورة دي. جرّب JPG أو PNG.": "Couldn't open this image. Try JPG or PNG.",
+ "مقدرتش أقسّم السنان في الصورة دي. استخدم \"زوّد ✎\" وارسم.": "Couldn't split the teeth in this photo. Use \"Add ✎\" and draw.",
  "مقدرتش ألاقي الأسنان كويس، فاستخدمت نص الصورة. جرّب صورة أقرب للابتسامة.": "Couldn't find the teeth clearly, so the middle of the photo was used. Try a photo closer to the smile.",
  "مقدرتش ألاقي الابتسامة تلقائياً": "Couldn't find the smile automatically",
  "مقدرتش ألاقي الابتسامة تلقائياً. اتأكد إن الصورة أمامية والأسنان العلوية باينة، أو لف الصورة. تقدر تكمل وتحدد النقاط يدوي.": "Couldn't find the smile automatically. Make sure the photo is frontal and the upper teeth are visible, or rotate the photo. You can continue and place the points by hand.",
@@ -2423,6 +2443,7 @@ const I18N={
  "منطبق": "Aligned",
  "ميلان الحافة القاطعة": "Incisal plane tilt",
  "ميلان خط الحدقتين في الصورة": "Interpupillary line tilt in the photo",
+ "مينفعش تتعالج · Non-restorable": "Non-restorable tooth",
  "ناحية شمال المريض": "toward the patient's left",
  "ناحية يمين المريض": "toward the patient's right",
  "ناعمة": "Soft",
@@ -2447,10 +2468,12 @@ const I18N={
  "والكاميرا في مستوى الفم، والوش مش مايل.": "and the camera at mouth level, with the face not tilted.",
  "وسط": "Medium",
  "وصف اختياري (Bonding، Debond…)": "Optional note (Bonding, Debond…)",
+ "ولا سنة": "None",
  "يمين": "Right",
  "↺ لف": "↺ Rotate",
  "↻ لف": "↻ Rotate",
  "⇋ اعكس (صور المراية)": "⇋ Mirror (mirror photos)",
+ "− سنة": "− tooth",
  "⏹ وقّف الصوت": "⏹ Stop the sound",
  "⚡ بسيط": "⚡ Simple",
  "✓ اتحددت الابتسامة والنقاط تلقائياً. دوس «صمّم الابتسامة».": "✓ Smile and points detected automatically. Tap «Design the smile».",
