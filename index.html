@@ -223,7 +223,7 @@ html.lang-en .L-ar,html.lang-ar .L-en{display:none!important}
 .dsnav{--nb:#07090c;--nl:#1d232a;--ni:#e8ebee;--nm:#9aa4ae;--nh:#141a20;--ng:#d9b45a;--ngt:#f1dc9c;position:relative;z-index:40;background:var(--nb);border-bottom:1px solid var(--nl);font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ni);transition:background .4s}
 html.lang-ar .dsnav{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
 body:has(.hero) .dsnav{position:sticky;top:0;background:color-mix(in srgb,var(--nb) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;--nm:#5c656e;--nh:#f0ebe2;--ng:#b98f2d;--ngt:#8a6a1d}
+html.theme-light .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;--nm:#5c656e;--nh:#f0ebe2;--ng:#b98f2d;--ngt:#8a6a1d}
 .dsnav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .dsnav .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ngt);flex:none;font:italic 600 22px "Cormorant Garamond",serif;white-space:nowrap;direction:ltr}
 .dsnav .home svg{width:26px;height:26px}
@@ -233,9 +233,9 @@ html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;-
 .dsnav .links a:hover{color:var(--ni);background:var(--nh)}
 .dsnav .links a[aria-current=page]{color:#16130b;background:var(--ng);font-weight:600}
 .dsnav .ctl{display:flex;gap:6px;flex:none;align-items:center}
-.dsnav .seg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--nl);background:var(--nh)}
-.dsnav .seg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;font:700 12px Inter,sans-serif;letter-spacing:.06em;color:var(--nm);transition:all .2s}
-.dsnav .seg button[aria-pressed=true]{background:var(--ng);color:#16130b}
+.dsnav .dsseg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--nl);background:var(--nh)}
+.dsnav .dsseg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;font:700 12px Inter,sans-serif;letter-spacing:.06em;color:var(--nm);transition:all .2s}
+.dsnav .dsseg button[aria-pressed=true]{background:var(--ng);color:#16130b}
 .dsnav .dn{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--nl);background:var(--nh);font-size:16px;position:relative}
 .dsnav .dn small{position:absolute;bottom:-3px;inset-inline-end:-4px;font:700 8px Inter,sans-serif;background:var(--ng);color:#16130b;border-radius:6px;padding:1px 3px}
 .dsnav a:focus-visible,.dsnav button:focus-visible{outline:2px solid var(--ng);outline-offset:2px}
@@ -255,7 +255,7 @@ html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;-
     <a href="case-doc-studio.html" ><span class="L-en">Case Posts</span><span class="L-ar">التوثيق</span></a>
   </div>
   <div class="ctl">
-    <div class="seg" role="group" aria-label="Language / اللغة"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ar" lang="ar">ع</button></div>
+    <div class="dsseg" role="group" aria-label="Language / اللغة"><button type="button" data-sitelang="en" lang="en">EN</button><button type="button" data-sitelang="ar" lang="ar">ع</button></div>
     <button type="button" class="dn" id="dsDn"></button>
   </div>
 </div></nav>
@@ -263,9 +263,9 @@ html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;-
 (()=>{const h=document.documentElement,set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const L=()=>h.classList.contains('lang-ar')?'ar':'en';
   const dirs=()=>{const d=L()==='ar'?'rtl':'ltr';document.querySelectorAll('[data-dir]').forEach(e=>e.dir=d);h.lang=L()};
-  const segs=()=>document.querySelectorAll('.dsnav [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===L())));
-  document.querySelectorAll('.dsnav [data-lang]').forEach(b=>b.onclick=()=>{if(b.dataset.lang===L())return;h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+b.dataset.lang);
-    set('drs-lang',b.dataset.lang);dirs();segs();document.dispatchEvent(new CustomEvent('drs-lang',{detail:b.dataset.lang}))});
+  const segs=()=>document.querySelectorAll('.dsnav [data-sitelang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sitelang===L())));
+  document.querySelectorAll('.dsnav [data-sitelang]').forEach(b=>b.onclick=()=>{if(b.dataset.sitelang===L())return;h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+b.dataset.sitelang);
+    set('drs-lang',b.dataset.sitelang);dirs();segs();document.dispatchEvent(new CustomEvent('drs-lang',{detail:b.dataset.sitelang}))});
   const dn=document.getElementById('dsDn'),MODES=['auto','light','dark'];
   const apply=()=>{const m=get('drs-daynight')||'auto',hr=new Date().getHours(),light=m==='light'||(m==='auto'&&hr>=6&&hr<18);
     h.classList.toggle('theme-light',light);h.classList.toggle('theme-dark',!light);
