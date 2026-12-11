@@ -49,6 +49,7 @@ html.drs-locked #drs-gate{display:block}
   <h2 id="drs-t"></h2>
   <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
   <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
+  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 عرض لفترة محدودة</b> · الحق قبل ما الأسعار تتغير</div>
   <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i id="drs-save"></i></button></div>
   <div class="drs-lim" id="drs-lim" hidden></div>
   <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
@@ -63,7 +64,7 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='cavity',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
+const TOOL='cavity',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 4};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
 const egp=n=>n.toLocaleString('ar-EG')+' ج';
@@ -323,6 +324,8 @@ progress{width:100%;height:10px;accent-color:var(--teal)}
 .stchips button{all:unset;cursor:pointer;padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
 .stchips button[aria-pressed="true"]{background:var(--teal);color:#062227;border-color:var(--teal)}
 .stchips button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cemsteps{display:grid;gap:6px}.cemrow{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:6px;border:1px solid rgba(255,255,255,.08);border-radius:12px}.cemrow .prod{grid-column:2}
+.cemrow input[type=text]{min-width:0}
 </style>
 <div class="wrap" dir="rtl">
   <header>
@@ -374,6 +377,16 @@ progress{width:100%;height:10px;accent-color:var(--teal)}
         <div class="row"><img id="matThumb" alt="" hidden style="width:56px;height:56px;object-fit:contain;border-radius:8px;background:#fff"><button class="btn small" id="matUp">صورة علبة الخامة (اختياري)</button><button class="btn small" id="matRm" hidden>شيلها</button></div>
         <div class="row"><span class="hint">لغة الكتابة:</span><button class="chip" data-lang="en" aria-pressed="true">English</button><button class="chip" data-lang="ar" aria-pressed="false">عربي</button></div>
         <label class="toggle"><input type="checkbox" id="cont"> اكتب "To be continued" في الآخر</label>
+      </div>
+      <div class="card" id="cemCard" hidden>
+        <h2>التثبيت (Cementation)</h2>
+        <div class="row"><span class="hint">مشهد خطوات التثبيت:</span><button class="chip" data-cem="1" aria-pressed="true">On</button><button class="chip" data-cem="0" aria-pressed="false">Off</button></div>
+        <span class="hint">الخامة:</span><div class="row" id="cemMat"></div>
+        <span class="hint">نوع السمنت:</span><div class="row" id="cemType"></div>
+        <p class="hint">الخطوات بتتكتب لوحدها حسب الخامة ونوع السمنت. في "احترافي" تقدر تعدّل كل خطوة وتكتب اسم المنتج اللي استخدمته.</p>
+        <div class="pro cemsteps" id="cemSteps"></div>
+        <div class="pro row"><button class="btn small" id="cemAdd">+ ضيف خطوة</button><button class="btn small" id="cemReset">رجّع الخطوات الأوتوماتيك</button></div>
+        <datalist id="dlCem"><option>Variolink Esthetic</option><option>RelyX Ultimate</option><option>RelyX U200</option><option>Panavia V5</option><option>Panavia SA Cement Universal</option><option>Maxcem Elite</option><option>NX3 Nexus</option><option>G-CEM ONE</option><option>SpeedCEM Plus</option><option>Calibra Ceram</option><option>Fuji PLUS</option><option>RelyX Luting Plus</option><option>Ketac Cem</option><option>IPS Ceramic Etching Gel</option><option>Monobond Plus</option><option>Z-Prime Plus</option><option>Scotchbond Universal</option><option>Adhese Universal</option><option>Optibond FL</option><option>Clearfil SE Bond</option></datalist>
       </div>
       <div class="card">
         <h2>كليبات من العيادة <span class="hint">(اختياري)</span></h2>
@@ -1046,8 +1059,8 @@ const STAGE={
   bridge:{en:'Bridge cementation',ar:'تركيب البريدج',short:{en:'Bridge',ar:'بريدج'},seat:true,cure:true,fin:true},
   other:{en:'Next step',ar:'الخطوة التالية',short:{en:'Step',ar:'خطوة'}}};
 const isPrepT=t=>STAGE[t]&&STAGE[t].tool==='bur',isFill=()=>!R||!R.treat||R.treat==='filling';
-const TX={en:{case:'Restorative case',dx:'Diagnosis',outline:'Cavity outline',margin:'Preparation margins',seat:'Seating',visit:'Next visit',journey:'The journey',before:'Before',after:'After',thanks:'Thank You',cont:'To be continued',disc:'Real patient · results vary',caries:'Caries detected'},
-  ar:{case:'حالة حشو',dx:'التشخيص',outline:'حدود الحفرة',margin:'حدود التحضير',seat:'تركيب',visit:'الزيارة التالية',journey:'رحلة الحالة',before:'قبل',after:'بعد',thanks:'شكراً',cont:'يتبع…',disc:'حالة حقيقية · النتائج بتختلف',caries:'تسوس'}};
+const TX={en:{case:'Restorative case',dx:'Diagnosis',outline:'Cavity outline',margin:'Preparation margins',seat:'Seating',visit:'Next visit',journey:'The journey',before:'Before',after:'After',thanks:'Thank You',cont:'To be continued',disc:'Real patient · results vary',caries:'Caries detected',cem:'Cementation protocol'},
+  ar:{case:'حالة حشو',dx:'التشخيص',outline:'حدود الحفرة',margin:'حدود التحضير',seat:'تركيب',visit:'الزيارة التالية',journey:'رحلة الحالة',before:'قبل',after:'بعد',thanks:'شكراً',cont:'يتبع…',disc:'حالة حقيقية · النتائج بتختلف',caries:'تسوس',cem:'خطوات التثبيت'}};
 const isAr=()=>R&&R.lang==='ar',tx=k=>TX[isAr()?'ar':'en'][k],stName=(s,short)=>s.label||(short?STAGE[s.type].short[isAr()?'ar':'en']:STAGE[s.type][isAr()?'ar':'en']);
 
 /* ---------- preparation ---------- */
@@ -1091,13 +1104,13 @@ function cariesSpots(r,cav){const s=Math.min(1,320/(cav.r*4)),bx=cav.box,pad=cav
 /* ---------- timeline from the stage list ---------- */
 function buildTimeline(){SC=[];let t=0;const add=(id,d,extra={})=>{SC.push({id,a:t,b:t+d,...extra});t+=d};const st=R.stages;
   if(R.clips&&R.clips.length)add('hook',Math.min(3,Math.max(1.4,R.clips.length*.45)));
-  if(R.free){add('intro',2.6);add('fbefore',3.4,{i:0});for(let i=1;i<st.length;i++)add('fnext',i===st.length-1?4:3.2,{i});
+  if(R.free){add('intro',2.6);add('fbefore',3.4,{i:0});for(let i=1;i<st.length;i++){if(i===st.length-1&&cemOn(st[i].type))add('cem',cemDur(),{i});add('fnext',i===st.length-1?4:3.2,{i})}
     add('journey',Math.min(5,2.4+st.length*.5));add('fcompare',3.8);if(R.cont)add('cont',2);add('end',3.4);DUR=t;return SC}
   add('intro',2.6);add('dx',3.4,{i:0});
   for(let i=1;i<st.length;i++){const ty=st[i].type;
     if(isPrepT(ty)){add('prep',5.2,{i});if(R.cav)add('outline',2.6,{i})}
     else if(STAGE[ty].scan)add('scan',3.2,{i});
-    else if(STAGE[ty].seat){const pv=st[i-1].type;if(STAGE[ty].fin&&pv!=='pre'&&!isPrepT(pv))add('visit',1.4,{i});add('seat',STAGE[ty].fin?4:3.2,{i});if(STAGE[ty].cure)add('cure',2.6,{i})}
+    else if(STAGE[ty].seat){const pv=st[i-1].type;if(STAGE[ty].fin&&pv!=='pre'&&!isPrepT(pv))add('visit',1.4,{i});if(STAGE[ty].fin&&cemOn(ty))add('cem',cemDur(),{i});add('seat',STAGE[ty].fin?4:3.2,{i});if(STAGE[ty].cure)add('cure',2.6,{i})}
     else if(ty==='final'){if(STAGE[st[i-1].type]&&st[i-1].type!=='pre')add('visit',1.4,{i});add('final',3.6,{i})}
     else if(STAGE[ty].tool==='plastic'){add('fill',4.4,{i});if(STAGE[ty].cure)add('cure',2.8,{i})}
     else add('step',2.8,{i})}
@@ -1290,7 +1303,22 @@ function sFCompare(t,s){const n=R.stages.length,h=Math.round((FH-560-40)/2),w=Ma
   cx.save();cx.translate(0,(1-a1)*60);card(n-1,X,Y0+h+40,w,h,a1,1,{hi:true});pill(tx('after'),X+22,Y0+h+86,{align:'left',size:30,a:a1,bg:thA(.92),color:TH.d});cx.restore();
   text(R.title||tx('case'),FW/2,210,{kind:'big',size:isAr()?72:96,spacing:isAr()?0:3,weight:isAr()?'800':'',a:a0});
   text(tx('disc'),FW/2,FH-150,{size:24,weight:500,color:'rgba(255,255,255,.75)',a:a1});brand(1)}
-const SCENES={fbefore:sFBefore,fnext:sFNext,fcompare:sFCompare,scan:sScan,seat:sSeat,hook:sHook,intro:sIntro,dx:sDx,prep:sPrep,outline:sOutline,fill:sFill,cure:sCure,visit:sVisit,final:sFinal,step:sStep,journey:sJourney,compare:sCompare,cont:sCont,end:sEnd};
+/* ---------- cementation protocol (crowns, veneers, inlays, onlays, bridges): the steps the doctor used, one after another ---------- */
+const cemOn=ty=>!!(R.cem&&R.cem.length&&STAGE[ty]&&STAGE[ty].seat),cemDur=()=>Math.min(8,1.6+.5*R.cem.length);
+function sCem(t,s){const L=R.cem,n=L.length,i=s.i,p0=s.a+.9,per=(s.b-.6-p0)/n;freeBg(Math.max(0,i-1));
+  const a=eOut(seg(t,s.a,s.a+.5));text(tx('cem'),FW/2,250,{kind:'big',size:isAr()?70:96,spacing:isAr()?0:3,weight:isAr()?'800':'',a});
+  const rh=Math.min(118,(FH-720)/n),y0=(FH-rh*n)/2+10,X=90,W_=FW-180;
+  cx.save();cx.globalAlpha=a*.5;cx.strokeStyle=thA(.6);cx.lineWidth=4;cx.beginPath();cx.moveTo(X+40,y0+rh/2);cx.lineTo(X+40,y0+rh*(n-.5));cx.stroke();cx.restore();
+  L.forEach((st,k)=>{const ta=p0+k*per,e=eOut(seg(t,ta,ta+.35));if(e<=0)return;const cur=t<ta+per||k===n-1,done=t>=ta+per&&k<n-1,y=y0+k*rh+(1-e)*26;
+    cx.save();cx.globalAlpha=e*(done?.62:1);
+    if(cur&&!done){cx.fillStyle='rgba(255,255,255,.07)';cx.beginPath();cx.roundRect(X-14,y+6,W_+28,rh-12,22);cx.fill();cx.strokeStyle=thA(.85);cx.lineWidth=2.5;cx.stroke()}
+    cx.fillStyle=done?TH.a:'#0b1014';cx.strokeStyle=TH.a;cx.lineWidth=4;cx.beginPath();cx.arc(X+40,y+rh/2,28,0,TAU);cx.fill();cx.stroke();
+    cx.direction='ltr';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=done?TH.d:'#fff';cx.font=font('ui',28,'800');cx.fillText(done?'✓':String(k+1),X+40,y+rh/2+1);
+    cx.textAlign='left';cx.fillStyle='#fff';const sub=(st.prod||st.sub||'').trim();let fs=Math.min(42,rh*.36);cx.font=`800 ${fs}px ${FONT.ui}`;while(cx.measureText(st.name).width>W_-120&&fs>24){fs-=2;cx.font=`800 ${fs}px ${FONT.ui}`}
+    cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=8;cx.fillText(st.name,X+96,y+rh/2-(sub?rh*.17:0));
+    if(sub){cx.font=`600 ${Math.min(30,rh*.25)}px ${FONT.ui}`;cx.fillStyle=TH.a2;cx.fillText(sub,X+96,y+rh/2+rh*.2)}cx.restore()});
+  text(tx('disc'),FW/2,FH-150,{size:24,weight:500,color:'rgba(255,255,255,.7)',a});brand(1)}
+const SCENES={cem:sCem,fbefore:sFBefore,fnext:sFNext,fcompare:sFCompare,scan:sScan,seat:sSeat,hook:sHook,intro:sIntro,dx:sDx,prep:sPrep,outline:sOutline,fill:sFill,cure:sCure,visit:sVisit,final:sFinal,step:sStep,journey:sJourney,compare:sCompare,cont:sCont,end:sEnd};
 
 function render(t){cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.filter='none';cx.fillStyle='#06090c';cx.fillRect(0,0,FW,FH);if(!R||!SC.length)return;
   t=clamp(t,0,DUR-1e-3);const s=SC.find(x=>t>=x.a&&t<x.b)||SC[SC.length-1];SCENES[s.id](t,s);
@@ -1396,9 +1424,34 @@ async function exportVideo(opts,onProgress,signal){
 }
 
 {const _r=render;render=function(){const o=_r.apply(this,arguments);themeOverlay();wmOverlay();return o}}
+/* Simple / Professional mode, shared by every tool (Dr. Abdullah, 11 Dec 2026).
+   Simple = the quick path with few settings. Professional = every option. Anything with class "pro" shows only in Professional.
+   The choice is saved in localStorage (drs-mode) for all tools; a change fires the 'drs-mode' event. The switch mounts in
+   #modePick, or at the top of the first <section>. */
+const DRS_MODE=(()=>{
+  const K='drs-mode';let m='simple';try{m=localStorage.getItem(K)==='pro'?'pro':'simple'}catch(e){}
+  const st=document.createElement('style');
+  st.textContent='body.m-simple .pro{display:none!important}'+
+    '.modesw{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-bottom:12px}'+
+    '.modesw button{all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:12px;font-size:14px;font-weight:600;color:inherit;opacity:.65;line-height:1.3}'+
+    '.modesw button small{display:block;font-size:11px;font-weight:400;opacity:.8}'+
+    '.modesw button[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px currentColor}'+
+    '.modesw button:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
+  document.head.appendChild(st);
+  const sw=document.createElement('div');sw.className='modesw';sw.setAttribute('role','group');sw.setAttribute('aria-label','طريقة الشغل');
+  sw.innerHTML='<button type="button" data-mode="simple">⚡ بسيط<small>سريع وأوتوماتيك</small></button><button type="button" data-mode="pro">🎛 احترافي<small>كل الاختيارات والتعديلات</small></button>';
+  function apply(){document.body.classList.toggle('m-simple',m==='simple');document.body.classList.toggle('m-pro',m==='pro');
+    sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)))}
+  function set(v){m=v==='pro'?'pro':'simple';try{localStorage.setItem(K,m)}catch(e){}apply();document.dispatchEvent(new CustomEvent('drs-mode',{detail:m}))}
+  sw.querySelectorAll('button').forEach(b=>b.onclick=()=>set(b.dataset.mode));
+  function mount(){if(!document.querySelector('.pro')){document.body.classList.remove('m-simple');return}const host=document.getElementById('modePick')||document.querySelector('section');if(host&&!sw.isConnected)host.prepend(sw);apply()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+  return{get:()=>m,set,pro:()=>m==='pro'};
+})();
+
 /* ================= UI ================= */
 const $=s=>document.querySelector(s);
-const S={stages:[],clips:[],lang:'en',matImg:null,raw:[],alt:[],adj:[],cav:null,view:1,paint:'off',dirty:true,dirtyReel:true,step:1,typesTouched:false,treat:'filling',cls:'II',titleTouched:false,dxTouched:false};
+const S={stages:[],clips:[],lang:'en',matImg:null,raw:[],alt:[],adj:[],cav:null,view:1,paint:'off',dirty:true,dirtyReel:true,step:1,typesTouched:false,treat:'filling',cls:'II',titleTouched:false,dxTouched:false,cemOn:true,cemMat:'',cemType:'',cemSteps:null};
 let ME=null,busy=false;
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 const fontsReady=(document.fonts?Promise.all(['92px "Bebas Neue"','700 40px Inter','800 40px Inter','italic 600 80px "Cormorant Garamond"','80px "Great Vibes"','700 40px "IBM Plex Sans Arabic"','800 40px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f).catch(()=>null))):Promise.resolve()).catch(()=>null);
@@ -1421,8 +1474,36 @@ function autoTypes(n){const T=TREAT[S.treat],P=T.prep,F=T.fin,M=T.temp;if(n<=1)r
 /* default title / bubble follow the treatment, the class and the video language until the doctor types his own */
 function defTitle(){const ar=S.lang==='ar',T=TREAT[S.treat];return S.treat==='filling'?(ar?`حشو Class ${S.cls}`:`Class ${S.cls} Restoration`):T.title[ar?1:0]}
 function defDx(){const ar=S.lang==='ar',T=TREAT[S.treat];return S.treat==='filling'?`Class ${S.cls}`:T.dx[ar?1:0]}
-function syncText(){if(!S.titleTouched)$('#title').value=defTitle();if(!S.dxTouched)$('#dx').value=defDx();$('#clsRow').hidden=S.treat!=='filling';S.dirtyReel=true}
-document.querySelectorAll('[data-treat]').forEach(b=>b.onclick=()=>{if(S.treat===b.dataset.treat)return;S.treat=b.dataset.treat;document.querySelectorAll('[data-treat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+/* ---------- cementation protocol (indirect restorations) ---------- */
+const CEM_MAT=[['zirc','Zirconia'],['emax','e.max / Lithium disilicate'],['feld','Feldspathic'],['pfm','PFM'],['comp','Composite / Hybrid'],['metal','Metal']];
+const CEM_TYPE=[['resin','Adhesive resin'],['self','Self-adhesive resin'],['rmgi','RMGI'],['gi','Glass ionomer'],['znp','Zinc phosphate']];
+const CEM_NAME={resin:'Adhesive resin cement',self:'Self-adhesive resin cement',rmgi:'Resin-modified glass ionomer',gi:'Glass ionomer cement',znp:'Zinc phosphate cement'};
+const CEM_DEF={crown:['zirc','self'],veneer:['emax','resin'],inlay:['emax','resin'],onlay:['emax','resin'],bridge:['zirc','self']};
+function cemAuto(){const m=S.cemMat||CEM_DEF[S.treat][0],c=S.cemType||CEM_DEF[S.treat][1],L=[['Try-in','Fit, contacts & shade'],['Isolation','Rubber dam / cotton rolls']];
+  if(m==='emax'||m==='feld')L.push(['Hydrofluoric acid etch',m==='feld'?'9.5% · 60 s':'5–9.5% · 20 s'],['Silane','Ceramic primer · 60 s']);
+  else if(m==='zirc')L.push(['Sandblasting','Al₂O₃ 50 µm'],['MDP primer','Zirconia primer']);
+  else if(m==='comp')L.push(['Sandblasting','Al₂O₃'],['Silane / bond','Intaglio surface']);
+  else L.push(['Sandblasting','Intaglio surface']);
+  if(c==='resin')L.push(['Enamel etch','Phosphoric acid 37% · 15 s'],['Bonding agent','Air-thin · light cure']);else L.push(['Clean & dry the prep','Pumice · no desiccation']);
+  L.push(['Cementation',CEM_NAME[c]]);
+  if(c==='resin'||c==='self')L.push(['Tack cure & excess removal','2–3 s per surface'],['Final light cure','20 s per surface']);else L.push(['Seat under pressure','Remove excess at gel stage']);
+  L.push(['Floss & occlusion check','']);return L.map(([name,sub])=>({on:true,name,sub,prod:''}))}
+function renderCem(){const card=$('#cemCard');card.hidden=S.treat==='filling';if(card.hidden)return;
+  if(!S.cemSteps)S.cemSteps=cemAuto();const d=CEM_DEF[S.treat];
+  const chips=(el,list,cur,set)=>{el.innerHTML='';list.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(v===cur));b.onclick=()=>{set(v);S.cemSteps=cemAuto();S.dirtyReel=true;renderCem()};el.appendChild(b)})};
+  chips($('#cemMat'),CEM_MAT,S.cemMat||d[0],v=>S.cemMat=v);chips($('#cemType'),CEM_TYPE,S.cemType||d[1],v=>S.cemType=v);
+  document.querySelectorAll('[data-cem]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.cem==='1')===S.cemOn)));
+  const box=$('#cemSteps');box.innerHTML='';S.cemSteps.forEach((st,k)=>{const r=document.createElement('div');r.className='cemrow';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=st.on;cb.setAttribute('aria-label','اظهر الخطوة');cb.onchange=()=>{st.on=cb.checked;S.dirtyReel=true};
+    const nm=document.createElement('input');nm.type='text';nm.dir='ltr';nm.value=st.name;nm.oninput=()=>{st.name=nm.value;S.dirtyReel=true};
+    const pr=document.createElement('input');pr.type='text';pr.dir='ltr';pr.value=st.prod;pr.placeholder=st.sub||'اسم المنتج';pr.setAttribute('list','dlCem');pr.oninput=()=>{st.prod=pr.value;S.dirtyReel=true};
+    const x=document.createElement('button');x.className='btn small';x.textContent='×';x.setAttribute('aria-label','امسح الخطوة');x.onclick=()=>{S.cemSteps.splice(k,1);S.dirtyReel=true;renderCem()};
+    pr.className='prod';r.append(cb,nm,x,pr);box.appendChild(r)})}
+document.querySelectorAll('[data-cem]').forEach(b=>b.onclick=()=>{S.cemOn=b.dataset.cem==='1';S.dirtyReel=true;renderCem()});
+$('#cemAdd').onclick=()=>{S.cemSteps.push({on:true,name:'',sub:'',prod:''});renderCem()};
+$('#cemReset').onclick=()=>{S.cemSteps=cemAuto();S.dirtyReel=true;renderCem()};
+function syncText(){renderCem();if(!S.titleTouched)$('#title').value=defTitle();if(!S.dxTouched)$('#dx').value=defDx();$('#clsRow').hidden=S.treat!=='filling';S.dirtyReel=true}
+document.querySelectorAll('[data-treat]').forEach(b=>b.onclick=()=>{if(S.treat===b.dataset.treat)return;S.treat=b.dataset.treat;S.cemMat=S.cemType='';S.cemSteps=null;document.querySelectorAll('[data-treat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   const ok=TREAT[S.treat].types;if(!S.typesTouched||S.stages.some(st=>!ok.includes(st.type))){S.typesTouched=false;const t=autoTypes(S.stages.length);S.stages.forEach((st,i)=>st.type=t[i])}
   S.dirty=true;syncText();renderStages();updateNav()});
 document.querySelectorAll('[data-cls]').forEach(b=>b.onclick=()=>{S.cls=b.dataset.cls;document.querySelectorAll('[data-cls]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncText()});
@@ -1530,7 +1611,7 @@ document.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>{S.paint=b.da
 const film=$('#film'),fx=film.getContext('2d');let tNow=0,playing=false,raf=0,t0=0;
 function buildReel(){if(!S.raw.length)return false;if(S.dirtyReel||!R){
     R=prepareStory({free:S.free,treat:S.treat,stages:S.stages.map(s=>({img:s.img,type:s.type,label:s.label.trim()})),AL:S.stages.map((_,i)=>({m:eff(i)})),cav:S.cav&&S.cav.contour&&S.cav.contour.length>8?S.cav:null,lang:S.lang,title:$('#title').value.trim(),dx:$('#dx').value.trim(),
-      matName:$('#matName').value.trim(),matImg:S.matImg,name:$('#name').value.trim(),me:ME,cont:$('#cont').checked,clips:S.clips,grade:'cine'});
+      matName:$('#matName').value.trim(),matImg:S.matImg,cem:S.treat!=='filling'&&S.cemOn&&S.cemSteps?S.cemSteps.filter(x=>x.on&&x.name.trim()).map(x=>({name:x.name.trim(),sub:x.sub,prod:x.prod})):null,name:$('#name').value.trim(),me:ME,cont:$('#cont').checked,clips:S.clips,grade:'cine'});
     for(const k in MK)delete MK[k];buildTimeline();S.dirtyReel=false;$('#scrub').max=DUR.toFixed(2)}
   R.me=ME;return true}
 function showFrame(t){tNow=clamp(t,0,DUR);render(tNow);fx.drawImage(cv,0,0);$('#scrub').value=tNow;$('#tcode').textContent=`${tNow.toFixed(1)} / ${DUR.toFixed(1)}`}

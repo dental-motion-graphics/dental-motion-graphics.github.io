@@ -49,6 +49,7 @@ html.drs-locked #drs-gate{display:block}
   <h2 id="drs-t"></h2>
   <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
   <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
+  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 عرض لفترة محدودة</b> · الحق قبل ما الأسعار تتغير</div>
   <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i id="drs-save"></i></button></div>
   <div class="drs-lim" id="drs-lim" hidden></div>
   <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
@@ -63,7 +64,7 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='whitening',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 6};
+const TOOL='whitening',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 4};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
 const egp=n=>n.toLocaleString('ar-EG')+' ج';
@@ -1582,6 +1583,31 @@ async function exportVideo(opts,onProgress,signal){
 }
 
 {const _r=render;render=function(){const o=_r.apply(this,arguments);themeOverlay();wmOverlay();return o}}
+/* Simple / Professional mode, shared by every tool (Dr. Abdullah, 11 Dec 2026).
+   Simple = the quick path with few settings. Professional = every option. Anything with class "pro" shows only in Professional.
+   The choice is saved in localStorage (drs-mode) for all tools; a change fires the 'drs-mode' event. The switch mounts in
+   #modePick, or at the top of the first <section>. */
+const DRS_MODE=(()=>{
+  const K='drs-mode';let m='simple';try{m=localStorage.getItem(K)==='pro'?'pro':'simple'}catch(e){}
+  const st=document.createElement('style');
+  st.textContent='body.m-simple .pro{display:none!important}'+
+    '.modesw{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-bottom:12px}'+
+    '.modesw button{all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:12px;font-size:14px;font-weight:600;color:inherit;opacity:.65;line-height:1.3}'+
+    '.modesw button small{display:block;font-size:11px;font-weight:400;opacity:.8}'+
+    '.modesw button[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px currentColor}'+
+    '.modesw button:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
+  document.head.appendChild(st);
+  const sw=document.createElement('div');sw.className='modesw';sw.setAttribute('role','group');sw.setAttribute('aria-label','طريقة الشغل');
+  sw.innerHTML='<button type="button" data-mode="simple">⚡ بسيط<small>سريع وأوتوماتيك</small></button><button type="button" data-mode="pro">🎛 احترافي<small>كل الاختيارات والتعديلات</small></button>';
+  function apply(){document.body.classList.toggle('m-simple',m==='simple');document.body.classList.toggle('m-pro',m==='pro');
+    sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)))}
+  function set(v){m=v==='pro'?'pro':'simple';try{localStorage.setItem(K,m)}catch(e){}apply();document.dispatchEvent(new CustomEvent('drs-mode',{detail:m}))}
+  sw.querySelectorAll('button').forEach(b=>b.onclick=()=>set(b.dataset.mode));
+  function mount(){if(!document.querySelector('.pro')){document.body.classList.remove('m-simple');return}const host=document.getElementById('modePick')||document.querySelector('section');if(host&&!sw.isConnected)host.prepend(sw);apply()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+  return{get:()=>m,set,pro:()=>m==='pro'};
+})();
+
 /* ================= UI ================= */
 const $=s=>document.querySelector(s);
 const S={mode:'whitening',before:null,after:null,urls:{},lang:'en',step:1,teeth:null,AL:null,alt:0,adj:{dx:0,dy:0,k:1,r:0},from:'A3.5',to:'BL2',shadeTouched:false,dirty:true,dirtyReel:true,est:{}};
