@@ -426,6 +426,9 @@ html.lang-ar .tool .en{text-align:right}
 .ex-phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:28px;background:#000;object-fit:cover}
 .ex-txt h3{margin:0 0 10px;font-size:22px}.ex-txt ul{margin:0 0 14px;padding-inline-start:20px;line-height:2}
 .ex-note{color:var(--mute);font-size:14px;margin:0 0 18px}
+.adrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.adrow figure{margin:0}.adrow figcaption{text-align:center;color:var(--mute);font-size:14px;padding:10px 0 2px}
+.docrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}.docrow img{flex:0 0 auto;width:min(260px,62vw);aspect-ratio:4/5;border-radius:14px;scroll-snap-align:start;box-shadow:var(--shadow);background:#111}
+@media(max-width:700px){.adrow{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72vw;overflow-x:auto;scroll-snap-type:x mandatory}.adrow figure{scroll-snap-align:center}}
 
 /* plans */
 .offer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0;padding:12px 16px;border-radius:16px;border:1.5px solid var(--gold);background:linear-gradient(90deg,var(--glow1),var(--glow2))}
@@ -626,6 +629,17 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
     </div>
   </section>
 
+  <section class="band w" id="ads" style="padding-top:0">
+    <div class="eyebrow">WATCH</div>
+    <h2><span class="L-en">Our videos, with sound</span><span class="L-ar">فيديوهاتنا، بالصوت</span></h2>
+    <p class="lead"><span class="L-en">Made with our own tools and our own royalty-free music. Tap a video and turn the sound on.</span><span class="L-ar">معمولة بأدواتنا وبمزيكا بتاعتنا من غير حقوق. دوس على أي فيديو وشغّل الصوت.</span></p>
+    <div class="adrow">
+      <figure class="ex-phone rv"><video src="examples/ads/promo.mp4" poster="examples/ads/promo.jpg" controls playsinline preload="none" aria-label="Ad: Dental Motion Graphics in 25 seconds"></video><figcaption><span class="L-en">What it does · 25 s</span><span class="L-ar">بتعمل إيه · 25 ثانية</span></figcaption></figure>
+      <figure class="ex-phone rv"><video src="examples/ads/new-crowns.mp4" poster="examples/ads/new-crowns.jpg" controls playsinline preload="none" aria-label="Ad: crown, veneer and bridge reels"></video><figcaption><span class="L-en">New: crowns &amp; veneers · 26 s</span><span class="L-ar">جديد: كراون وفينير · 26 ثانية</span></figcaption></figure>
+      <figure class="ex-phone rv"><video src="examples/ads/howto.mp4" poster="examples/ads/howto.jpg" controls playsinline preload="none" aria-label="How to make a case reel in one minute"></video><figcaption><span class="L-en">How to use it · 37 s</span><span class="L-ar">إزاي تستخدمها · 37 ثانية</span></figcaption></figure>
+    </div>
+  </section>
+
   <section class="band w" id="examples" style="padding-top:0">
     <div class="eyebrow">REAL OUTPUT</div>
     <h2><span class="L-en">See it before you subscribe</span><span class="L-ar">شوف قبل ما تشترك</span></h2>
@@ -656,6 +670,15 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
         <p class="ex-note"><span class="L-en">A real published case, not ours: photos by Yvul, <a href="https://commons.wikimedia.org/wiki/File:Faccette_estetiche_confronto_prima_e_dopo.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Cropped and animated; this video is shared under the same licence.</span><span class="L-ar">حالة حقيقية منشورة، مش حالتنا: الصور لـ Yvul على <a href="https://commons.wikimedia.org/wiki/File:Faccette_estetiche_confronto_prima_e_dopo.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. اتقصّت واتعملها أنيميشن، والفيديو ده متاح بنفس الرخصة.</span></p>
         <a class="btn pri" href="cavity-reel-studio.html"><span class="L-en">Try the crown &amp; veneer reel →</span><span class="L-ar">جرّب ريل التركيبات ←</span></a>
       </div>
+    </div>
+    <div style="margin-top:48px">
+      <h3><span class="L-en">Case posts</span><span class="L-ar">بوستات توثيق الحالة</span> <bdi dir="ltr" style="display:inline-block;color:var(--mute);font-size:16px;font-weight:500">19 templates</bdi></h3>
+      <p class="ex-note"><span class="L-en">Still posts from Case Documentation: magazine cover, slanted before/after, polaroids, radiograph grid, patient tips, and more. Swipe →</span><span class="L-ar">بوستات ثابتة من أداة توثيق الحالات: غلاف مجلة، قبل وبعد مائل، بولارويد، شبكة أشعة، نصايح للمريض، وغيرهم. اسحب ←</span></p>
+      <div class="docrow">
+        <img src="examples/docs/cover.jpg" alt="Magazine cover post" loading="lazy"><img src="examples/docs/split.jpg" alt="Slanted before and after post" loading="lazy"><img src="examples/docs/endo.jpg" alt="Root canal radiograph grid post" loading="lazy"><img src="examples/docs/polaroid.jpg" alt="Polaroid post" loading="lazy"><img src="examples/docs/smile.jpg" alt="Smile makeover post" loading="lazy"><img src="examples/docs/tips.jpg" alt="Patient tips post" loading="lazy">
+      </div>
+      <p class="ex-note" style="margin-top:10px"><span class="L-en">Veneer photos: Yvul, Wikimedia Commons, CC BY-SA 4.0 (posts shared under the same licence). Radiographs: the sample case inside the tool.</span><span class="L-ar">صور الفينير: Yvul على Wikimedia Commons برخصة CC BY-SA 4.0 (والبوستات بنفس الرخصة). الأشعات: الحالة التجريبية اللي جوه الأداة.</span></p>
+      <a class="btn pri" href="case-doc-studio.html"><span class="L-en">Make a case post →</span><span class="L-ar">اعمل بوست لحالتك ←</span></a>
     </div>
   </section>
 

@@ -463,7 +463,7 @@ textarea{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid 
           <label class="f">Winter<select class="sel" id="winter"></select></label>
           <label class="f">Pell &amp; Gregory<select class="sel" id="pell"></select></label>
         </div>
-        <label class="f" id="rowsBox" hidden>بيانات الحالة (سطر لكل معلومة: الاسم: القيمة)<textarea id="rows" dir="auto"></textarea></label>
+        <label class="f" id="rowsBox" hidden><span id="rowsLab">بيانات الحالة (سطر لكل معلومة: الاسم: القيمة)</span><textarea id="rows" dir="auto"></textarea></label>
         <label class="f">اسمك (بعد Dr.)<input id="doc" type="text" dir="ltr" value=""></label>
         <label class="toggle"><input type="checkbox" id="disc" checked> اكتب "Real patient · results vary"</label>
       </div>
@@ -1198,7 +1198,7 @@ function photo(c,P,o,x,y,w,h,r){const p=o.p,key=D.tpl+o.i,img=oriented(p);r=RAD(
     // a face photo in the smile template: centre the smile, about half the box wide
     if(D.tpl==='smile'){if(p.mouth===undefined)p.mouth=mouthFocus(img);const M=p.mouth;if(M){p.fx=M.x;p.fy=M.y+M.w*.05;p.z=clampD(w*.5/(M.w*iw*cov),1,3)}}
     // a radiograph much wider or taller than its box is shown whole, on black
-    else if((key==='surgery0'||D.tpl==='sheet'||D.tpl==='endo')&&cov/con>1.45)p.z=zmin}
+    else if((key==='surgery0'||key==='implant0'||key==='implant1'||D.tpl==='sheet'||D.tpl==='endo')&&cov/con>1.45)p.z=zmin}
   p.z=clampD(p.z,zmin,4);const s=cov*p.z,dw=iw*s,dh=ih*s;
   const dx=dw<=w?x+(w-dw)/2:clampD(x+w/2-(p.fx??.5)*dw,x+w-dw,x),dy=dh<=h?y+(h-dh)/2:clampD(y+h/2-(p.fy??.5)*dh,y+h-dh,y);
   c.imageSmoothingQuality='high';c.drawImage(img,dx,dy,dw,dh);c.restore();
@@ -1312,6 +1312,197 @@ const LAY={
       tx(c,k,kAr?W-m-28:m+28,ry+rh/2+9,{size:24,weight:600,color:P.ac,align:kAr?'right':'left',maxW:300});
       tx(c,v,kAr?W-m-340:m+340,ry+rh/2+10,{size:28,weight:500,color:P.fg,align:kAr?'right':'left',maxW:W-2*m-370})})},
 };
+/* ---------- more templates (11 Dec 2026): ortho, implant, perio, whitening, kids, cover, polaroid, tips, review, split ---------- */
+const rowPairs=()=>D.rows.split('\n').map(l=>{const i=l.search(/[:：]/);return i<0?null:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(r=>r&&r[0]&&r[1]);
+const rowLines=()=>D.rows.split('\n').map(s=>s.trim()).filter(Boolean);
+const arrowSplit=v=>v.split(/\s*(?:→|->|⟶|←|to|إلى|لـ)\s*/i).map(s=>s.trim()).filter(Boolean);
+// words wrapped into lines that fit maxW (Arabic lines are drawn whole, so letters stay joined); returns the lines
+function wrapLines(c,s,maxW,font){c.save();c.font=font;const out=[];for(const para of s.split('\n')){let line='';for(const w of para.split(/\s+/).filter(Boolean)){const t=line?line+' '+w:w;if(line&&c.measureText(t).width>maxW){out.push(line);line=w}else line=t}if(line)out.push(line)}c.restore();return out}
+function chipsAt(c,P,m,W,H,fh,sz){const ch=chipList();if(!ch.length)return 0;const h=chipRow(c,ch,m,-9999,W-2*m,{size:sz||26});chipRow(c,ch,m,H-m-fh-h-8,W-2*m,{size:sz||26,line:P.line,color:P.fg});return h+26}
+function chipsH(c,W,m,sz){const ch=chipList();return ch.length?chipRow(c,ch,m,-9999,W-2*m,{size:sz||26})+26:0}
+function arrowBadge(c,P,x,y,down){c.save();c.beginPath();c.arc(x,y,30,0,7);c.fillStyle=P.ac;c.fill();c.strokeStyle=P.bg;c.lineWidth=6;c.stroke();
+  c.strokeStyle=D.bg==='light'?'#fff':TH.d;c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();
+  if(down){c.moveTo(x,y-12);c.lineTo(x,y+12);c.moveTo(x-10,y+3);c.lineTo(x,y+13);c.lineTo(x+10,y+3)}else{c.moveTo(x-12,y);c.lineTo(x+12,y);c.moveTo(x+3,y-10);c.lineTo(x+13,y);c.lineTo(x+3,y+10)}c.stroke();c.restore()}
+function star(c,x,y,r,fill){c.save();c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fillStyle=fill;c.fill();c.restore()}
+// VITA classical tabs, light to dark (value order)
+const VITA=['B1','A1','B2','D2','A2','C1','C2','D4','A3','D3','B3','A3.5','B4','C3','A4','C4'];
+const vitaCol=i=>{const u=i/15;return`rgb(${Math.round(250-50*u)},${Math.round(246-70*u)},${Math.round(232-110*u)})`};
+Object.assign(TPL,{
+  ortho:{n:'تقويم',kicker:'ORTHODONTICS',title:'Orthodontic Journey',slots:['Before','6 months','12 months','After'],min:2},
+  implant:{n:'زراعة',kicker:'IMPLANT DENTISTRY',title:'Single Tooth Implant',slots:['Pre-op X-ray','Post-op X-ray','Before','After'],min:1,
+    rows:['مواصفات الزرعة (سطر لكل معلومة: الاسم: القيمة)','Implant: 4.0 × 10 mm\nProtocol: Delayed placement\nHealing: 3 months\nCrown: Zirconia']},
+  perio:{n:'لثة وتنظيف',kicker:'PERIODONTICS',title:'Scaling & Root Planing',slots:['Before','After'],min:1,
+    rows:['الأرقام قبل وبعد (الاسم: قبل → بعد)','Pocket depth: 6 mm → 3 mm\nBleeding on probing: 80% → 10%\nPlaque index: 2.1 → 0.4']},
+  white:{n:'تبييض',kicker:'TEETH WHITENING',title:'Brighter in One Visit',slots:['Before','After'],min:1,
+    rows:['الدرجة وتفاصيل الجلسة (Shade: قبل → بعد)','Shade: A3 → B1\nTechnique: In-office\nSessions: 1']},
+  kids:{n:'أطفال',kicker:'BRAVE LITTLE PATIENT',title:'Little Smile, Big Win',slots:['Before','After'],min:1},
+  cover:{n:'غلاف مجلة',kicker:'CASE OF THE WEEK',title:'The New Smile',slots:['Cover','Before'],min:1},
+  polaroid:{n:'بولارويد',kicker:'CASE DIARY',title:'From Day One',slots:['1','2','3','4'],min:1},
+  tips:{n:'نصايح للمريض',kicker:'PATIENT TIPS',title:'After Your Treatment',slots:['Photo'],min:0,
+    rows:['النصايح (سطر لكل نصيحة)','Avoid hot drinks for 2 hours\nBrush gently twice a day\nCome back if you feel pain']},
+  review:{n:'رأي المريض',kicker:'PATIENT STORY',title:'In Their Words',slots:['Result'],min:0,
+    rows:['كلام المريض (بإذنه)','I was afraid of dentists for years. Now I can’t stop smiling!']},
+  split:{n:'قبل وبعد مائل',kicker:'BEFORE · AFTER',title:'Same Smile, New Story',slots:['Before','After'],min:2},
+});
+Object.assign(VARS,{ortho:[['rail','خط التقدم'],['grid','شبكة'],['ba','أول وآخر كبار']],
+  implant:[['std','الأشعة فوق والصور تحت'],['xray','الأشعة كبيرة']],
+  perio:[['col','قبل فوق وبعد تحت'],['row','جنب بعض']],
+  white:[['row','جنب بعض'],['col','فوق بعض']],
+  kids:[['fun','كروت ونجوم'],['big','النتيجة كبيرة']],
+  cover:[['full','صورة على الغلاف كله'],['frame','صورة في إطار']],
+  polaroid:[['scatter','متبعترة'],['line','صف']],
+  tips:[['top','الصورة فوق'],['card','كروت بس']],
+  review:[['quote','الكلام كبير'],['photo','الصورة كبيرة']],
+  split:[['diag','قطع مائل'],['vert','قطع في النص']]});
+Object.assign(LAY,{
+  // stages on a progress rail with their month labels
+  ortho(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+24;const n=S.length;if(!n)return empty(c,P,W,H,'Add the progress photos');
+    const chH=chipsH(c,W,m),ah=H-m-fh-chH-y-12,L=lay();
+    if(L==='grid'){drawSet(c,P,S,boxes(n,'grid',m,y,W-2*m,ah,18),{nums:true})}
+    else if(L==='ba'&&n>1){const f=S[0],l=S[n-1],mid=S.slice(1,-1),sh=mid.length?ah*.22:0,bh=ah-sh-(mid.length?GAP(18):0);
+      const R=boxes(2,'col',m,y,W-2*m,bh,18);drawSet(c,P,[f,l],R);arrowBadge(c,P,W/2,R[1][1]-GAP(18)/2,true);
+      if(mid.length)drawSet(c,P,mid,boxes(mid.length,'row',m,y+bh+GAP(18),W-2*m,sh,14))}
+    else{const rx=m+34,px=m+86,g=GAP(16),h=(ah-(n-1)*g)/n;c.save();c.strokeStyle=thA(.5);c.lineWidth=4;c.beginPath();c.moveTo(rx,y+h/2);c.lineTo(rx,y+(n-1)*(h+g)+h/2);c.stroke();c.restore();
+      S.forEach((o,k)=>{const yy=y+k*(h+g),pr=(k+1)/n;photo(c,P,o,px,yy,W-m-px,h,20);tag(c,o.l,px+16,yy+16,{fill:'rgba(0,0,0,.6)',tc:'#fff'});
+        c.save();c.beginPath();c.arc(rx,yy+h/2,24,0,7);c.fillStyle=k===n-1?P.ac:P.bg2;c.fill();c.strokeStyle=P.ac;c.lineWidth=4;c.stroke();c.restore();
+        if(D.nums)tx(c,String(k+1),rx,yy+h/2+1,{size:22,weight:800,color:k===n-1?(D.bg==='light'?'#fff':TH.d):P.fg,align:'center',base:'middle'});
+        c.save();c.fillStyle=thA(.85);rrect(c,px+16,yy+h-26,(W-m-px-32)*pr,8,4);c.fill();c.restore()})}
+    chipsAt(c,P,m,W,H,fh)},
+  // radiographs (shown whole) and the clinical photos, with the implant specs as tiles
+  implant(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+24;if(!S.length)return empty(c,P,W,H,'Add the radiographs and photos');
+    const X=S.filter(o=>o.i<2),C=S.filter(o=>o.i>=2),sp=rowPairs(),cols=Math.min(4,sp.length),spH=sp.length?Math.ceil(sp.length/cols)*112+24:0,ah=H-m-fh-spH-y-12;
+    if(lay()==='xray'&&C.length&&X.length){const g=GAP(18),xw=(W-2*m-g)*.56;drawSet(c,P,X,boxes(X.length,'col',m,y,xw,ah,18));drawSet(c,P,C,boxes(C.length,'col',m+xw+g,y,W-2*m-xw-g,ah,18))}
+    else{const both=X.length&&C.length,xh=both?(ah-GAP(18))*.55:ah;if(X.length)drawSet(c,P,X,boxes(X.length,'row',m,y,W-2*m,xh,18));
+      if(C.length){const cy=y+(X.length?xh+GAP(18):0);drawSet(c,P,C,boxes(C.length,'row',m,cy,W-2*m,ah-(X.length?xh+GAP(18):0),18));if(C.length===2)arrowBadge(c,P,W/2,cy+(ah-(X.length?xh+GAP(18):0))/2,false)}}
+    if(sp.length){const ty=H-m-fh-spH+10,tw=(W-2*m-(cols-1)*14)/cols;sp.forEach(([k,v],i)=>{const x=m+(i%cols)*(tw+14),yy=ty+Math.floor(i/cols)*112;
+      c.save();rrect(c,x,yy,tw,98,18);c.fillStyle=P.card;c.fill();c.strokeStyle=P.line;c.lineWidth=2;c.stroke();c.fillStyle=P.ac;c.fillRect(x+18,yy+16,28,4);c.restore();
+      tx(c,AR.test(k)?k:k.toUpperCase(),x+18,yy+44,{size:18,weight:700,color:P.mut,ls:2,maxW:tw-36});tx(c,v,x+18,yy+80,{size:28,weight:700,color:P.fg,maxW:tw-36})})}},
+  // before / after with the measured change as cards: old value (muted) → new value (accent)
+  perio(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+24;const st=rowPairs(),cols=Math.min(3,st.length)||1,stH=st.length?Math.ceil(st.length/cols)*150+20:0;
+    const ah=H-m-fh-stH-y-14;if(S.length){const R=boxes(S.length,S.length>1?lay():'row',m,y,W-2*m,ah,18);drawSet(c,P,S,R);if(S.length===2)arrowBadge(c,P,lay()==='col'?W/2:(R[0][0]+R[0][2]+R[1][0])/2,lay()==='col'?R[1][1]-GAP(18)/2:R[0][1]+R[0][3]/2,lay()==='col')}
+    else empty(c,P,W,H*.7,'Add before and after photos');
+    const ty=H-m-fh-stH+6,tw=(W-2*m-(cols-1)*16)/cols;st.forEach(([k,v],i)=>{const x=m+(i%cols)*(tw+16),yy=ty+Math.floor(i/cols)*150,[a,b]=arrowSplit(v);
+      c.save();rrect(c,x,yy,tw,134,22);c.fillStyle=P.card;c.fill();c.strokeStyle=P.line;c.lineWidth=2;c.stroke();c.restore();
+      tx(c,AR.test(k)?k:k.toUpperCase(),x+22,yy+38,{size:18,weight:700,color:P.mut,ls:2,maxW:tw-44});
+      if(b){const aw=tx(c,a,x+22,yy+100,{size:30,weight:600,color:P.mut,maxW:tw*.36});c.save();c.strokeStyle=P.mut;c.lineWidth=2.5;c.beginPath();c.moveTo(x+20,yy+90);c.lineTo(x+24+aw,yy+90);c.stroke();c.restore();
+        tx(c,'→',x+34+aw,yy+100,{size:30,weight:700,color:P.ac});tx(c,b,x+80+aw,yy+102,{size:44,weight:800,color:P.ac,maxW:tw-110-aw})}
+      else tx(c,v,x+22,yy+100,{size:40,weight:800,color:P.ac,maxW:tw-44})})},
+  // before / after and a shade guide with the two shades marked
+  white(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+24;const pr=rowPairs(),sh=pr.find(([k])=>/shade|درج|لون/i.test(k)),rest=pr.filter(r=>r!==sh);
+    const[s0,s1]=sh?arrowSplit(sh[1]).map(s=>s.toUpperCase()):[],i0=VITA.indexOf(s0),i1=VITA.indexOf(s1),gH=i0>=0||i1>=0?190:0,rH=rest.length?64:0,ah=H-m-fh-gH-rH-y-20;
+    if(S.length){const R=boxes(S.length,S.length>1?lay():'row',m,y,W-2*m,ah,18);drawSet(c,P,S,R);if(S.length===2&&i0>=0&&i1>=0&&i0>i1){const d=i0-i1,bx=lay()==='col'?W-m-24:R[1][0]+R[1][2]-24,by=R[1][1]+24,s='+'+d+' shades',w=chipW(c,s,26);chip(c,s,bx-w,by,{size:26,on:true})}}
+    else empty(c,P,W,H*.6,'Add before and after photos');
+    if(gH){const gy=H-m-fh-rH-gH+30,tw=(W-2*m-15*6)/16;tx(c,'SHADE GUIDE',m,gy-4,{size:18,weight:700,color:P.mut,ls:3});
+      VITA.forEach((v,i)=>{const x=m+i*(tw+6),on=i===i0||i===i1;c.save();rrect(c,x,gy+40,tw,74,10);c.fillStyle=vitaCol(i);c.fill();if(on){c.strokeStyle=i===i1?P.ac:P.mut;c.lineWidth=5;c.stroke()}c.restore();
+        tx(c,v,x+tw/2,gy+140,{size:on?22:17,weight:on?800:600,color:on?(i===i1?P.ac:P.fg):P.mut,align:'center'});
+        if(on){const lab=i===i1?'AFTER':'BEFORE';tx(c,lab,x+tw/2,gy+30,{size:16,weight:800,color:i===i1?P.ac:P.mut,align:'center',ls:1})}});
+      if(i0>=0&&i1>=0&&i0!==i1){const xa=m+i0*(tw+6)+tw/2,xb=m+i1*(tw+6)+tw/2;c.save();c.strokeStyle=P.ac;c.lineWidth=3;c.setLineDash([8,8]);c.beginPath();c.moveTo(xa,gy+77);c.lineTo(xb,gy+77);c.stroke();c.restore()}}
+    if(rH){let x=m;rest.forEach(([k,v])=>{x+=chip(c,k+': '+v,x,H-m-fh-rH+4,{size:24,line:P.line,color:P.fg})+12})}},
+  // playful: colour blobs, stars, tilted cards with thick white borders
+  kids(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);
+    c.save();[[.12,.1,.22,TH.a],[.95,.35,.18,TH.a2],[.05,.8,.2,TH.a2],[.9,.92,.25,TH.a]].forEach(([x,y,r,col])=>{c.globalAlpha=.16;c.fillStyle=col;c.beginPath();c.arc(W*x,H*y,W*r,0,7);c.fill()});c.restore();
+    [[.86,.06,26],[.08,.42,18],[.93,.55,20],[.12,.95,16],[.6,.04,14]].forEach(([x,y,r],i)=>star(c,W*x,H*y,r,i%2?TH.a2:TH.a));
+    const k=D.kicker,t=D.title;let y=m+10;if(k){const w=chipW(c,k,26);chip(c,k,(W-w)/2,y,{size:26,on:true});y+=70}
+    if(t){tx(c,t,W/2,y+70,{size:78*D.tsize,weight:800,fam:'Inter',color:P.fg,align:'center',maxW:W-2*m});y+=110}
+    if(D.tooth){tx(c,D.tooth,W/2,y+24,{size:28,weight:500,color:P.mut,align:'center',maxW:W-2*m});y+=50}
+    const chH=chipsH(c,W,m),ah=H-m-fh-chH-y-30;if(!S.length)return empty(c,P,W,H,'Add before and after photos');
+    if(lay()==='big'||S.length===1){const o=S[S.length-1];c.save();rrect(c,m-6,y+4,W-2*m+12,ah+12,40);c.fillStyle='#fff';c.fill();c.restore();photo(c,P,o,m+6,y+16,W-2*m-12,ah-12,32);tag(c,o.l,m+26,y+36)}
+    else{const cw=(W-2*m)*.62,chh=ah*.5;[[S[0],m+10,y+10,-.05],[S[1],W-m-cw-10,y+ah-chh-10,.04]].forEach(([o,x,yy,r])=>{c.save();c.translate(x+cw/2,yy+chh/2);c.rotate(r);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=26;
+        rrect(c,-cw/2-14,-chh/2-14,cw+28,chh+28,36);c.fillStyle='#fff';c.fill();c.shadowBlur=0;photo(c,P,o,-cw/2,-chh/2,cw,chh,26);tag(c,o.l,-cw/2+16,-chh/2+16,{fill:'rgba(0,0,0,.6)',tc:'#fff'});c.restore()});
+      star(c,W/2+40,y+ah/2,46,TH.a2);tx(c,'WOW',W/2+40,y+ah/2+8,{size:22,weight:800,color:TH.d,align:'center'})}
+    chipsAt(c,P,m,W,H,fh)},
+  // a magazine cover: the photo full-bleed (or framed), masthead on top, the before photo in a circle
+  cover(c,P,W,H){const m=64,S=shots(),main=S.find(o=>o.i===0),bef=S.find(o=>o.i===1),full=lay()==='full';
+    if(full){if(main)photo(c,P,main,0,0,W,H,0);else{c.fillStyle=P.bg2;c.fillRect(0,0,W,H)}
+      let g=c.createLinearGradient(0,0,0,H*.3);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H*.3);
+      g=c.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(0,H*.5,W,H*.5)}
+    else{const fy=250,fh0=H-fy-330;if(main)photo(c,P,main,m,fy,W-2*m,fh0,8);c.save();c.strokeStyle=P.ac;c.lineWidth=3;c.strokeRect(m-14,fy-14,W-2*m+28,fh0+28);c.restore()}
+    const fg=full?'#fff':P.fg,mu=full?'rgba(255,255,255,.75)':P.mut,k=D.kicker||'CASE OF THE WEEK';
+    tx(c,AR.test(k)?k:k.toUpperCase(),W/2,m+86,{size:118,weight:400,fam:'"Bebas Neue"',color:full?'#fff':P.ac,align:'center',maxW:W-2*m,ls:4});
+    c.fillStyle=full?'rgba(255,255,255,.6)':P.line;c.fillRect(m,m+110,W-2*m,2);
+    tx(c,D.tooth||'Real case · '+new Date().getFullYear(),m,m+146,{size:22,weight:600,color:mu,maxW:W*.6});tx(c,'No. '+String(1).padStart(2,'0'),W-m,m+146,{size:22,weight:700,color:mu,align:'right'});
+    const t=D.title,ch=chipList(),nm=D.doc.trim();let by=H-m-(nm?70:20);
+    ch.slice(0,3).reverse().forEach(s=>{tx(c,'— '+s,AR.test(s)?W-m:m,by,{size:30,weight:600,color:fg,align:AR.test(s)?'right':'left',maxW:W*.6});by-=46});
+    if(t)tx(c,AR.test(t)?t:t.toUpperCase(),m,by-10,{size:150*D.tsize,weight:400,fam:'"Bebas Neue"',color:fg,maxW:bef?W*.62:W-2*m});
+    if(bef){const r=W*.15,cx=W-m-r,cy=H-m-(nm?70:20)-r-30;c.save();c.beginPath();c.arc(cx,cy,r+8,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();photo(c,P,bef,cx-r,cy-r,2*r,2*r,0);c.restore();
+      const w=chipW(c,'BEFORE',22);chip(c,'BEFORE',cx-w/2,cy+r-14,{size:22,on:true})}
+    if(nm)tx(c,AR.test(nm)?'د. '+nm:'Dr. '+nm,m,H-m,{size:40,weight:600,italic:true,fam:'"Cormorant Garamond"',color:fg,maxW:W*.55});
+    if(D.disc)tx(c,'Real patient · results vary',W-m,H-m-4,{size:21,weight:500,color:mu,align:'right'})},
+  // tilted instant photos with handwritten captions and tape
+  polaroid(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+20;const n=S.length;if(!n)return empty(c,P,W,H,'Add photos');
+    const chH=chipsH(c,W,m),ah=H-m-fh-chH-y-20,line=lay()==='line',R=line?boxes(n,n>2&&D.fmt==='st'?'col':'row',m,y,W-2*m,ah,26):boxes(n,'grid',m,y,W-2*m,ah,34),rot=[-.06,.045,.035,-.05];
+    S.forEach((o,k)=>{const[x,yy,w,h]=R[k],pad=Math.min(w,h)*.05,cap=Math.min(90,h*.2),pw=w-2*pad,ph=h-2*pad-cap;c.save();c.translate(x+w/2,yy+h/2);c.rotate(rot[k%4]*(line?.6:1));
+      c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=24;c.shadowOffsetY=8;c.fillStyle='#fbfaf6';c.fillRect(-w/2,-h/2,w,h);c.shadowColor='transparent';
+      photo(c,P,o,-w/2+pad,-h/2+pad,pw,ph,0);const s=o.l&&!/^\d+$/.test(o.l)?o.l:'';if(s)tx(c,s,0,h/2-cap*.32,{size:Math.min(48,cap*.62),weight:600,italic:true,fam:'"Cormorant Garamond"',color:'#2a2622',align:'center',maxW:w-2*pad});
+      c.fillStyle=thA(.55);c.save();c.translate(0,-h/2);c.rotate(-.08);c.fillRect(-60,-16,120,34);c.restore();c.restore()});
+    chipsAt(c,P,m,W,H,fh)},
+  // numbered tips for patients, with an optional photo
+  tips(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+20;const L=rowLines(),ph=S[0]&&lay()==='top';
+    const n=L.length||1,tipH=Math.min(ph?150:230,(H-m-fh-y-(ph?380:0))/n-14);if(!ph)y+=Math.max(0,(H-m-fh-y-n*(tipH+14))/2-20);if(ph){const h=H-m-fh-y-n*(tipH+14)-24;photo(c,P,S[0],m,y,W-2*m,h,26);y+=h+24}
+    L.forEach((s,i)=>{const yy=y+i*(tipH+14),ar=AR.test(s);c.save();rrect(c,m,yy,W-2*m,tipH,24);c.fillStyle=P.card;c.fill();c.strokeStyle=P.line;c.lineWidth=2;c.stroke();c.restore();
+      const cx=ar?W-m-tipH/2:m+tipH/2;c.save();c.beginPath();c.arc(cx,yy+tipH/2,Math.min(38,tipH*.3),0,7);c.fillStyle=P.ac;c.fill();c.restore();
+      tx(c,String(i+1),cx,yy+tipH/2+2,{size:Math.min(36,tipH*.28),weight:800,color:D.bg==='light'?'#fff':TH.d,align:'center',base:'middle'});
+      const lines=wrapLines(c,s,W-2*m-tipH-40,`600 ${Math.min(34,tipH*.26)}px ${fam(s)}`).slice(0,2),fs=Math.min(34,tipH*.26);
+      lines.forEach((l,j)=>tx(c,l,ar?W-m-tipH-10:m+tipH+10,yy+tipH/2+fs*.35+(j-(lines.length-1)/2)*fs*1.3,{size:fs,weight:600,color:P.fg,align:ar?'right':'left'}))});
+    if(!L.length)empty(c,P,W,H,'Write the tips, one per line')},
+  // the patient's own words (with consent), stars and the result
+  review(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=m;const k=D.kicker;if(k){tx(c,AR.test(k)?k:k.toUpperCase(),W/2,y+26,{size:26,weight:700,color:P.ac,ls:5,align:'center',maxW:W-2*m});y+=60}
+    const q=D.rows.trim(),big=lay()==='quote'||!S[0],ar=AR.test(q);tx(c,ar?'”':'“',W/2,y+150,{size:240,weight:400,fam:'"Cormorant Garamond"',color:P.ac,align:'center'});y+=150;
+    const fs=(big?58:44)*D.tsize,lines=wrapLines(c,q,W-2*m-40,`italic 600 ${fs}px ${fam(q,'"Cormorant Garamond"')}`).slice(0,big?7:4);
+    lines.forEach((l,i)=>tx(c,l,W/2,y+i*fs*1.25,{size:fs,weight:600,italic:true,fam:'"Cormorant Garamond"',color:P.fg,align:'center'}));y+=lines.length*fs*1.25+10;
+    for(let i=0;i<5;i++)star(c,W/2+(i-2)*52,y+20,20,TH.a2);y+=60;
+    const t=D.title;if(D.tooth||t){tx(c,'— '+(D.tooth||t),W/2,y+20,{size:28,weight:600,color:P.mut,align:'center',maxW:W-2*m});y+=50}
+    if(S[0]){const h=H-m-fh-y-20;if(h>120)photo(c,P,S[0],m,y,W-2*m,h,26)}},
+  // one frame cut in two: before on one side of a slanted (or straight) line, after on the other
+  split(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+24;const b=S.find(o=>o.i===0),a=S.find(o=>o.i===1);
+    const chH=chipsH(c,W,m),h=H-m-fh-chH-y-12,x0=m,w=W-2*m,dg=lay()==='diag'?w*.16:0,mx=x0+w/2;
+    if(!b||!a)return empty(c,P,W,H,'Add the before and after photos');
+    const poly=(pts)=>{c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.closePath()};
+    c.save();rrect(c,x0,y,w,h,RAD(24));c.clip();
+    c.save();poly([[x0,y],[mx+dg,y],[mx-dg,y+h],[x0,y+h]]);c.clip();photo(c,P,b,x0,y,w,h,0);c.restore();
+    c.save();poly([[mx+dg,y],[x0+w,y],[x0+w,y+h],[mx-dg,y+h]]);c.clip();photo(c,P,a,x0,y,w,h,0);c.restore();
+    c.strokeStyle='#fff';c.lineWidth=6;c.beginPath();c.moveTo(mx+dg,y);c.lineTo(mx-dg,y+h);c.stroke();c.restore();
+    c.save();c.beginPath();c.arc(mx,y+h/2,40,0,7);c.fillStyle='#fff';c.fill();c.fillStyle=TH.d;c.beginPath();c.moveTo(mx-24,y+h/2);c.lineTo(mx-8,y+h/2-12);c.lineTo(mx-8,y+h/2+12);c.fill();c.beginPath();c.moveTo(mx+24,y+h/2);c.lineTo(mx+8,y+h/2-12);c.lineTo(mx+8,y+h/2+12);c.fill();c.restore();
+    tag(c,b.l,x0+20,y+20,{fill:'rgba(0,0,0,.6)',tc:'#fff'});const al=a.l||'',aw=chipW(c,al.toUpperCase(),22);tag(c,al,x0+w-aw-20,y+20);
+    chipsAt(c,P,m,W,H,fh)},
+});
+/* still more (11 Dec 2026): ortho records, big numbers, treatment plan */
+Object.assign(TPL,{
+  records:{n:'سجلات تقويم',kicker:'ORTHODONTIC RECORDS',title:'Initial Records',slots:['Frontal','Right','Left','Upper occlusal','Lower occlusal'],min:2},
+  stats:{n:'أرقام الحالة',kicker:'BY THE NUMBERS',title:'Full Smile Makeover',slots:['Result'],min:0,
+    rows:['الأرقام (الرقم: الوصف)','10: Zirconia crowns\n2: Visits\n14: Days']},
+  plan:{n:'خطة العلاج',kicker:'TREATMENT PLAN',title:'Step by Step Plan',slots:['Before'],min:0,
+    rows:['الخطوات (الزيارة: اللي اتعمل)','Visit 1: Scaling & polishing\nVisit 2: Root canal #36\nVisit 3: Crown preparation\nVisit 4: Zirconia crown cementation']},
+});
+Object.assign(VARS,{records:[['grid','شبكة السجلات'],['row','صف']],stats:[['top','الصورة فوق'],['bg','الصورة خلفية']],plan:[['side','الصورة جنب الخطوات'],['list','خطوات بس']]});
+Object.assign(LAY,{
+  // the standard 5 intraoral views: frontal on top, buccals, occlusals
+  records(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+20;if(!S.length)return empty(c,P,W,H,'Add the intraoral views');
+    const chH=chipsH(c,W,m),ah=H-m-fh-chH-y-12,g=GAP(16);
+    if(lay()==='row'||S.length<4){drawSet(c,P,S,boxes(S.length,'grid',m,y,W-2*m,ah,16));return chipsAt(c,P,m,W,H,fh)}
+    const f=S.find(o=>o.i===0),side=S.filter(o=>o.i===1||o.i===2),occ=S.filter(o=>o.i>2),r1=ah*.36,r2=(ah-r1-2*g)/2;let yy=y;
+    if(f){const fw=(W-2*m)*.62;photo(c,P,f,(W-fw)/2,yy,fw,r1,18);tag(c,f.l,(W-fw)/2+14,yy+14,{fill:'rgba(0,0,0,.6)',tc:'#fff'});yy+=r1+g}
+    if(side.length){drawSet(c,P,side,boxes(side.length,'row',m,yy,W-2*m,r2,16));yy+=r2+g}
+    if(occ.length)drawSet(c,P,occ,boxes(occ.length,'row',m,yy,W-2*m,H-m-fh-chH-12-yy,16));chipsAt(c,P,m,W,H,fh)},
+  // a few big numbers with their meaning
+  stats(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m),bgp=lay()==='bg'&&S[0];
+    if(bgp){photo(c,P,S[0],0,0,W,H,0);c.fillStyle=D.bg==='light'?'rgba(243,240,232,.82)':'rgba(8,10,13,.72)';c.fillRect(0,0,W,H)}
+    let y=header(c,P,m,m,W-2*m)+20;const st=rowPairs();if(S[0]&&!bgp){const h=Math.min(H*.36,H-m-fh-y-st.length*170-40);if(h>150){photo(c,P,S[0],m,y,W-2*m,h,26);y+=h+30}}
+    const n=st.length||1,cols=n>3?2:1,rh=Math.min(220,(H-m-fh-y-20)/Math.ceil(n/cols)),cw=(W-2*m-(cols-1)*20)/cols;
+    st.forEach(([k,v],i)=>{const x=m+(i%cols)*(cw+20),yy=y+Math.floor(i/cols)*rh,nw=tx(c,k,x,yy+rh*.72,{size:rh*.78,weight:400,fam:'"Bebas Neue"',color:P.ac,maxW:cw*.5});
+      c.fillStyle=P.line;c.fillRect(x+nw+24,yy+rh*.2,2,rh*.56);const ls=wrapLines(c,v,cw-nw-56,`700 ${Math.min(40,rh*.2)}px ${fam(v)}`).slice(0,2),fs=Math.min(40,rh*.2);
+      ls.forEach((l,j)=>tx(c,l,x+nw+48,yy+rh*.5+fs*.35+(j-(ls.length-1)/2)*fs*1.25,{size:fs,weight:700,color:P.fg}))});
+    if(!st.length)empty(c,P,W,H,'Write the numbers: 10: Crowns')},
+  // the visits as a vertical timeline
+  plan(c,P,W,H){const m=64,S=shots(),fh=footer(c,P,W,H,m);let y=header(c,P,m,m,W-2*m)+24;const st=rowPairs(),side=lay()==='side'&&S[0];
+    const ah=H-m-fh-y-16,lw=side?(W-2*m)*.58:W-2*m,lx=side?W-m-lw:m;if(side)photo(c,P,S[0],m,y,W-2*m-lw-24,ah,26);
+    const n=st.length||1,rh=Math.min(200,ah/n),rx=lx+30;c.save();c.strokeStyle=thA(.45);c.lineWidth=4;c.beginPath();c.moveTo(rx,y+30);c.lineTo(rx,y+(n-1)*rh+30);c.stroke();c.restore();
+    st.forEach(([k,v],i)=>{const yy=y+i*rh;c.save();c.beginPath();c.arc(rx,yy+30,22,0,7);c.fillStyle=i===n-1?P.ac:P.bg2;c.fill();c.strokeStyle=P.ac;c.lineWidth=4;c.stroke();c.restore();
+      if(D.nums)tx(c,String(i+1),rx,yy+31,{size:20,weight:800,color:i===n-1?(D.bg==='light'?'#fff':TH.d):P.fg,align:'center',base:'middle'});
+      tx(c,AR.test(k)?k:k.toUpperCase(),rx+46,yy+24,{size:20,weight:700,color:P.ac,ls:2,maxW:lw-90});
+      wrapLines(c,v,lw-90,`600 34px ${fam(v)}`).slice(0,2).forEach((l,j)=>tx(c,l,rx+46,yy+68+j*42,{size:34,weight:600,color:P.fg}))});
+    if(!st.length)empty(c,P,W,H,'Write the visits: Visit 1: …')},
+});
 function render(){const[w,h]=FORMATS[D.fmt]||FORMATS.p;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;D.hit=[];const P=PAL();bgFill(c,P,w,h);(LAY[D.tpl]||LAY.endo)(c,P,w,h)}
 
@@ -1355,11 +1546,37 @@ const ICON={
   surgery:'<rect x="5" y="5" width="35" height="22" rx="2"/><circle cx="27" cy="16" r="6"/><path d="M8 33h8M19 33h8M30 33h6"/>',
   smile:'<rect x="4" y="4" width="37" height="24" rx="2"/><rect x="24" y="22" width="15" height="12" rx="2"/><path d="M8 38h18"/>',
   gallery:'<rect x="5" y="5" width="16" height="16" rx="2"/><rect x="24" y="5" width="16" height="16" rx="2"/><rect x="5" y="24" width="16" height="16" rx="2"/><rect x="24" y="24" width="16" height="16" rx="2"/>',
-  sheet:'<rect x="6" y="4" width="33" height="15" rx="2"/><path d="M8 25h29M8 31h29M8 37h20"/>'};
+  sheet:'<rect x="6" y="4" width="33" height="15" rx="2"/><path d="M8 25h29M8 31h29M8 37h20"/>',
+  ortho:'<path d="M9 6v33"/><circle cx="9" cy="10" r="3"/><circle cx="9" cy="22" r="3"/><circle cx="9" cy="34" r="3"/><rect x="16" y="5" width="23" height="10" rx="2"/><rect x="16" y="17" width="23" height="10" rx="2"/><rect x="16" y="29" width="23" height="10" rx="2"/>',
+  implant:'<rect x="5" y="5" width="16" height="18" rx="2"/><rect x="24" y="5" width="16" height="18" rx="2"/><path d="M13 9v10M32 9v10"/><rect x="5" y="28" width="35" height="11" rx="2"/>',
+  perio:'<rect x="5" y="5" width="35" height="16" rx="2"/><rect x="5" y="26" width="10" height="13" rx="2"/><rect x="18" y="26" width="10" height="13" rx="2"/><rect x="31" y="26" width="9" height="13" rx="2"/>',
+  white:'<rect x="5" y="5" width="16" height="20" rx="2"/><rect x="24" y="5" width="16" height="20" rx="2"/><path d="M6 34h4M13 34h4M20 34h4M27 34h4M34 34h4" stroke-width="5"/>',
+  kids:'<path d="M22 5l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><rect x="6" y="28" width="15" height="11" rx="3" transform="rotate(-6 13 33)"/><rect x="24" y="28" width="15" height="11" rx="3" transform="rotate(5 31 33)"/>',
+  cover:'<rect x="7" y="4" width="31" height="37" rx="1"/><path d="M11 10h23" stroke-width="4"/><circle cx="31" cy="32" r="5"/><path d="M11 35h12"/>',
+  polaroid:'<rect x="5" y="7" width="17" height="20" rx="1" transform="rotate(-6 13 17)"/><rect x="23" y="16" width="17" height="20" rx="1" transform="rotate(5 31 26)"/>',
+  tips:'<circle cx="10" cy="11" r="3"/><circle cx="10" cy="22" r="3"/><circle cx="10" cy="33" r="3"/><path d="M17 11h21M17 22h21M17 33h15"/>',
+  review:'<path d="M9 18c0-6 3-9 8-10M24 18c0-6 3-9 8-10" stroke-width="3"/><path d="M8 30h29M12 36h21"/>',
+  records:'<rect x="12" y="4" width="21" height="11" rx="2"/><rect x="4" y="18" width="17" height="10" rx="2"/><rect x="24" y="18" width="17" height="10" rx="2"/><rect x="4" y="31" width="17" height="10" rx="2"/><rect x="24" y="31" width="17" height="10" rx="2"/>',
+  stats:'<path d="M8 12h6v22M26 12h8l-8 22" stroke-width="3"/><path d="M6 40h33"/>',
+  plan:'<path d="M10 6v33"/><circle cx="10" cy="9" r="3"/><circle cx="10" cy="21" r="3"/><circle cx="10" cy="33" r="3"/><path d="M17 9h20M17 21h16M17 33h20"/>',
+  split:'<rect x="5" y="6" width="35" height="32" rx="2"/><path d="M27 6L18 38"/><circle cx="22.5" cy="22" r="3"/>'};
 const HINT={endo:'الأشعة بالترتيب على خط زمني: Pre-op ثم W-L ثم Master cone ثم Post-op. محتاج 2 على الأقل.',
   resto:'صورة قبل (وصورة الـ prep لو عندك) فوق، والنتيجة كبيرة تحت.',surgery:'الأشعة كبيرة وعليها دايرة على السنة، وتحتها Winter وPell & Gregory. صور قبل وبعد اختياري.',
   smile:'صورة النتيجة كبيرة على عرض البوست، وصورة قبل كارت صغير جنبها.',gallery:'من 2 لـ 6 صور لأي تخصص (زراعة، تقويم، لثة…)، واكتب اسم كل خطوة تحت الصورة.',
-  sheet:'صورة أو اتنين وتحتهم جدول ببيانات الحالة.'};
+  sheet:'صورة أو اتنين وتحتهم جدول ببيانات الحالة.',
+  ortho:'صور التقويم بالترتيب واكتب الشهر تحت كل صورة (6 months، 12 months…). خط التقدم بيترسم لوحده.',
+  implant:'أشعة قبل وبعد الزراعة (بتظهر كاملة من غير قص) وصور قبل وبعد، وتحتهم مواصفات الزرعة كمربعات.',
+  perio:'صورة قبل وبعد، وتحتهم الأرقام: عمق الجيوب، النزيف، البلاك… قبل → بعد.',
+  white:'صورة قبل وبعد، ودليل الألوان VITA عليه الدرجة قبل وبعد وعدد الدرجات اللي اتفتحت.',
+  kids:'شكل مرح لحالات الأطفال: نجوم وألوان وكروت مايلة.',
+  cover:'غلاف مجلة: صورة النتيجة على البوست كله، وعنوان كبير، وصورة قبل في دايرة. الكلمات المختصرة بتبقى عناوين جانبية.',
+  polaroid:'صور بولارويد مايلة بخط إيد تحت كل صورة: اكتب التعليق مكان اسم الصورة.',
+  tips:'نصايح للمريض بعد العلاج أو للتوعية: نصيحة في كل سطر، وصورة اختياري.',
+  review:'كلام المريض عن تجربته (بإذنه)، 5 نجوم، وصورة النتيجة. اكتب نوع العلاج مكان "السنة / الحالة".',
+  records:'سجلات التقويم الأساسية: Frontal فوق، Right و Left، وتحتهم Upper و Lower occlusal.',
+  stats:'أرقام كبيرة تلخّص الحالة: عدد التركيبات، الزيارات، الأيام… رقم في كل سطر (10: Zirconia crowns).',
+  plan:'خطة العلاج زيارة بزيارة على خط زمني، وصورة اختياري جنبها.',
+  split:'صورة قبل وبعد في إطار واحد مقسوم بخط مائل. الصورتين لازم يكونوا من نفس الزاوية.'};
 $('#tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-tpl="${k}" aria-pressed="false"><svg viewBox="0 0 45 45" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICON[k]}</svg><b>${t.n}</b><small>${t.kicker}</small></button>`).join('');
 $('#winter').innerHTML=WINTER.map(w=>`<option>${w}</option>`).join('');
 $('#pell').innerHTML=PELL.flatMap(c=>PPOS.map(p=>`<option value="${c}|${p}">Class ${c} · ${p}</option>`)).join('');
@@ -1369,11 +1586,13 @@ $('#rows').placeholder='Age / Gender: \nChief complaint: \nDiagnosis: \nTreatmen
 const FIELDS=['kicker','title','tooth','chips','rows','doc'];
 function setTpl(t){D.tpl=t;document.querySelectorAll('[data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tpl===t)));
   if(!S.touched.kicker)$('#kicker').value=D.kicker=TPL[t].kicker;if(!S.touched.title)$('#title').value=D.title=TPL[t].title;
-  if(t==='sheet'&&!D.rows){D.rows=$('#rows').placeholder;$('#rows').value=D.rows}
-  $('#tplHint').textContent=HINT[t];$('#surg').hidden=t!=='surgery';$('#rowsBox').hidden=t!=='sheet';$('#sample').hidden=t!=='endo'||!ASSET.s[0];
+  D.rowsT=D.rowsT||{};D.rows=D.rowsT[t]??(t==='sheet'?$('#rows').placeholder:TPL[t].rows?TPL[t].rows[1]:'');$('#rows').value=D.rows;
+  $('#rowsLab').textContent=TPL[t].rows?TPL[t].rows[0]:'بيانات الحالة (سطر لكل معلومة: الاسم: القيمة)';
+  $('#tplHint').textContent=HINT[t];$('#surg').hidden=t!=='surgery';$('#rowsBox').hidden=t!=='sheet'&&!TPL[t].rows;$('#sample').hidden=t!=='endo'||!ASSET.s[0];
   drawSlots();updateNav()}
 document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>setTpl(b.dataset.tpl));
 FIELDS.forEach(f=>$('#'+f).addEventListener('input',e=>{S.touched[f]=true;D[f]=e.target.value}));
+$('#rows').addEventListener('input',e=>{D.rowsT=D.rowsT||{};D.rowsT[D.tpl]=e.target.value});
 $('#disc').onchange=e=>D.disc=e.target.checked;$('#winter').onchange=e=>D.winter=e.target.value;
 $('#pell').onchange=e=>{[D.pell,D.pos]=e.target.value.split('|')};$('#pell').value='II|B';D.doc=$('#doc').value;
 function drawSlots(){const t=TPL[D.tpl];$('#slots').innerHTML=t.slots.map((l,i)=>{const k=D.tpl+i,p=D.ph[k];
@@ -1382,7 +1601,7 @@ function drawSlots(){const t=TPL[D.tpl];$('#slots').innerHTML=t.slots.map((l,i)=
   $('#slots').querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{const i=+b.dataset.i;if(e.target.classList.contains('x')){delete D.ph[D.tpl+i];drawSlots();updateNav();return}slotFor=i;$('#phIn').click()});
   $('#slots').querySelectorAll('[data-lab]').forEach(n=>n.oninput=()=>{D.lab[D.tpl+n.dataset.lab]=n.value})}
 // gallery labels are captions: empty by default (numbers only)
-['gallery','sheet'].forEach(t=>TPL[t].slots.forEach((l,i)=>D.lab[t+i]=''));
+['gallery','sheet','polaroid'].forEach(t=>TPL[t].slots.forEach((l,i)=>D.lab[t+i]=''));
 let slotFor=null;
 async function addPhoto(i,f){const url=URL.createObjectURL(f);const im=await loadImg(url);D.ph[D.tpl+i]={img:shrink(im),url,fx:.5,fy:.5,z:null}}
 $('#phIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||slotFor==null)return;try{await addPhoto(slotFor,f);showP1('')}catch(err){showP1('الصورة دي مش بتفتح، جرّب JPG أو PNG.')}drawSlots();updateNav()};
@@ -1505,7 +1724,9 @@ const I18N={
  "أثناء": "During",
  "أحمر": "Red",
  "أداة إضافية": "Extra instrument",
+ "أرقام الحالة": "Case numbers",
  "أرقام الخطوات": "Step numbers",
+ "أرقام كبيرة تلخّص الحالة: عدد التركيبات، الزيارات، الأيام… رقم في كل سطر (10: Zirconia crowns).": "Big numbers that sum up the case: crowns, visits, days… one per line (10: Zirconia crowns).",
  "أزرق ملكي": "Royal blue",
  "أسامي الصور": "Photo labels",
  "أسماء القنوات بتظهر على خريطة القنوات في أول الفيديو. القناة رقم 1 هي اللي الكاميرا بتتابعها لحد الـ apex.": "Canal names appear on the canal map at the start of the video. Canal 1 is the one the camera follows to the apex.",
@@ -1513,7 +1734,9 @@ const I18N={
  "أشعة بعد": "Post-op X-ray",
  "أشعة بعد الزراعة": "Post-op radiograph",
  "أشعة قبل": "Pre-op X-ray",
+ "أشعة قبل وبعد الزراعة (بتظهر كاملة من غير قص) وصور قبل وبعد، وتحتهم مواصفات الزرعة كمربعات.": "Radiographs before and after the implant (shown whole, never cropped) and before/after photos, with the implant details as tiles below.",
  "أشعة نهائية": "Final X-ray",
+ "أطفال": "Kids",
  "أعلى نقطة في حافة اللثة حوالين 11. تخطّى لو الشفة مغطياها.": "The highest point of the gingival margin around 11. Skip it if the lip covers it.",
  "أعلى نقطة في حافة اللثة حوالين 21. تخطّى لو الشفة مغطياها.": "The highest point of the gingival margin around 21. Skip it if the lip covers it.",
  "أقصى حاجة": "Maximum",
@@ -1522,6 +1745,7 @@ const I18N={
  "ألوان الفيديو (بتتحفظ لكل الأدوات)": "Video colours (saved for all tools)",
  "أو تخلي Claude يحددها.": "or let Claude place them.",
  "أول صورة ↔ الصورة دي": "First photo ↔ this photo",
+ "أول وآخر كبار": "First and last big",
  "إجباري": "Required",
  "إخفاء": "Hide",
  "إرسال الصور مش متاح هنا. دوس تاني وهيتبعت التحليل بس.": "Sending photos isn't available here. Tap again to send the analysis only.",
@@ -1612,6 +1836,8 @@ const I18N={
  "الأدوات والخامات اللي استخدمتها": "Instruments and materials you used",
  "الأدوات: high-speed handpiece و bur لإزالة التسوس، وبعدها الحشو و curing light. لو رفعت صورة أثناء (بعد التحضير) هتظهر مرحلة الـ cavity.": "Instruments: high-speed handpiece and bur to remove the caries, then the filling and curing light. If you upload a during photo (after the prep), the cavity stage appears.",
  "الأدوات: ultrasonic scaler على الـ gingival margin وبعده prophy cup للتلميع. صورة الأثناء مش محتاجها.": "Instruments: ultrasonic scaler along the gingival margin, then a prophy cup for polishing. No during photo needed.",
+ "الأرقام (الرقم: الوصف)": "Numbers (number: meaning)",
+ "الأرقام قبل وبعد (الاسم: قبل → بعد)": "Numbers before and after (name: before → after)",
  "الأسماء (بعد Dr.) · أكتر من دكتور؟ افصل بـ &": "Names (after Dr.): more than one doctor? Separate with &",
  "الأسماء (بعد Dr.) — أكتر من دكتور؟ افصل بـ &": "Names (after Dr.): more than one doctor? Separate with &",
  "الأسنان السفلية": "Lower teeth",
@@ -1620,7 +1846,8 @@ const I18N={
  "الأشعة بالترتيب على خط زمني: Pre-op ثم W-L ثم Master cone ثم Post-op. محتاج 2 على الأقل.": "Radiographs in order on a timeline: Pre-op, then W-L, then Master cone, then Post-op. At least 2 needed.",
  "الأشعة بتتلف وتتقص بس، ومش بتتعكس.": "Radiographs are only rotated and cropped, never mirrored.",
  "الأشعة بتظهر زي ما هي من غير أي تعديل. الزرعة والدريل في مشاهد التخطيط رسم توضيحي ومكتوب عليها كده.": "Radiographs are shown exactly as they are, with no editing. The implant and drill in the planning scenes are illustrations and labelled as such.",
- "الأشعة كبيرة": "Radiograph large",
+ "الأشعة فوق والصور تحت": "X-rays above, photos below",
+ "الأشعة كبيرة": "X-rays big",
  "الأشعة كبيرة وعليها دايرة على السنة، وتحتها Winter وPell & Gregory. صور قبل وبعد اختياري.": "A large radiograph with a ring on the tooth, with Winter and Pell & Gregory below. Before and after photos are optional.",
  "الأشعة والصور": "Radiographs and photos",
  "الأشعة والصور جنب بعض": "Radiograph and photos side by side",
@@ -1668,8 +1895,10 @@ const I18N={
  "الخامة:": "Material:",
  "الخط اللبني لازم يمشي على الحد الداخلي للشفة العليا والسفلى — ده الشباك اللي الأسنان الجديدة هتظهر جواه. اسحب أي نقطة علشان تظبطه.": "The milky line must follow the inner edge of the upper and lower lips: that is the window the new teeth appear in. Drag any point to adjust it.",
  "الخطوات": "Steps",
+ "الخطوات (الزيارة: اللي اتعمل)": "Steps (visit: what was done)",
  "الخطوات بتتكتب لوحدها حسب الخامة ونوع السمنت. في \"احترافي\" تقدر تعدّل كل خطوة وتكتب اسم المنتج اللي استخدمته.": "Steps are written automatically from the material and cement type. In Professional you can edit each step and type the product you used.",
  "الخلفية:": "Background:",
+ "الدرجة وتفاصيل الجلسة (Shade: قبل → بعد)": "Shade and session details (Shade: before → after)",
  "الدوران": "Rotation",
  "الرأس مايل في الصورة — التصميم بيتظبط على خط الحدقتين.": "The head is tilted in the photo: the design follows the interpupillary line.",
  "الرباعية": "Lateral",
@@ -1697,7 +1926,11 @@ const I18N={
  "الصور من زوايا مختلفة: اعرض كل صورة كاملة لوحدها (من غير محاذاة)": "Photos from different angles: show each photo whole on its own (no alignment)",
  "الصورة": "Photo",
  "الصورة المختارة": "Selected photo",
+ "الصورة جنب الخطوات": "Photo beside the steps",
+ "الصورة خلفية": "Photo as background",
  "الصورة دي مش بتفتح، جرّب JPG أو PNG.": "This image won't open. Try JPG or PNG.",
+ "الصورة فوق": "Photo on top",
+ "الصورة كبيرة": "Big photo",
  "الصورة كبيرة، جرّب لوجو أصغر.": "The image is too big; try a smaller logo.",
  "الصورة مترفضة. جرب صورة أصغر أو JPG.": "The image was rejected. Try a smaller image or JPG.",
  "الصورة مستوية.": "The photo is level.",
@@ -1727,6 +1960,7 @@ const I18N={
  "القطر (mm)": "Diameter (mm)",
  "القناة": "Canal",
  "القنوات": "Canals",
+ "الكلام كبير": "Big quote",
  "اللثة (+ لفوق)": "Gingiva (+ up)",
  "اللون": "Shade",
  "المتوسط 63 mm. لو قستها للمريض اكتبها، المقاسات هتبقى أدق.": "Average 63 mm. If you measured the patient, type it for more accurate sizes.",
@@ -1756,8 +1990,9 @@ const I18N={
  "الناب": "Canine",
  "النتائج": "Results",
  "النتيجة تحت": "Result below",
- "النتيجة كبيرة": "Result large",
+ "النتيجة كبيرة": "Result big",
  "النسب والعدد": "Proportions & count",
+ "النصايح (سطر لكل نصيحة)": "Tips (one per line)",
  "النقاط": "Points",
  "النقط اللي عليها": "The points marked with",
  "النقطة الدهبي = راس الزرعة (ناحية اللثة)، والنقطة الزرقا = الـ apex. اسحبهم لو المكان محتاج تظبيط. العرض بيتظبط من المقاس اللي اخترته.": "Gold dot = implant platform (gum side), blue dot = apex. Drag them if the position needs adjusting. The width follows the size you chose.",
@@ -1786,6 +2021,7 @@ const I18N={
  "بعد التحضير · اختياري": "After prep · optional",
  "بلون الثيم": "Theme colour",
  "بنفسجي": "Purple",
+ "بولارويد": "Polaroid",
  "بيانات البوست": "Post details",
  "بيانات الحالة": "Case details",
  "بيانات الحالة (سطر لكل معلومة: الاسم: القيمة)": "Case details (one per line: name: value)",
@@ -1835,6 +2071,7 @@ const I18N={
  "تقدر تسحب أي نقطة لو محتاجة تتظبط، أو كمّل على حدود الشفايف.": "You can drag any point that needs adjusting, or continue to the lip outline.",
  "تقرير المعمل": "Lab report",
  "تقسيم السنان مش مظبوط؟": "Teeth split wrong?",
+ "تقويم": "Orthodontics",
  "تقويم · شهر بشهر": "Ortho · month by month",
  "تكبير": "Zoom in",
  "تكبير +": "Zoom in +",
@@ -1880,9 +2117,13 @@ const I18N={
  "حصلت مشكلة:": "Something went wrong:",
  "حط نقطة قمة الـ cusp": "Place the cusp tip point",
  "حواف ناعمة": "Soft edges",
+ "خط التقدم": "Progress rail",
  "خط العنوان:": "Title font:",
  "خط اللثة (+ crown lengthening)": "Gingival line (+ crown lengthening)",
  "خط زمني": "Timeline",
+ "خطة العلاج": "Treatment plan",
+ "خطة العلاج زيارة بزيارة على خط زمني، وصورة اختياري جنبها.": "The treatment plan visit by visit on a timeline, with an optional photo beside it.",
+ "خطوات بس": "Steps only",
  "خطوط التحليل": "Analysis lines",
  "خفيف": "Light",
  "خلص بوست التجربة المجانية. اشترك علشان تكمل · Free trial used: subscribe to continue.": "Your free trial post is used. Subscribe to continue.",
@@ -1895,6 +2136,7 @@ const I18N={
  "دهبي": "Gold",
  "دهبي (Gold)": "Gold",
  "دوس على أي سنة علشان تشيلها من التبييض أو تزوّدها (مثلاً سنة عليها كراون).": "Tap a tooth to remove it from the whitening or add it back (e.g. a tooth with a crown).",
+ "رأي المريض": "Patient review",
  "راجع": "Review",
  "راجع النقاط": "Review the points",
  "راجع النقط بسرعة. اسحب أي نقطة لمكانها، أو اختار اسمها من تحت والمس مكانها.": "Review the points quickly. Drag any point into place, or choose its name below and tap its place.",
@@ -1926,6 +2168,7 @@ const I18N={
  "زاوية الدوران": "Rotation angle",
  "زاوية الفم الشمال": "Left mouth corner",
  "زاوية الفم اليمين": "Right mouth corner",
+ "زراعة": "Implant",
  "زراعة · من الأشعة للتركيبة": "Implants · from X-ray to crown",
  "زرقا (Heat-treated)": "Blue (Heat-treated)",
  "زمردي": "Emerald",
@@ -1935,6 +2178,8 @@ const I18N={
  "زي الصورة": "As in the photo",
  "زي ما هي في ظل": "As is, in shadow",
  "سبب التعويض": "Reason for the implant",
+ "سجلات التقويم الأساسية: Frontal فوق، Right و Left، وتحتهم Upper و Lower occlusal.": "The basic ortho records: frontal on top, right and left, then upper and lower occlusal.",
+ "سجلات تقويم": "Ortho records",
  "سريع وأوتوماتيك": "Quick and automatic",
  "سطر تحت العنوان (اختياري)": "Line under the title (optional)",
  "سماوي": "Sky blue",
@@ -1948,6 +2193,7 @@ const I18N={
  "شبابي": "Youthful",
  "شبكة": "Grid",
  "شبكة 2×2": "2×2 grid",
+ "شبكة السجلات": "Records grid",
  "شريط": "Bar",
  "شريطين": "Two bars",
  "شغّل الفيديو اللي فوق واضغط عليه ضغطة طويلة علشان تحفظه.": "Play the video above and long-press it to save it.",
@@ -1955,6 +2201,7 @@ const I18N={
  "شكل الإطار": "Frame style",
  "شكل البوست": "Post layout",
  "شكل الوش:": "Face shape:",
+ "شكل مرح لحالات الأطفال: نجوم وألوان وكروت مايلة.": "A playful look for kids' cases: stars, colours and tilted cards.",
  "شمال": "Left",
  "شوف التحليل": "See the analysis",
  "شوف الفيديو": "Watch the video",
@@ -1963,12 +2210,15 @@ const I18N={
  "شيل اللوجو": "Remove logo",
  "شيلها": "Remove it",
  "صغير": "Small",
+ "صف": "Row",
  "صمّم الابتسامة": "Design the smile",
  "صوت الفيديو (مزيكا بتاعتنا من غير حقوق)": "Video sound (our own royalty-free music)",
+ "صور التقويم بالترتيب واكتب الشهر تحت كل صورة (6 months، 12 months…). خط التقدم بيترسم لوحده.": "Ortho photos in order, with the month under each (6 months, 12 months…). The progress rail draws itself.",
  "صور الحالة": "Case photos",
  "صور الحالة بالترتيب": "Case photos in order",
  "صور المراحل": "Stage photos",
  "صور بس، والباقي اتساب.": "photos only; the rest were left out.",
+ "صور بولارويد مايلة بخط إيد تحت كل صورة: اكتب التعليق مكان اسم الصورة.": "Tilted instant photos with a handwritten caption: type the caption in the photo's name.",
  "صور على الأقل.": "photos are needed.",
  "صور فوق الجدول": "Photos above the table",
  "صور من نفس الزاوية تقريباً. مش لازم نفس الزوم أو نفس القص — الموقع بيظبطهم على بعض.": "Photos from about the same angle. They don't need the same zoom or crop: the site aligns them.",
@@ -1983,8 +2233,13 @@ const I18N={
  "صورة بعد اتظبطت على صورة قبل ✓": "After photo aligned to the before photo ✓",
  "صورة تانية": "Another photo",
  "صورة علبة الخامة (اختياري)": "Material box photo (optional)",
+ "صورة على الغلاف كله": "Full-bleed photo",
+ "صورة في إطار": "Framed photo",
  "صورة قبل": "Before photo",
  "صورة قبل (وصورة الـ prep لو عندك) فوق، والنتيجة كبيرة تحت.": "Before photo (and the prep photo if you have one) on top, the result large below.",
+ "صورة قبل وبعد في إطار واحد مقسوم بخط مائل. الصورتين لازم يكونوا من نفس الزاوية.": "Before and after in one frame split by a slanted line. Both photos need the same angle.",
+ "صورة قبل وبعد، وتحتهم الأرقام: عمق الجيوب، النزيف، البلاك… قبل → بعد.": "Before and after photos with the numbers below: pocket depth, bleeding, plaque… before → after.",
+ "صورة قبل وبعد، ودليل الألوان VITA عليه الدرجة قبل وبعد وعدد الدرجات اللي اتفتحت.": "Before and after photos, and a VITA shade guide marking the shade before and after and how many shades lighter.",
  "صورة قبل/بعد (PNG)": "Before/after image (PNG)",
  "صورة كبيرة": "Large photo",
  "صورة مش بتفتح، جرّب JPG أو PNG.": "A photo won't open. Try JPG or PNG.",
@@ -2025,6 +2280,8 @@ const I18N={
  "عن الـ facial midline.": "from the facial midline.",
  "عنوان الحالة": "Case title",
  "غامقة": "Dark",
+ "غلاف مجلة": "Magazine cover",
+ "غلاف مجلة: صورة النتيجة على البوست كله، وعنوان كبير، وصورة قبل في دايرة. الكلمات المختصرة بتبقى عناوين جانبية.": "A magazine cover: the result across the whole post, a big title and the before photo in a circle. The short tags become cover lines.",
  "غيّر الصورة": "Change photo",
  "فاتحة": "Light",
  "فرق في مستوى اللثة بين الثنيتين.": "Difference in gingival level between the two centrals.",
@@ -2048,25 +2305,33 @@ const I18N={
  "قبل فوق وبعد تحت": "Before above, after below",
  "قبل وبعد (أي علاج)": "Before & after (any treatment)",
  "قبل وبعد جنب بعض": "Before and after side by side",
+ "قبل وبعد مائل": "Slanted before/after",
  "قبل ↔ بعد": "Before ↔ after",
  "قسّم أدق": "Split finer",
  "قسّم أقل": "Split coarser",
+ "قطع في النص": "Straight cut",
+ "قطع مائل": "Slanted cut",
  "قمة الـ cusp": "Cusp tip",
  "قناة": "Canal",
  "قوس الابتسامة": "Smile arc",
  "كارت قبل": "Before card",
  "كبير": "Large",
  "كراون": "Crown",
+ "كروت بس": "Cards only",
+ "كروت ونجوم": "Cards and stars",
  "كل الاختيارات والتعديلات": "All options and adjustments",
  "كل السنان": "All teeth",
  "كل النقاط اتحددت ✓": "All points placed ✓",
  "كل خطوة بتظهر على الأشعة بلون السائل بتاعها، والـ paper points بتنشف كل قناة لوحدها قبل السيلر.": "Each step appears on the radiograph in its fluid's colour, and paper points dry each canal on its own before the sealer.",
  "كلام العلامة المائية": "Watermark text",
+ "كلام المريض (بإذنه)": "The patient's words (with consent)",
+ "كلام المريض عن تجربته (بإذنه)، 5 نجوم، وصورة النتيجة. اكتب نوع العلاج مكان \"السنة / الحالة\".": "The patient's words about the experience (with consent), 5 stars and the result photo. Type the treatment in the \"tooth / case\" field.",
  "كليبات من العيادة": "Clinic clips",
  "كليبات وصور من العيادة": "Clinic clips and photos",
  "كمّل النقاط": "Continue the points",
  "لازم": "Required",
  "لتحت": "Down",
+ "لثة وتنظيف": "Perio & scaling",
  "لغة الكتابة:": "Video text language:",
  "لف": "Rotate",
  "لف 90°": "Rotate 90°",
@@ -2091,6 +2356,7 @@ const I18N={
  "ليموني": "Lime",
  "ماركة الزرعة (اختياري)": "Implant brand (optional)",
  "مبكرة": "Early",
+ "متبعترة": "Scattered",
  "متقطع": "Dashed",
  "متماثلة.": "Symmetric.",
  "متوافق": "Consonant",
@@ -2178,6 +2444,7 @@ const I18N={
  "منتصف الحافة القاطعة للثنية 21.": "Middle of the incisal edge of 21.",
  "منتصف الشفة العليا": "Upper lip midpoint",
  "منطبق": "Aligned",
+ "مواصفات الزرعة (سطر لكل معلومة: الاسم: القيمة)": "Implant details (one per line: name: value)",
  "ميلان الحافة القاطعة": "Incisal plane tilt",
  "ميلان خط الحدقتين في الصورة": "Interpupillary line tilt in the photo",
  "مينفعش تتعالج · Non-restorable": "Non-restorable tooth",
@@ -2185,6 +2452,8 @@ const I18N={
  "ناحية يمين المريض": "toward the patient's right",
  "ناعمة": "Soft",
  "نسبة عرض/طول الثنية": "Central width/length ratio",
+ "نصايح للمريض": "Patient tips",
+ "نصايح للمريض بعد العلاج أو للتوعية: نصيحة في كل سطر، وصورة اختياري.": "Tips for patients after treatment or for awareness: one tip per line, photo optional.",
  "نصوص الفيديو": "Video texts",
  "نعناعي": "Mint",
  "نفس التعديل على السنة المقابلة": "Same change on the opposite tooth",
