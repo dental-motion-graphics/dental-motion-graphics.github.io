@@ -49,6 +49,7 @@ html.drs-locked #drs-gate{display:block}
   <h2 id="drs-t"></h2>
   <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
   <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
+  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 عرض لفترة محدودة</b> · الحق قبل ما الأسعار تتغير</div>
   <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i id="drs-save"></i></button></div>
   <div class="drs-lim" id="drs-lim" hidden></div>
   <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
@@ -454,6 +455,9 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font
       <div class="step"><b>2</b><h3>ادفع على واتساب</h3><p>شهري أو سنوي. السنوي أوفر من 12 شهر.</p></div>
       <div class="step"><b>3</b><h3>دوس على لينك التفعيل</h3><p>من نفس الجهاز اللي بعت منه. الكود باسمك، لجهازك بس، ولحد تاريخ معين.</p></div>
     </div>
+    <div class="offer" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0;padding:12px 16px;border-radius:16px;border:1.5px solid #d9b45a;background:linear-gradient(90deg,rgba(217,180,90,.18),rgba(95,211,223,.10))"><span style="background:#d9b45a;color:#16130b;font-weight:700;border-radius:999px;padding:4px 12px;font-size:13px;animation:offerPulse 1.6s ease-in-out infinite">🔥 عرض لفترة محدودة</span><b style="font-size:16px">الأسعار دي عرض لفترة محدودة: الحق قبل ما تتغير</b><span dir="ltr" style="color:#8d97a2;font-size:13px">Limited-time offer · grab it before prices change</span></div>
+    <style>@keyframes offerPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,180,90,.6)}50%{box-shadow:0 0 0 8px rgba(217,180,90,0)}}@media (prefers-reduced-motion:reduce){.offer span{animation:none!important}}</style>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 0;padding:10px 16px;border-radius:16px;border:1px solid rgba(71,201,138,.55);background:rgba(71,201,138,.08)"><span style="width:10px;height:10px;border-radius:50%;background:#47c98a;box-shadow:0 0 0 4px rgba(71,201,138,.25);animation:offerPulse 1.6s infinite"></span><b>💬 الدعم متاح علطول على واتساب</b><span style="color:#8d97a2;font-size:13px">أي سؤال أو مشكلة في أي أداة، ابعتلنا وهنرد عليك</span><span dir="ltr" style="color:#8d97a2;font-size:13px">Support always available</span></div>
     <div id="priceList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:18px 0 6px"></div>
     <div class="cta" style="justify-content:flex-start"><a class="btn pri" id="buyWa" target="_blank" rel="noopener" hidden>اشترك على واتساب</a><span id="myPlan" style="color:var(--mute);align-self:center"></span></div>
   </section>
