@@ -388,6 +388,7 @@ progress{width:100%;height:10px;accent-color:var(--teal)}
 .stchips button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .cemsteps{display:grid;gap:6px}.cemrow{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:6px;border:1px solid rgba(255,255,255,.08);border-radius:12px}.cemrow .prod{grid-column:2}
 .cemrow input[type=text]{min-width:0}
+.tsum .tnote{display:block;width:100%;font-style:normal;color:#e8b44c;font-weight:600;margin-bottom:6px}
 .tsum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-weight:700}.tsum b{font-size:22px;color:var(--teal,#5fd3df)}.tsum span{padding:3px 10px;border-radius:999px;background:rgba(95,211,223,.16);border:1px solid rgba(95,211,223,.5);font-size:14px}
 /* Day look for the tool pages (html.theme-light, set by the site bar or shared/i18n.js) + English font. The photo/video stages stay black. */
 html.lang-en{--ui:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -1419,10 +1420,13 @@ function prepareStory(o){ // o:{stages:[{img,type,label}], AL:[{m}], cav, lang, 
     ex.setTransform(1,0,0,1,0,0);ex.globalCompositeOperation='destination-in';ex.drawImage(m,0,0);x.drawImage(e,0,0);St.push(c)});
   const r={...o,W,H,WS,rw,rh,St,teeth:teethIn(o.teeth,null,W,H,WS,rw,rh)};
   const cav=o.cav;
-  if(cav){const bx=cav.box,cw=bx.x1-bx.x0,ch=bx.y1-bx.y0,size=Math.max(cw,ch,W*.12);r.tooth={x:(bx.x0+bx.x1)/2,y:(bx.y0+bx.y1)/2,s:size*2.2};
+  if(cav){const bx=cav.box,cw=bx.x1-bx.x0,ch=bx.y1-bx.y0,size=Math.max(cw,ch,W*.12);r.tooth={x:(bx.x0+bx.x1)/2,y:(bx.y0+bx.y1)/2,s:r.teeth&&r.teeth.list.length>1?Math.max(cw*1.12,ch*2.4,W*.2):size*2.2};
     r.cavC=regionMask(r,cav,1.06,.5);r.matC=regionMask(r,cav,1.28,.9);
     r.burPath=coverPath(cav,{rk:.5});r.fillPath=coverPath(cav,{rk:.55,rim:true});r.caries=cariesSpots(r,cav)}
   else r.tooth={x:W/2,y:H/2,s:Math.min(W,H)*.5};
+  /* a row of crowns/veneers wider than the portrait frame: let the camera zoom out (down to the whole photo width) so every treated
+     tooth stays in view; the bands above and below get a blurred copy of the photo (drawSrc) */
+  {const cz=Math.max(FW/W,FH/H),con=Math.min(FW/W,FH/H);r.zMin=Math.min(cz,Math.max(con,FW*.8/r.tooth.s))}
   return r}
 /* the doctor's chosen teeth (crowns, veneers…) in reference px. In free mode they were picked on the last photo itself: map them
    through the same cover framing that built R.St for it */
@@ -1464,11 +1468,18 @@ function buildTimeline(){SC=[];let t=0;const add=(id,d,extra={})=>{SC.push({id,a
 
 /* ---------- camera ---------- */
 function coverZ(){return Math.max(FW/R.W,FH/R.H)}
-function toothZ(k=1){return Math.max(coverZ(),FW*.8/R.tooth.s*k)}
-function view(cxp,cyp,z){z=Math.max(z,coverZ());const hw=FW/2/z,hh=FH/2/z;cxp=clamp(cxp,hw,R.W-hw);cyp=clamp(cyp,hh,R.H-hh);return{cx:cxp,cy:cyp,z,X:p=>(p-cxp)*z+FW/2,Y:p=>(p-cyp)*z+FH/2}}
+function wideZ(){return Math.min(coverZ(),R.zMin||coverZ())}
+function toothZ(k=1){return Math.max(wideZ(),FW*.8/R.tooth.s*k)}
+function view(cxp,cyp,z){z=Math.max(z,wideZ());const hw=FW/2/z,hh=FH/2/z;cxp=2*hw>=R.W?R.W/2:clamp(cxp,hw,R.W-hw);cyp=2*hh>=R.H?R.H/2:clamp(cyp,hh,R.H-hh);return{cx:cxp,cy:cyp,z,X:p=>(p-cxp)*z+FW/2,Y:p=>(p-cyp)*z+FH/2}}
 function camLerp(a,b,u){const e=eIO(u);return view(lerp(a[0],b[0],e),lerp(a[1],b[1],e),Math.exp(lerp(Math.log(a[2]),Math.log(b[2]),e)))}
-const CAM={wide:()=>[R.tooth.x,R.tooth.y,coverZ()],tooth:k=>[R.tooth.x,R.tooth.y,toothZ(k)]};
-function drawSrc(src,V,a=1){cx.save();cx.globalAlpha=a;cx.imageSmoothingQuality='high';cx.drawImage(src,V.X(0),V.Y(0),R.W*V.z,R.H*V.z);cx.restore()}
+const CAM={wide:()=>[R.tooth.x,R.tooth.y,wideZ()],tooth:k=>[R.tooth.x,R.tooth.y,toothZ(k)]};
+const BLUR=new WeakMap();
+function backdrop(src){let b=BLUR.get(src);if(!b){b=document.createElement('canvas');b.width=135;b.height=240;const x=b.getContext('2d'),z=Math.max(135/src.width,240/src.height),cxp=clamp(R.tooth.x*src.width/R.W,135/2/z,src.width-135/2/z);
+  x.filter='blur(7px) brightness(.62) saturate(1.1)';x.drawImage(src,135/2-cxp*z,120-src.height/2*z,src.width*z,src.height*z);BLUR.set(src,b)}return b}
+function drawSrc(src,V,a=1){cx.save();cx.globalAlpha=a;cx.imageSmoothingQuality='high';
+  const y0=V.Y(0),y1=V.Y(R.H);if((y0>0||y1<FH)&&R.St.includes(src)){cx.drawImage(backdrop(src),-20,-20,FW+40,FH+40);
+    cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=40}
+  cx.drawImage(src,V.X(0),y0,R.W*V.z,R.H*V.z);cx.restore()}
 
 /* ---------- reveal (brush along a path ∩ region mask) ---------- */
 const MK={};
@@ -1534,14 +1545,14 @@ function toolUnit(V){return R.tooth.s*V.z/7.2}
 function sHook(t,s){const n=R.clips.length,d=(s.b-s.a)/n,i=Math.min(n-1,Math.floor((t-s.a)/d)),lt=(t-s.a)-i*d,c=R.clips[i],el=c.el,iw=el.videoWidth||el.width,ih=el.videoHeight||el.height;
   cx.fillStyle='#000';cx.fillRect(0,0,FW,FH);if(iw&&ih){const z=Math.max(FW/iw,FH/ih)*(1.16-.12*eOut(lt/d));cx.drawImage(el,(FW-iw*z)/2,(FH-ih*z)/2,iw*z,ih*z)}
   if(R.grade!=='clean'){cx.save();cx.globalAlpha=.2;cx.globalCompositeOperation='soft-light';cx.fillStyle='#1f8f9a';cx.fillRect(0,0,FW,FH);cx.restore()}vignette(.55);flash(i>0?Math.max(0,1-lt/.09)*.8:0)}
-function sIntro(t,s){const p=(t-s.a)/(s.b-s.a),V=camLerp(CAM.wide(),[R.tooth.x,R.tooth.y,coverZ()*1.12],p);drawSrc(R.St[0],V);
+function sIntro(t,s){const p=(t-s.a)/(s.b-s.a),V=camLerp(CAM.wide(),[R.tooth.x,R.tooth.y,wideZ()*1.12],p);drawSrc(R.St[0],V);
   cx.save();cx.fillStyle=`rgba(4,7,10,${.55-.2*p})`;cx.fillRect(0,0,FW,FH);cx.restore();vignette(.6);
   const q=eOut(seg(t,s.a+.15,s.a+.8)),title=R.title||tx('case');cx.save();cx.globalAlpha=q;cx.translate(0,(1-q)*40);
   text(title,FW/2,FH*.44,{kind:'big',size:isAr()?104:150,spacing:isAr()?0:4,weight:isAr()?'800':'',blur:30});cx.restore();
   const w=560*eOut(seg(t,s.a+.4,s.a+1));cx.fillStyle=TH.a;cx.fillRect(FW/2-w/2,FH*.44+40,w,5);
   text(drNames().join(' & '),FW/2,FH*.44+120,{kind:'serif',size:52,weight:'italic 600',a:eOut(seg(t,s.a+.7,s.a+1.2))});
   stepper(0,eOut(seg(t,s.a+1,s.a+1.5)));flash(Math.max(0,1-(t-s.a)/.25)*.6)}
-function sDx(t,s){const p=(t-s.a)/(s.b-s.a),V=camLerp([R.tooth.x,R.tooth.y,coverZ()*1.12],CAM.tooth(1),eOut(seg(t,s.a,s.a+1.2)));drawSrc(R.St[0],V);
+function sDx(t,s){const p=(t-s.a)/(s.b-s.a),V=camLerp([R.tooth.x,R.tooth.y,wideZ()*1.12],CAM.tooth(1),eOut(seg(t,s.a,s.a+1.2)));drawSrc(R.St[0],V);
   if(R.cav&&R.caries&&(isFill()||R.treat==='inlay'||R.treat==='onlay')){const C=R.caries,g=.55+.35*Math.sin(t*7),a=seg(t,s.a+1.2,s.a+1.7)*(1-seg(t,s.b-.3,s.b));if(a>0){cx.save();cx.globalAlpha=a*g;cx.globalCompositeOperation='screen';cx.filter='blur(3px)';cx.drawImage(C.c,V.X(C.x0),V.Y(C.y0),C.c.width/C.s*V.z,C.c.height/C.s*V.z);cx.restore()}}
   scrims(1);vignette(.45);
   const X=V.X(R.tooth.x),Y=V.Y(R.tooth.y),rr=R.tooth.s*V.z*.42;scanRing(X,Y,rr,seg(t,s.a+.9,s.a+1.4),t);
@@ -1667,7 +1678,7 @@ function sCem(t,s){const L=R.cem,n=L.length,i=s.i,p0=s.a+.9,per=(s.b-.6-p0)/n;fr
 /* ---------- the treated teeth: outlines drawn tooth by tooth, FDI numbers, a counter and a lit dental chart ---------- */
 const TNOUN={crown:{en:['Crown','Crowns'],ar:'كراون'},veneer:{en:['Veneer','Veneers'],ar:'فينير'},bridge:{en:['Bridge unit','Bridge units'],ar:'وحدة بريدج'},inlay:{en:['Inlay','Inlays'],ar:'Inlay'},onlay:{en:['Onlay','Onlays'],ar:'Onlay'}};
 function sTeeth(t,s){const T=R.teeth,L=T.list,n=L.length,b=T.box,bw=b.x1-b.x0,bh=b.y1-b.y0,p=(t-s.a)/(s.b-s.a);
-  const zw=Math.min(FW*.86/Math.max(bw,1),FH*.36/Math.max(bh,1))*(1+.04*p),src=R.St[R.St.length-1];let V;
+  const zw=Math.min(FW*Math.min(.86,.32+.11*n)/Math.max(bw,1),FH*.3/Math.max(bh,1))*(1+.04*p),src=R.St[R.St.length-1];let V;
   if(zw>=coverZ()){V=view((b.x0+b.x1)/2,(b.y0+b.y1)/2+bh*.15,zw);drawSrc(src,V)}
   else{/* wide photo (many teeth): zoom out below cover so every chosen tooth is in frame; blurred cover behind it */
     const B=view((b.x0+b.x1)/2,(b.y0+b.y1)/2,coverZ());cx.save();cx.filter='blur(28px)';drawSrc(src,B);cx.restore();cx.fillStyle='rgba(4,7,10,.35)';cx.fillRect(0,0,FW,FH);
@@ -1962,16 +1973,25 @@ function selIdx(){let i=S.stages.length-1;while(i>0&&S.stages[i].type==='impress
 function selImg(){const i=selIdx();return S.free?S.stages[i].img:warpI(i)}
 function inMaskOf(C,x,y){const X=Math.floor(x*C.k),Y=Math.floor(y*C.k);return X>=0&&Y>=0&&X<C.mw&&Y<C.mh&&C.mask[Y*C.mw+X]}
 function toothAt(x,y){if(!S.sp)return null;return S.sp.teeth.find(t=>inMaskOf(t,x,y))||null}
-function splitRun(auto){S.sp=splitTeeth(selImg(),{sens:TP.sens||1,lower:S.arch==='l'});if(!S.sp){S.sel=new Set();return}if(auto||!S.sel)autoPick();teethApply()}
-function autoPick(){const T=S.sp.teeth,sel=new Set();
-  if(S.chg)T.forEach(t=>{let n=0,h=0;for(let i=0;i<t.mask.length;i+=3)if(t.mask[i]){n++;const x=(i%t.mw)/t.k,y=((i/t.mw)|0)/t.k;if(inMaskOf(S.chg,x,y))h++}if(n&&h/n>.35)sel.add(t.i)});
+function splitRun(auto){S.sp=splitTeeth(selImg(),{sens:TP.sens||1,lower:S.arch==='l'});
+  // an occlusal (mirror) view runs the arch top to bottom: splitting it into teeth is not reliable, so the treated area comes from the change instead
+  if(S.sp&&S.sp.vert)S.sp=null;
+  if(!S.sp){S.sel=new Set();return}if(auto||!S.sel)autoPick();teethApply()}
+/* how much each split tooth changed between the first and the last photo (aligned): mean per-pixel change of lightness and
+   yellowness after evening out the overall exposure. Teeth that changed at least ~45 % as much as the most-changed one are picked */
+function toothChange(){if(S.free||!S.sp)return null;try{const T=S.sp.teeth,mw=T[0].mw,mh=T[0].mh,k=T[0].k,g=(im)=>{const c=document.createElement('canvas');c.width=mw;c.height=mh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,mw,mh);return x.getImageData(0,0,mw,mh).data};
+    const A=g(S.stages[0].img),B=g(selImg());let sa=0,sb=0,n=0;T.forEach(t=>{for(let i=0;i<t.mask.length;i+=2)if(t.mask[i]){const j=i*4;sa+=A[j]+A[j+1]+A[j+2];sb+=B[j]+B[j+1]+B[j+2];n++}});if(!n)return null;const gn=sa/sb;
+    return T.map(t=>{let d=0,m=0;for(let i=0;i<t.mask.length;i+=2)if(t.mask[i]){const j=i*4,ya=(A[j]+A[j+1]+A[j+2])/3,yb=(B[j]+B[j+1]+B[j+2])/3*gn,ea=(A[j]+A[j+1])/2-A[j+2],eb=((B[j]+B[j+1])/2-B[j+2])*gn;d+=Math.abs(ya-yb)+Math.abs(ea-eb);m++}return m?d/m:0})}catch(e){return null}}
+function autoPick(){const T=S.sp.teeth,sel=new Set();const D=toothChange();S.tchg=D;
+  if(D){const mx=Math.max(...D);if(mx>14)D.forEach((d,i)=>{if(d>=mx*.45&&d>10)sel.add(T[i].i)})}
+  if(!sel.size&&S.chg)T.forEach(t=>{let n=0,h=0;for(let i=0;i<t.mask.length;i+=3)if(t.mask[i]){n++;const x=(i%t.mw)/t.k,y=((i/t.mw)|0)/t.k;if(inMaskOf(S.chg,x,y))h++}if(n&&h/n>.35)sel.add(t.i)});
   if(!sel.size){const want=Math.min(T.length,TP.n[S.treat]||TDEF[S.treat]||1),m=S.sp.mid;const order=[];for(let d=0;order.length<T.length;d++){if(m+d<T.length)order.push(m+d);if(m-1-d>=0)order.push(m-1-d)}
     if(want===1&&!S.sp.vert){const cx=S.sp.w/2;order.sort((a,b)=>Math.abs(T[a].c[0]-cx)-Math.abs(T[b].c[0]-cx))}order.slice(0,want).forEach(i=>sel.add(i))}
   S.sel=sel}
 function teethApply(){if(!S.free&&S.sp){const r=teethRegion(S.sp,S.sel);if(r)S.cav=r}S.dirtyReel=true;teethSum()}
 const fdiLab=i=>S.sp.vert?String(i+1):String(fdiOf(i,S.sp.mid,S.arch!=='l'));
-function teethSum(){const el=$('#teethSum');if(!el)return;if(!S.sp){el.innerHTML='<span>مقدرتش أقسّم السنان في الصورة دي. استخدم "زوّد ✎" وارسم.</span>';return}
-  const L=[...S.sel].sort((a,b)=>a-b);el.innerHTML=`<b>${L.length}</b> ${L.length===1?'سنة':'سنان'}`+L.map(i=>`<span>${fdiLab(i)}</span>`).join('')}
+function teethSum(){const el=$('#teethSum');if(!el)return;if(!S.sp){el.innerHTML='<span>الصورة دي occlusal أو مقدرتش أقسّم السنان فيها، فالمكان اتحدد من الفرق بين الصور. لو محتاج تعدّله استخدم "زوّد ✎" و"امسح".</span>';return}
+  const L=[...S.sel].sort((a,b)=>a-b);el.innerHTML=(S.free?'<em class="tnote">الصور من زوايا مختلفة، فمقدرتش أعرف السنان اللي اتعملت لوحدي: دوس على كل سنة اتعملت ✋</em>':'')+`<b>${L.length}</b> ${L.length===1?'سنة':'سنان'}`+L.map(i=>`<span>${fdiLab(i)}</span>`).join('')}
 function teethFor(){if(!S.sp||!S.sel||!S.sel.size||S.treat==='filling')return null;const m=CEM_MAT.find(x=>x[0]===(S.cemMat||(CEM_DEF[S.treat]||[])[0]));
   return{list:S.sp.teeth.filter(t=>S.sel.has(t.i)).map(t=>({contour:t.contour,fdi:S.sp.vert?0:fdiOf(t.i,S.sp.mid,S.arch!=='l')})),upper:S.arch!=='l',vert:S.sp.vert,mat:m?m[1].split(' /')[0]:''}}
 async function enterReview(){teethUI();$('#stChips').innerHTML='';S.stages.forEach((st,i)=>{const b=document.createElement('button');b.textContent=`${i+1}`+(st.label?' '+st.label:'');b.setAttribute('aria-pressed',String(i===S.view));b.onclick=()=>{S.view=i;document.querySelectorAll('#stChips button').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));updAlt();drawReview()};$('#stChips').append(b)});
@@ -2335,10 +2355,12 @@ const I18N={
  "الصور شكلها من زوايا مختلفة، فكل صورة هتظهر لوحدها في الريل (من غير محاذاة).": "The photos look like they are from different angles, so each photo will appear on its own in the reel (no alignment).",
  "الصور متصورة من زوايا مختلفة، فهتظهر كل صورة كاملة لوحدها في الريل (قبل ← بعد) من غير ما تتركب على بعض.": "The photos were taken from different angles, so each photo will appear whole on its own in the reel (before → after) without being overlaid.",
  "الصور من زوايا مختلفة: اعرض كل صورة كاملة لوحدها (من غير محاذاة)": "Photos from different angles: show each photo whole on its own (no alignment)",
+ "الصور من زوايا مختلفة، فمقدرتش أعرف السنان اللي اتعملت لوحدي: دوس على كل سنة اتعملت ✋": "The photos are from different angles, so I can't tell which teeth were treated: tap every treated tooth ✋",
  "الصورة": "Photo",
  "الصورة المختارة": "Selected photo",
  "الصورة جنب الخطوات": "Photo beside the steps",
  "الصورة خلفية": "Photo as background",
+ "الصورة دي occlusal أو مقدرتش أقسّم السنان فيها، فالمكان اتحدد من الفرق بين الصور. لو محتاج تعدّله استخدم \"زوّد ✎\" و\"امسح\".": "This is an occlusal view, or the teeth could not be split, so the area was found from the change between the photos. To adjust it use \"Add ✎\" and \"Erase\".",
  "الصورة دي مش بتفتح، جرّب JPG أو PNG.": "This image won't open. Try JPG or PNG.",
  "الصورة فوق": "Photo on top",
  "الصورة كبيرة": "Big photo",
