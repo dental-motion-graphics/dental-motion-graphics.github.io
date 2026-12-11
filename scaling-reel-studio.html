@@ -8,6 +8,7 @@
 <style>
 html.drs-locked body>*:not(#drs-gate):not(.drs-keep){visibility:hidden!important}
 #drs-gate{position:fixed;inset:0;z-index:2147483000;display:none;overflow:auto;background:radial-gradient(70% 60% at 50% 30%,#16232a,#07090c 70%);color:#e8ebee;font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl}
+html.lang-en #drs-gate{direction:ltr;font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}html.lang-en #drs-gate .drs-warn{text-align:left}
 html.drs-locked #drs-gate{display:block}
 #drs-gate .drs-box{max-width:480px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px;text-align:center}
 #drs-gate .drs-lock{width:64px;height:64px;margin:8px auto 10px;border-radius:20px;display:grid;place-items:center;background:#141b20;border:1px solid #2a343c}
@@ -39,35 +40,39 @@ html.drs-locked #drs-gate{display:block}
 #drs-gate .drs-dev button{all:unset;cursor:pointer;color:#8d97a2;font-size:13px;text-decoration:underline}
 #drs-gate .drs-lim{margin:10px 0 0;font-size:14px;color:#bff6fb;text-align:center}
 #drs-gate .drs-warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(217,180,90,.1);border:1px solid rgba(217,180,90,.35);color:#f1dc9c;font-size:14px;line-height:1.6;text-align:right}
+#drs-gate .drs-lng{display:flex;justify-content:flex-end;gap:4px}#drs-gate .drs-lng button{all:unset;cursor:pointer;padding:4px 12px;border-radius:999px;border:1px solid #2a343c;font:700 12px Inter,sans-serif;color:#8d97a2}html.lang-en #drs-gate [data-l=en],html.lang-ar #drs-gate [data-l=ar]{background:#d9b45a;color:#16130b;border-color:#d9b45a}
 #drs-gate .drs-home{display:inline-block;margin-top:22px;color:#8d97a2;font-size:14px}
 #drs-badge{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:rgba(15,20,24,.92);border:1px solid #2a343c;color:#c9cfd4;border-radius:999px;padding:5px 12px;font:13px "IBM Plex Sans Arabic",sans-serif;direction:rtl;cursor:pointer}
 #drs-badge.warn{border-color:#d9b45a;color:#f1dc9c}
 </style>
 <div id="drs-gate" role="dialog" aria-modal="true" aria-labelledby="drs-t"><div class="drs-box">
+  <div class="drs-lng" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="ar">ع</button></div>
   <div class="drs-lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
   <div class="drs-en" id="drs-en"></div>
   <h2 id="drs-t"></h2>
-  <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
+  <p><span class="L-en">This tool is for subscribers. Subscribe on WhatsApp and get an activation code in your name for this device.</span><span class="L-ar">الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</span></p>
   <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
-  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 عرض لفترة محدودة</b> · الحق قبل ما الأسعار تتغير</div>
-  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i id="drs-save"></i></button></div>
+  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 <span class="L-en">Limited-time offer</span><span class="L-ar">عرض لفترة محدودة</span></b> · <span class="L-en">grab it before prices change</span><span class="L-ar">الحق قبل ما الأسعار تتغير</span></div>
+  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b><span class="L-en">Monthly</span><span class="L-ar">شهري</span></b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b><span class="L-en">Yearly</span><span class="L-ar">سنوي</span></b><span id="drs-py"></span><i id="drs-save"></i></button></div>
   <div class="drs-lim" id="drs-lim" hidden></div>
-  <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
-  <div class="drs-warn">⚠️ الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده.
-    اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</div>
+  <div class="drs-dev"><span style="color:#8d97a2;font-size:14px"><span class="L-en">Your device number</span><span class="L-ar">رقم جهازك</span></span><b id="drs-dev"></b><button type="button" id="drs-devcp"><span class="L-en">Copy number</span><span class="L-ar">انسخ الرقم</span></button></div>
+  <div class="drs-warn">⚠️ <span class="L-en">One device per plan. The code is made for this device's number and won't work if it's sent to someone else. Subscribe from the device you'll work on, don't use private browsing, and don't clear the browser data, so the number stays the same.</span><span class="L-ar">الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده. اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</span></div>
   <a class="drs-btn" id="drs-buy" target="_blank" rel="noopener"></a>
-  <div class="drs-or">عندك كود تفعيل؟</div>
-  <textarea id="drs-code" placeholder="الصق الكود هنا" aria-label="كود التفعيل" spellcheck="false" autocomplete="off"></textarea>
-  <button class="drs-btn drs-alt" id="drs-go" type="button">فعّل</button>
+  <div class="drs-or"><span class="L-en">Have an activation code?</span><span class="L-ar">عندك كود تفعيل؟</span></div>
+  <textarea id="drs-code" placeholder="Paste the code here · الصق الكود هنا" aria-label="Activation code" spellcheck="false" autocomplete="off"></textarea>
+  <button class="drs-btn drs-alt" id="drs-go" type="button"><span class="L-en">Activate</span><span class="L-ar">فعّل</span></button>
   <div class="drs-msg" id="drs-msg" role="status"></div>
-  <a class="drs-home" href="index.html">← الرجوع للرئيسية</a>
+  <a class="drs-home" href="index.html"><span class="L-en">← Back to home</span><span class="L-ar">← الرجوع للرئيسية</span></a>
 </div></div>
 <script>
 (()=>{
 const TOOL='scaling',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 4};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
-const egp=n=>n.toLocaleString('ar-EG')+' ج';
+const LANG=(()=>{try{return localStorage.getItem('drs-lang')==='ar'?'ar':'en'}catch(e){return'en'}})(),T=(e,a)=>LANG==='ar'?a:e;
+const egp=n=>LANG==='ar'?n.toLocaleString('ar-EG')+' ج':'EGP '+n.toLocaleString('en-US');
+document.addEventListener('drs-lang',()=>{if(html.classList.contains('drs-locked'))location.reload()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#drs-gate [data-l]');if(!b)return;try{localStorage.setItem('drs-lang',b.dataset.l)}catch(x){}location.reload()});
 const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد'],docs:['Case Documentation','توثيق الحالات']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 if(window.top!==window.self){html.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}
@@ -110,14 +115,14 @@ let REV=null;async function revoked(){if(REV)return REV;let ids=null;
 // the cancel list must have been read from the site in the last OFFLINE_DAYS days (stops blocking revoked.json to keep a cancelled code)
 const OFFLINE_DAYS=7;
 const stale=()=>{let t=0;try{t=+localStorage.getItem('drs-revok-t')||0}catch(e){}return !t||(+now()-t)>OFFLINE_DAYS*864e5};
-const OFFMSG='محتاج تفتح الموقع وانت متصل بالإنترنت علشان نتأكد من الاشتراك (مرة كل '+OFFLINE_DAYS+' أيام على الأقل).';
+const OFFMSG=T('Open the site while online so we can check your plan (at least once every '+OFFLINE_DAYS+' days).','محتاج تفتح الموقع وانت متصل بالإنترنت علشان نتأكد من الاشتراك (مرة كل '+OFFLINE_DAYS+' أيام على الأقل).');
 let CANCELLED=null;
 async function valid(){const out=[],R=await revoked();for(const c of load()){const p=await check(c);if(!p||p.d!==DEV)continue;if(R.has(p.i)){CANCELLED=p;continue}out.push(p)}return out}
 const forTool=(L,t)=>L.filter(p=>p.t.includes(t)&&p.e>=today()).sort((a,b)=>a.e<b.e?1:-1)[0];
-const fmt=e=>new Date(e+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
-const CANCELMSG='الاشتراك ده اتلغى. لو فيه حاجة غلط كلّمنا على واتساب.';
-const NOTDEV='الكود ده مش للجهاز ده. كل اشتراك بيشتغل على جهاز واحد بس (الجهاز اللي رقمه في الكود). لو عاوز تشتغل من هنا، ابعت رقم الجهاز ده على واتساب.';
-async function add(code){const p=await check(code);if(!p)return{err:'الكود ده مش صحيح. اتأكد إنك نسخته كامل.'};
+const fmt=e=>new Date(e+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+const CANCELMSG=T('This plan was cancelled. If that is a mistake, message us on WhatsApp.','الاشتراك ده اتلغى. لو فيه حاجة غلط كلّمنا على واتساب.');
+const NOTDEV=T("This code isn't for this device. Each plan works on one device only (the one whose number is in the code). To work from here, send this device's number on WhatsApp.",'الكود ده مش للجهاز ده. كل اشتراك بيشتغل على جهاز واحد بس (الجهاز اللي رقمه في الكود). لو عاوز تشتغل من هنا، ابعت رقم الجهاز ده على واتساب.');
+async function add(code){const p=await check(code);if(!p)return{err:T("This code isn't valid. Make sure you copied all of it.",'الكود ده مش صحيح. اتأكد إنك نسخته كامل.')};
   if(p.d!==DEV){ev('code_other_device',{code_id:p.i,code_device:p.d});return{err:NOTDEV}}
   if((await revoked()).has(p.i)){ev('code_cancelled_try',{code_id:p.i});return{err:CANCELMSG}}
   ev('code_activated',{code_id:p.i});
@@ -125,7 +130,7 @@ async function add(code){const p=await check(code);if(!p)return{err:'الكود 
 // monthly video limit (LIMITS in build.py): counted per code and calendar month in this browser.
 // Clearing the browser data also clears the device number, so the code stops working too.
 let ACTIVE=null;const month=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const nextMonth=()=>{const d=now();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})};
+const nextMonth=()=>{const d=now();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long'})};
 const ukey=()=>'drs-use-'+ACTIVE.i+'-'+month();
 // the count is kept twice (localStorage and a cookie) and the higher one wins, so deleting one copy does not reset it
 const ck=k=>{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=(\\d+)'));return m?+m[1]:0};
@@ -143,76 +148,115 @@ if(TOOL){
   setInterval(()=>{if(ACTIVE)return;if(!html.classList.contains('drs-locked'))html.classList.add('drs-locked');if(!document.getElementById('drs-gate'))location.reload()},1500);
 }
 function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep';document.body.appendChild(b)}
-  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent='✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e);b.classList.toggle('warn',left<=5);b.title='الكود: '+p.i;
+  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent=T('✓ Active for Dr. '+p.n+' · until '+fmt(p.e),'✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e));b.classList.toggle('warn',left<=5);b.title=T('Code: ','الكود: ')+p.i;
   b.onclick=()=>b.remove()}
 async function run(){
   // a code in the link (#k=…) activates on any page, then the fragment is cleared
   let linkErr='';const h=location.hash.match(/[#&]k=([\w.-]+)/);if(h){linkErr=(await add(h[1])).err||'';history.replaceState(null,'',location.pathname+location.search)}
-  if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+' رقم جهازك: '+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
+  if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+T(' Your device number: ',' رقم جهازك: ')+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
   const L=await valid();document.dispatchEvent(new CustomEvent('drs-licenses',{detail:L}));
   if(!TOOL)return;
   const p=forTool(L,TOOL),off=p&&stale();if(p&&!off){ACTIVE=p;html.classList.remove('drs-locked');badge(p);ev('tool_open',{code_id:p.i});document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}));return}
   ev('lock_shown',{});
-  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=en;$('drs-t').textContent=ar;$('drs-dev').textContent=DEV;
-  if(LIMITS[TOOL]){$('drs-lim').hidden=false;$('drs-lim').textContent='الاشتراك فيه لحد '+LIMITS[TOOL].toLocaleString('ar-EG')+' فيديوهات في الشهر'}
-  $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent='اتنسخ ✓'};
+  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=LANG==='ar'?en:'Dental Motion Graphics';$('drs-t').textContent=LANG==='ar'?ar:en;$('drs-dev').textContent=DEV;
+  if(LIMITS[TOOL]){$('drs-lim').hidden=false;$('drs-lim').textContent=T('The plan includes up to '+LIMITS[TOOL]+' videos a month','الاشتراك فيه لحد '+LIMITS[TOOL].toLocaleString('ar-EG')+' فيديوهات في الشهر')}
+  $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent=T('Copied ✓','اتنسخ ✓')};
   if(linkErr){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=linkErr}
-  if(DEVCHANGED){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='رقم جهازك اتغيّر، لأن بيانات الجهاز مش زي اللي اتسجّل عليها الكود. لو ده جهازك فعلاً ابعت الرقم الجديد على واتساب وهننقل الاشتراك.';ev('device_changed',{})}
+  if(DEVCHANGED){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T("Your device number changed because this device doesn't match the one the code was made for. If this is your device, send the new number on WhatsApp and we'll move your plan.",'رقم جهازك اتغيّر، لأن بيانات الجهاز مش زي اللي اتسجّل عليها الكود. لو ده جهازك فعلاً ابعت الرقم الجديد على واتساب وهننقل الاشتراك.');ev('device_changed',{})}
   if(off){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=OFFMSG}
   if(CANCELLED&&CANCELLED.t.includes(TOOL)){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=CANCELMSG}
-  const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
+  const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T('Your plan for this tool ended on '+fmt(expired.e)+'. Renew it on WhatsApp.','اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.')}
   const buy=$('drs-buy');let plan='y',scope='one';
-  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 6';
+  $('drs-one').textContent=T(en+' only',ar+' بس');$('drs-all').textContent=T('All 6 tools','كل الأدوات الـ 6');
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
     document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
-    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';$('drs-save').textContent='وفّر '+egp(pr[0]*12-pr[1]);
+    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / '+T('month','شهر');$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / '+T('year','سنة');$('drs-save').textContent=T('Save ','وفّر ')+egp(pr[0]*12-pr[1]);
     const what=scope==='all'?'كل الأدوات الـ 6 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
     const lim=scope==='one'&&LIMITS[TOOL]?' · '+LIMITS[TOOL]+' فيديو في الشهر':'';
     const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+lim+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
-    if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب'}
-    else{buy.removeAttribute('href');buy.textContent='للاشتراك كلّمنا على واتساب';buy.classList.add('drs-alt')}};
+    if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=T((expired?'Renew ':'Subscribe ')+(plan==='m'?'monthly':'yearly')+' for '+per[1]+' on WhatsApp',(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب')}
+    else{buy.removeAttribute('href');buy.textContent=T('To subscribe, message us on WhatsApp','للاشتراك كلّمنا على واتساب');buy.classList.add('drs-alt')}};
   buy.addEventListener('click',()=>ev('buy_click',{scope,plan}));
   document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.onclick=()=>{plan=b.dataset.plan;upd()});
   document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;upd()});upd();
-  const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent='بيتأكد…';const r=await add($('drs-code').value);
+  const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent=T('Checking…','بيتأكد…');const r=await add($('drs-code').value);
     if(r.err){m.className='drs-msg drs-bad';m.textContent=r.err;return}
-    if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent='الكود ده صحيح بس مش للأداة دي.';return}
-    if(r.p.e<today()){m.className='drs-msg drs-bad';m.textContent='الكود ده خلص يوم '+fmt(r.p.e)+'.';return}
+    if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent=T("This code is valid but not for this tool.",'الكود ده صحيح بس مش للأداة دي.');return}
+    if(r.p.e<today()){m.className='drs-msg drs-bad';m.textContent=T('This code ended on '+fmt(r.p.e)+'.','الكود ده خلص يوم '+fmt(r.p.e)+'.');return}
     if(stale()){m.className='drs-msg drs-bad';m.textContent=OFFMSG;return}
-    ACTIVE=r.p;m.className='drs-msg drs-ok';m.textContent='اتفعّلت. أهلاً Dr. '+r.p.n;setTimeout(()=>{html.classList.remove('drs-locked');badge(r.p);document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}))},500)};
+    ACTIVE=r.p;m.className='drs-msg drs-ok';m.textContent=T('Activated. Welcome, Dr. '+r.p.n,'اتفعّلت. أهلاً Dr. '+r.p.n);setTimeout(()=>{html.classList.remove('drs-locked');badge(r.p);document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}))},500)};
   $('drs-go').onclick=go;
 }
-if(!window.isSecureContext||!crypto.subtle){if(TOOL){document.addEventListener('DOMContentLoaded',()=>{$('drs-t').textContent='افتح الموقع من اللينك الرسمي (https)'})}}
+if(!window.isSecureContext||!crypto.subtle){if(TOOL){document.addEventListener('DOMContentLoaded',()=>{$('drs-t').textContent=T('Open the site from its official link (https)','افتح الموقع من اللينك الرسمي (https)')})}}
 else document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run();
 })();
 </script>
-<!-- site bar: injected by build.py at the top of every page of dist/site/. {{CUR}} marks the current page. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
+<!-- site bar: injected by build.py at the top of every page of dist/site/ and dist/web/. {{CUR}} marks the current page.
+     It also owns the site language (EN default, AR one tap away: localStorage drs-lang, html.lang-en / lang-ar, event drs-lang;
+     elements with [data-dir] get ltr/rtl) and the day/night theme (drs-daynight: auto | light | dark; auto = light 06:00–18:00
+     local time; html.theme-light / theme-dark, event drs-daynight). Text in both languages: <span class=L-en>…</span><span class=L-ar>…</span>. -->
+<script>
+(()=>{const h=document.documentElement,g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const lang=g('drs-lang')==='ar'?'ar':'en';h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+lang);
+  const m=g('drs-daynight')||'auto',hr=new Date().getHours(),light=m==='light'||(m==='auto'&&hr>=6&&hr<18);
+  h.classList.remove('theme-light','theme-dark');h.classList.add(light?'theme-light':'theme-dark')})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,600&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
 <style>
-.dsnav{position:relative;z-index:40;background:#07090c;border-bottom:1px solid #1d232a;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#e8ebee}
-.dsnav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
-.dsnav .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f1dc9c;flex:none;font:italic 600 22px "Cormorant Garamond",serif;white-space:nowrap;direction:ltr}
+html.lang-en .L-ar,html.lang-ar .L-en{display:none!important}
+.dsnav{--nb:#07090c;--nl:#1d232a;--ni:#e8ebee;--nm:#9aa4ae;--nh:#141a20;--ng:#d9b45a;--ngt:#f1dc9c;position:relative;z-index:40;background:var(--nb);border-bottom:1px solid var(--nl);font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ni);transition:background .4s}
+html.lang-ar .dsnav{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+body:has(.hero) .dsnav{position:sticky;top:0;background:color-mix(in srgb,var(--nb) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;--nm:#5c656e;--nh:#f0ebe2;--ng:#b98f2d;--ngt:#8a6a1d}
+.dsnav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.dsnav .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ngt);flex:none;font:italic 600 22px "Cormorant Garamond",serif;white-space:nowrap;direction:ltr}
 .dsnav .home svg{width:26px;height:26px}
 .dsnav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;min-width:0}
 .dsnav .links::-webkit-scrollbar{display:none}
-.dsnav .links a{flex:none;text-decoration:none;color:#9aa4ae;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap;min-height:20px}
-.dsnav .links a:hover{color:#fff;background:#141a20}
-.dsnav .links a[aria-current=page]{color:#07090c;background:#d9b45a;font-weight:600}
-.dsnav a:focus-visible{outline:2px solid #d9b45a;outline-offset:2px}
-@media(max-width:640px){.dsnav .in{flex-wrap:wrap;gap:6px}.dsnav .links{margin-inline-start:0;width:100%}.dsnav .home{font-size:20px}}
+.dsnav .links a{flex:none;text-decoration:none;color:var(--nm);font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap;min-height:20px;transition:background .2s,color .2s}
+.dsnav .links a:hover{color:var(--ni);background:var(--nh)}
+.dsnav .links a[aria-current=page]{color:#16130b;background:var(--ng);font-weight:600}
+.dsnav .ctl{display:flex;gap:6px;flex:none;align-items:center}
+.dsnav .seg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--nl);background:var(--nh)}
+.dsnav .seg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;font:700 12px Inter,sans-serif;letter-spacing:.06em;color:var(--nm);transition:all .2s}
+.dsnav .seg button[aria-pressed=true]{background:var(--ng);color:#16130b}
+.dsnav .dn{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--nl);background:var(--nh);font-size:16px;position:relative}
+.dsnav .dn small{position:absolute;bottom:-3px;inset-inline-end:-4px;font:700 8px Inter,sans-serif;background:var(--ng);color:#16130b;border-radius:6px;padding:1px 3px}
+.dsnav a:focus-visible,.dsnav button:focus-visible{outline:2px solid var(--ng);outline-offset:2px}
+@media(max-width:760px){.dsnav .in{flex-wrap:wrap;gap:6px}.dsnav .links{margin-inline-start:0;width:100%;order:3}.dsnav .home{font-size:20px}.dsnav .ctl{margin-inline-start:auto}}
 </style>
-<nav class="dsnav" dir="rtl" aria-label="أدوات الموقع"><div class="in">
-  <a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z" fill="#d9b45a"/></svg>Dental Motion Graphics</a>
+<nav class="dsnav" data-dir aria-label="Site"><div class="in">
+  <a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z" fill="currentColor"/></svg>Dental Motion Graphics</a>
   <div class="links">
-    <a href="index.html" >الرئيسية</a>
-    <a href="smile-design-studio.html" >تصميم الابتسامة</a>
-    <a href="endo-reel-studio.html" >العصب</a>
-    <a href="cavity-reel-studio.html" >الحشو</a>
-    <a href="scaling-reel-studio.html" aria-current="page">الجير</a>
-    <a href="whitening-reel-studio.html" >التبييض وقبل/بعد</a>
-    <a href="case-doc-studio.html" >التوثيق</a>
+    <a href="index.html" ><span class="L-en">Home</span><span class="L-ar">الرئيسية</span></a>
+    <a href="smile-design-studio.html" ><span class="L-en">Smile Design</span><span class="L-ar">تصميم الابتسامة</span></a>
+    <a href="endo-reel-studio.html" ><span class="L-en">Endo</span><span class="L-ar">العصب</span></a>
+    <a href="cavity-reel-studio.html" ><span class="L-en">Fillings &amp; Crowns</span><span class="L-ar">الحشو والتركيبات</span></a>
+    <a href="scaling-reel-studio.html" aria-current="page"><span class="L-en">Scaling</span><span class="L-ar">الجير</span></a>
+    <a href="whitening-reel-studio.html" ><span class="L-en">Whitening</span><span class="L-ar">التبييض</span></a>
+    <a href="case-doc-studio.html" ><span class="L-en">Case Posts</span><span class="L-ar">التوثيق</span></a>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Language / اللغة"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ar" lang="ar">ع</button></div>
+    <button type="button" class="dn" id="dsDn"></button>
   </div>
 </div></nav>
+<script>
+(()=>{const h=document.documentElement,set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const L=()=>h.classList.contains('lang-ar')?'ar':'en';
+  const dirs=()=>{const d=L()==='ar'?'rtl':'ltr';document.querySelectorAll('[data-dir]').forEach(e=>e.dir=d);h.lang=L()};
+  const segs=()=>document.querySelectorAll('.dsnav [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===L())));
+  document.querySelectorAll('.dsnav [data-lang]').forEach(b=>b.onclick=()=>{if(b.dataset.lang===L())return;h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+b.dataset.lang);
+    set('drs-lang',b.dataset.lang);dirs();segs();document.dispatchEvent(new CustomEvent('drs-lang',{detail:b.dataset.lang}))});
+  const dn=document.getElementById('dsDn'),MODES=['auto','light','dark'];
+  const apply=()=>{const m=get('drs-daynight')||'auto',hr=new Date().getHours(),light=m==='light'||(m==='auto'&&hr>=6&&hr<18);
+    h.classList.toggle('theme-light',light);h.classList.toggle('theme-dark',!light);
+    dn.innerHTML=(light?'☀️':'🌙')+(m==='auto'?'<small>A</small>':'');
+    dn.title=dn.ariaLabel={auto:'Theme: automatic (day / night) · تلقائي',light:'Theme: day · نهاري',dark:'Theme: night · ليلي'}[m];
+    document.dispatchEvent(new CustomEvent('drs-daynight',{detail:light?'light':'dark'}))};
+  dn.onclick=()=>{const m=get('drs-daynight')||'auto';set('drs-daynight',MODES[(MODES.indexOf(m)+1)%3]);apply()};
+  apply();setInterval(apply,600000);segs();dirs();document.addEventListener('DOMContentLoaded',dirs)})();
+</script>
 <title>ريل تنضيف الجير | Scaling &amp; Polishing Reel · Dental Motion Graphics</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -8,6 +8,7 @@
 <style>
 html.drs-locked body>*:not(#drs-gate):not(.drs-keep){visibility:hidden!important}
 #drs-gate{position:fixed;inset:0;z-index:2147483000;display:none;overflow:auto;background:radial-gradient(70% 60% at 50% 30%,#16232a,#07090c 70%);color:#e8ebee;font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl}
+html.lang-en #drs-gate{direction:ltr;font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}html.lang-en #drs-gate .drs-warn{text-align:left}
 html.drs-locked #drs-gate{display:block}
 #drs-gate .drs-box{max-width:480px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px;text-align:center}
 #drs-gate .drs-lock{width:64px;height:64px;margin:8px auto 10px;border-radius:20px;display:grid;place-items:center;background:#141b20;border:1px solid #2a343c}
@@ -39,35 +40,39 @@ html.drs-locked #drs-gate{display:block}
 #drs-gate .drs-dev button{all:unset;cursor:pointer;color:#8d97a2;font-size:13px;text-decoration:underline}
 #drs-gate .drs-lim{margin:10px 0 0;font-size:14px;color:#bff6fb;text-align:center}
 #drs-gate .drs-warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(217,180,90,.1);border:1px solid rgba(217,180,90,.35);color:#f1dc9c;font-size:14px;line-height:1.6;text-align:right}
+#drs-gate .drs-lng{display:flex;justify-content:flex-end;gap:4px}#drs-gate .drs-lng button{all:unset;cursor:pointer;padding:4px 12px;border-radius:999px;border:1px solid #2a343c;font:700 12px Inter,sans-serif;color:#8d97a2}html.lang-en #drs-gate [data-l=en],html.lang-ar #drs-gate [data-l=ar]{background:#d9b45a;color:#16130b;border-color:#d9b45a}
 #drs-gate .drs-home{display:inline-block;margin-top:22px;color:#8d97a2;font-size:14px}
 #drs-badge{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482000;background:rgba(15,20,24,.92);border:1px solid #2a343c;color:#c9cfd4;border-radius:999px;padding:5px 12px;font:13px "IBM Plex Sans Arabic",sans-serif;direction:rtl;cursor:pointer}
 #drs-badge.warn{border-color:#d9b45a;color:#f1dc9c}
 </style>
 <div id="drs-gate" role="dialog" aria-modal="true" aria-labelledby="drs-t"><div class="drs-box">
+  <div class="drs-lng" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="ar">ع</button></div>
   <div class="drs-lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
   <div class="drs-en" id="drs-en"></div>
   <h2 id="drs-t"></h2>
-  <p>الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</p>
+  <p><span class="L-en">This tool is for subscribers. Subscribe on WhatsApp and get an activation code in your name for this device.</span><span class="L-ar">الأداة دي للمشتركين. اشترك على واتساب واستلم كود التفعيل باسمك لجهازك ده.</span></p>
   <div class="drs-scope" role="group" aria-label="الاشتراك في"><button type="button" data-scope="one" aria-pressed="true" id="drs-one"></button><button type="button" data-scope="all" aria-pressed="false" id="drs-all"></button></div>
-  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 عرض لفترة محدودة</b> · الحق قبل ما الأسعار تتغير</div>
-  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b>شهري</b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b>سنوي</b><span id="drs-py"></span><i id="drs-save"></i></button></div>
+  <div style="margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #d9b45a;background:rgba(217,180,90,.12);font-size:14px;text-align:center"><b style="color:#f1dc9c">🔥 <span class="L-en">Limited-time offer</span><span class="L-ar">عرض لفترة محدودة</span></b> · <span class="L-en">grab it before prices change</span><span class="L-ar">الحق قبل ما الأسعار تتغير</span></div>
+  <div class="drs-plans" role="group" aria-label="اختار المدة"><button type="button" class="drs-plan" data-plan="m" aria-pressed="false"><b><span class="L-en">Monthly</span><span class="L-ar">شهري</span></b><span id="drs-pm"></span></button><button type="button" class="drs-plan" data-plan="y" aria-pressed="true"><b><span class="L-en">Yearly</span><span class="L-ar">سنوي</span></b><span id="drs-py"></span><i id="drs-save"></i></button></div>
   <div class="drs-lim" id="drs-lim" hidden></div>
-  <div class="drs-dev"><span style="color:#8d97a2;font-size:14px">رقم جهازك</span><b id="drs-dev"></b><button type="button" id="drs-devcp">انسخ الرقم</button></div>
-  <div class="drs-warn">⚠️ الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده.
-    اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</div>
+  <div class="drs-dev"><span style="color:#8d97a2;font-size:14px"><span class="L-en">Your device number</span><span class="L-ar">رقم جهازك</span></span><b id="drs-dev"></b><button type="button" id="drs-devcp"><span class="L-en">Copy number</span><span class="L-ar">انسخ الرقم</span></button></div>
+  <div class="drs-warn">⚠️ <span class="L-en">One device per plan. The code is made for this device's number and won't work if it's sent to someone else. Subscribe from the device you'll work on, don't use private browsing, and don't clear the browser data, so the number stays the same.</span><span class="L-ar">الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده. اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</span></div>
   <a class="drs-btn" id="drs-buy" target="_blank" rel="noopener"></a>
-  <div class="drs-or">عندك كود تفعيل؟</div>
-  <textarea id="drs-code" placeholder="الصق الكود هنا" aria-label="كود التفعيل" spellcheck="false" autocomplete="off"></textarea>
-  <button class="drs-btn drs-alt" id="drs-go" type="button">فعّل</button>
+  <div class="drs-or"><span class="L-en">Have an activation code?</span><span class="L-ar">عندك كود تفعيل؟</span></div>
+  <textarea id="drs-code" placeholder="Paste the code here · الصق الكود هنا" aria-label="Activation code" spellcheck="false" autocomplete="off"></textarea>
+  <button class="drs-btn drs-alt" id="drs-go" type="button"><span class="L-en">Activate</span><span class="L-ar">فعّل</span></button>
   <div class="drs-msg" id="drs-msg" role="status"></div>
-  <a class="drs-home" href="index.html">← الرجوع للرئيسية</a>
+  <a class="drs-home" href="index.html"><span class="L-en">← Back to home</span><span class="L-ar">← الرجوع للرئيسية</span></a>
 </div></div>
 <script>
 (()=>{
 const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 4};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
-const egp=n=>n.toLocaleString('ar-EG')+' ج';
+const LANG=(()=>{try{return localStorage.getItem('drs-lang')==='ar'?'ar':'en'}catch(e){return'en'}})(),T=(e,a)=>LANG==='ar'?a:e;
+const egp=n=>LANG==='ar'?n.toLocaleString('ar-EG')+' ج':'EGP '+n.toLocaleString('en-US');
+document.addEventListener('drs-lang',()=>{if(html.classList.contains('drs-locked'))location.reload()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#drs-gate [data-l]');if(!b)return;try{localStorage.setItem('drs-lang',b.dataset.l)}catch(x){}location.reload()});
 const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد'],docs:['Case Documentation','توثيق الحالات']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 if(window.top!==window.self){html.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}
@@ -110,14 +115,14 @@ let REV=null;async function revoked(){if(REV)return REV;let ids=null;
 // the cancel list must have been read from the site in the last OFFLINE_DAYS days (stops blocking revoked.json to keep a cancelled code)
 const OFFLINE_DAYS=7;
 const stale=()=>{let t=0;try{t=+localStorage.getItem('drs-revok-t')||0}catch(e){}return !t||(+now()-t)>OFFLINE_DAYS*864e5};
-const OFFMSG='محتاج تفتح الموقع وانت متصل بالإنترنت علشان نتأكد من الاشتراك (مرة كل '+OFFLINE_DAYS+' أيام على الأقل).';
+const OFFMSG=T('Open the site while online so we can check your plan (at least once every '+OFFLINE_DAYS+' days).','محتاج تفتح الموقع وانت متصل بالإنترنت علشان نتأكد من الاشتراك (مرة كل '+OFFLINE_DAYS+' أيام على الأقل).');
 let CANCELLED=null;
 async function valid(){const out=[],R=await revoked();for(const c of load()){const p=await check(c);if(!p||p.d!==DEV)continue;if(R.has(p.i)){CANCELLED=p;continue}out.push(p)}return out}
 const forTool=(L,t)=>L.filter(p=>p.t.includes(t)&&p.e>=today()).sort((a,b)=>a.e<b.e?1:-1)[0];
-const fmt=e=>new Date(e+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
-const CANCELMSG='الاشتراك ده اتلغى. لو فيه حاجة غلط كلّمنا على واتساب.';
-const NOTDEV='الكود ده مش للجهاز ده. كل اشتراك بيشتغل على جهاز واحد بس (الجهاز اللي رقمه في الكود). لو عاوز تشتغل من هنا، ابعت رقم الجهاز ده على واتساب.';
-async function add(code){const p=await check(code);if(!p)return{err:'الكود ده مش صحيح. اتأكد إنك نسخته كامل.'};
+const fmt=e=>new Date(e+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+const CANCELMSG=T('This plan was cancelled. If that is a mistake, message us on WhatsApp.','الاشتراك ده اتلغى. لو فيه حاجة غلط كلّمنا على واتساب.');
+const NOTDEV=T("This code isn't for this device. Each plan works on one device only (the one whose number is in the code). To work from here, send this device's number on WhatsApp.",'الكود ده مش للجهاز ده. كل اشتراك بيشتغل على جهاز واحد بس (الجهاز اللي رقمه في الكود). لو عاوز تشتغل من هنا، ابعت رقم الجهاز ده على واتساب.');
+async function add(code){const p=await check(code);if(!p)return{err:T("This code isn't valid. Make sure you copied all of it.",'الكود ده مش صحيح. اتأكد إنك نسخته كامل.')};
   if(p.d!==DEV){ev('code_other_device',{code_id:p.i,code_device:p.d});return{err:NOTDEV}}
   if((await revoked()).has(p.i)){ev('code_cancelled_try',{code_id:p.i});return{err:CANCELMSG}}
   ev('code_activated',{code_id:p.i});
@@ -125,7 +130,7 @@ async function add(code){const p=await check(code);if(!p)return{err:'الكود 
 // monthly video limit (LIMITS in build.py): counted per code and calendar month in this browser.
 // Clearing the browser data also clears the device number, so the code stops working too.
 let ACTIVE=null;const month=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const nextMonth=()=>{const d=now();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})};
+const nextMonth=()=>{const d=now();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long'})};
 const ukey=()=>'drs-use-'+ACTIVE.i+'-'+month();
 // the count is kept twice (localStorage and a cookie) and the higher one wins, so deleting one copy does not reset it
 const ck=k=>{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=(\\d+)'));return m?+m[1]:0};
@@ -143,367 +148,603 @@ if(TOOL){
   setInterval(()=>{if(ACTIVE)return;if(!html.classList.contains('drs-locked'))html.classList.add('drs-locked');if(!document.getElementById('drs-gate'))location.reload()},1500);
 }
 function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep';document.body.appendChild(b)}
-  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent='✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e);b.classList.toggle('warn',left<=5);b.title='الكود: '+p.i;
+  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent=T('✓ Active for Dr. '+p.n+' · until '+fmt(p.e),'✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e));b.classList.toggle('warn',left<=5);b.title=T('Code: ','الكود: ')+p.i;
   b.onclick=()=>b.remove()}
 async function run(){
   // a code in the link (#k=…) activates on any page, then the fragment is cleared
   let linkErr='';const h=location.hash.match(/[#&]k=([\w.-]+)/);if(h){linkErr=(await add(h[1])).err||'';history.replaceState(null,'',location.pathname+location.search)}
-  if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+' رقم جهازك: '+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
+  if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+T(' Your device number: ',' رقم جهازك: ')+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
   const L=await valid();document.dispatchEvent(new CustomEvent('drs-licenses',{detail:L}));
   if(!TOOL)return;
   const p=forTool(L,TOOL),off=p&&stale();if(p&&!off){ACTIVE=p;html.classList.remove('drs-locked');badge(p);ev('tool_open',{code_id:p.i});document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}));return}
   ev('lock_shown',{});
-  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=en;$('drs-t').textContent=ar;$('drs-dev').textContent=DEV;
-  if(LIMITS[TOOL]){$('drs-lim').hidden=false;$('drs-lim').textContent='الاشتراك فيه لحد '+LIMITS[TOOL].toLocaleString('ar-EG')+' فيديوهات في الشهر'}
-  $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent='اتنسخ ✓'};
+  const [en,ar]=NAMES[TOOL];$('drs-en').textContent=LANG==='ar'?en:'Dental Motion Graphics';$('drs-t').textContent=LANG==='ar'?ar:en;$('drs-dev').textContent=DEV;
+  if(LIMITS[TOOL]){$('drs-lim').hidden=false;$('drs-lim').textContent=T('The plan includes up to '+LIMITS[TOOL]+' videos a month','الاشتراك فيه لحد '+LIMITS[TOOL].toLocaleString('ar-EG')+' فيديوهات في الشهر')}
+  $('drs-devcp').onclick=()=>{navigator.clipboard?.writeText(DEV);$('drs-devcp').textContent=T('Copied ✓','اتنسخ ✓')};
   if(linkErr){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=linkErr}
-  if(DEVCHANGED){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='رقم جهازك اتغيّر، لأن بيانات الجهاز مش زي اللي اتسجّل عليها الكود. لو ده جهازك فعلاً ابعت الرقم الجديد على واتساب وهننقل الاشتراك.';ev('device_changed',{})}
+  if(DEVCHANGED){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T("Your device number changed because this device doesn't match the one the code was made for. If this is your device, send the new number on WhatsApp and we'll move your plan.",'رقم جهازك اتغيّر، لأن بيانات الجهاز مش زي اللي اتسجّل عليها الكود. لو ده جهازك فعلاً ابعت الرقم الجديد على واتساب وهننقل الاشتراك.');ev('device_changed',{})}
   if(off){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=OFFMSG}
   if(CANCELLED&&CANCELLED.t.includes(TOOL)){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=CANCELMSG}
-  const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent='اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.'}
+  const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T('Your plan for this tool ended on '+fmt(expired.e)+'. Renew it on WhatsApp.','اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.')}
   const buy=$('drs-buy');let plan='y',scope='one';
-  $('drs-one').textContent=ar+' بس';$('drs-all').textContent='كل الأدوات الـ 6';
+  $('drs-one').textContent=T(en+' only',ar+' بس');$('drs-all').textContent=T('All 6 tools','كل الأدوات الـ 6');
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
     document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
-    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / شهر';$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / سنة';$('drs-save').textContent='وفّر '+egp(pr[0]*12-pr[1]);
+    const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / '+T('month','شهر');$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / '+T('year','سنة');$('drs-save').textContent=T('Save ','وفّر ')+egp(pr[0]*12-pr[1]);
     const what=scope==='all'?'كل الأدوات الـ 6 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
     const lim=scope==='one'&&LIMITS[TOOL]?' · '+LIMITS[TOOL]+' فيديو في الشهر':'';
     const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+lim+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
-    if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب'}
-    else{buy.removeAttribute('href');buy.textContent='للاشتراك كلّمنا على واتساب';buy.classList.add('drs-alt')}};
+    if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=T((expired?'Renew ':'Subscribe ')+(plan==='m'?'monthly':'yearly')+' for '+per[1]+' on WhatsApp',(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب')}
+    else{buy.removeAttribute('href');buy.textContent=T('To subscribe, message us on WhatsApp','للاشتراك كلّمنا على واتساب');buy.classList.add('drs-alt')}};
   buy.addEventListener('click',()=>ev('buy_click',{scope,plan}));
   document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.onclick=()=>{plan=b.dataset.plan;upd()});
   document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;upd()});upd();
-  const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent='بيتأكد…';const r=await add($('drs-code').value);
+  const go=async()=>{const m=$('drs-msg');m.className='drs-msg';m.textContent=T('Checking…','بيتأكد…');const r=await add($('drs-code').value);
     if(r.err){m.className='drs-msg drs-bad';m.textContent=r.err;return}
-    if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent='الكود ده صحيح بس مش للأداة دي.';return}
-    if(r.p.e<today()){m.className='drs-msg drs-bad';m.textContent='الكود ده خلص يوم '+fmt(r.p.e)+'.';return}
+    if(!r.p.t.includes(TOOL)){m.className='drs-msg drs-bad';m.textContent=T("This code is valid but not for this tool.",'الكود ده صحيح بس مش للأداة دي.');return}
+    if(r.p.e<today()){m.className='drs-msg drs-bad';m.textContent=T('This code ended on '+fmt(r.p.e)+'.','الكود ده خلص يوم '+fmt(r.p.e)+'.');return}
     if(stale()){m.className='drs-msg drs-bad';m.textContent=OFFMSG;return}
-    ACTIVE=r.p;m.className='drs-msg drs-ok';m.textContent='اتفعّلت. أهلاً Dr. '+r.p.n;setTimeout(()=>{html.classList.remove('drs-locked');badge(r.p);document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}))},500)};
+    ACTIVE=r.p;m.className='drs-msg drs-ok';m.textContent=T('Activated. Welcome, Dr. '+r.p.n,'اتفعّلت. أهلاً Dr. '+r.p.n);setTimeout(()=>{html.classList.remove('drs-locked');badge(r.p);document.dispatchEvent(new CustomEvent('drs-quota',{detail:quota()}))},500)};
   $('drs-go').onclick=go;
 }
-if(!window.isSecureContext||!crypto.subtle){if(TOOL){document.addEventListener('DOMContentLoaded',()=>{$('drs-t').textContent='افتح الموقع من اللينك الرسمي (https)'})}}
+if(!window.isSecureContext||!crypto.subtle){if(TOOL){document.addEventListener('DOMContentLoaded',()=>{$('drs-t').textContent=T('Open the site from its official link (https)','افتح الموقع من اللينك الرسمي (https)')})}}
 else document.readyState==='loading'?document.addEventListener('DOMContentLoaded',run):run();
 })();
 </script>
-<!-- site bar: injected by build.py at the top of every page of dist/site/. {{CUR}} marks the current page. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
+<!-- site bar: injected by build.py at the top of every page of dist/site/ and dist/web/. {{CUR}} marks the current page.
+     It also owns the site language (EN default, AR one tap away: localStorage drs-lang, html.lang-en / lang-ar, event drs-lang;
+     elements with [data-dir] get ltr/rtl) and the day/night theme (drs-daynight: auto | light | dark; auto = light 06:00–18:00
+     local time; html.theme-light / theme-dark, event drs-daynight). Text in both languages: <span class=L-en>…</span><span class=L-ar>…</span>. -->
+<script>
+(()=>{const h=document.documentElement,g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const lang=g('drs-lang')==='ar'?'ar':'en';h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+lang);
+  const m=g('drs-daynight')||'auto',hr=new Date().getHours(),light=m==='light'||(m==='auto'&&hr>=6&&hr<18);
+  h.classList.remove('theme-light','theme-dark');h.classList.add(light?'theme-light':'theme-dark')})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,600&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap">
 <style>
-.dsnav{position:relative;z-index:40;background:#07090c;border-bottom:1px solid #1d232a;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#e8ebee}
-.dsnav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
-.dsnav .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f1dc9c;flex:none;font:italic 600 22px "Cormorant Garamond",serif;white-space:nowrap;direction:ltr}
+html.lang-en .L-ar,html.lang-ar .L-en{display:none!important}
+.dsnav{--nb:#07090c;--nl:#1d232a;--ni:#e8ebee;--nm:#9aa4ae;--nh:#141a20;--ng:#d9b45a;--ngt:#f1dc9c;position:relative;z-index:40;background:var(--nb);border-bottom:1px solid var(--nl);font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ni);transition:background .4s}
+html.lang-ar .dsnav{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+body:has(.hero) .dsnav{position:sticky;top:0;background:color-mix(in srgb,var(--nb) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;--nm:#5c656e;--nh:#f0ebe2;--ng:#b98f2d;--ngt:#8a6a1d}
+.dsnav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.dsnav .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ngt);flex:none;font:italic 600 22px "Cormorant Garamond",serif;white-space:nowrap;direction:ltr}
 .dsnav .home svg{width:26px;height:26px}
 .dsnav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;min-width:0}
 .dsnav .links::-webkit-scrollbar{display:none}
-.dsnav .links a{flex:none;text-decoration:none;color:#9aa4ae;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap;min-height:20px}
-.dsnav .links a:hover{color:#fff;background:#141a20}
-.dsnav .links a[aria-current=page]{color:#07090c;background:#d9b45a;font-weight:600}
-.dsnav a:focus-visible{outline:2px solid #d9b45a;outline-offset:2px}
-@media(max-width:640px){.dsnav .in{flex-wrap:wrap;gap:6px}.dsnav .links{margin-inline-start:0;width:100%}.dsnav .home{font-size:20px}}
+.dsnav .links a{flex:none;text-decoration:none;color:var(--nm);font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap;min-height:20px;transition:background .2s,color .2s}
+.dsnav .links a:hover{color:var(--ni);background:var(--nh)}
+.dsnav .links a[aria-current=page]{color:#16130b;background:var(--ng);font-weight:600}
+.dsnav .ctl{display:flex;gap:6px;flex:none;align-items:center}
+.dsnav .seg{display:flex;padding:3px;border-radius:999px;border:1px solid var(--nl);background:var(--nh)}
+.dsnav .seg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;font:700 12px Inter,sans-serif;letter-spacing:.06em;color:var(--nm);transition:all .2s}
+.dsnav .seg button[aria-pressed=true]{background:var(--ng);color:#16130b}
+.dsnav .dn{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--nl);background:var(--nh);font-size:16px;position:relative}
+.dsnav .dn small{position:absolute;bottom:-3px;inset-inline-end:-4px;font:700 8px Inter,sans-serif;background:var(--ng);color:#16130b;border-radius:6px;padding:1px 3px}
+.dsnav a:focus-visible,.dsnav button:focus-visible{outline:2px solid var(--ng);outline-offset:2px}
+@media(max-width:760px){.dsnav .in{flex-wrap:wrap;gap:6px}.dsnav .links{margin-inline-start:0;width:100%;order:3}.dsnav .home{font-size:20px}.dsnav .ctl{margin-inline-start:auto}}
 </style>
-<nav class="dsnav" dir="rtl" aria-label="أدوات الموقع"><div class="in">
-  <a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z" fill="#d9b45a"/></svg>Dental Motion Graphics</a>
+<nav class="dsnav" data-dir aria-label="Site"><div class="in">
+  <a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z" fill="currentColor"/></svg>Dental Motion Graphics</a>
   <div class="links">
-    <a href="index.html" aria-current="page">الرئيسية</a>
-    <a href="smile-design-studio.html" >تصميم الابتسامة</a>
-    <a href="endo-reel-studio.html" >العصب</a>
-    <a href="cavity-reel-studio.html" >الحشو</a>
-    <a href="scaling-reel-studio.html" >الجير</a>
-    <a href="whitening-reel-studio.html" >التبييض وقبل/بعد</a>
-    <a href="case-doc-studio.html" >التوثيق</a>
+    <a href="index.html" aria-current="page"><span class="L-en">Home</span><span class="L-ar">الرئيسية</span></a>
+    <a href="smile-design-studio.html" ><span class="L-en">Smile Design</span><span class="L-ar">تصميم الابتسامة</span></a>
+    <a href="endo-reel-studio.html" ><span class="L-en">Endo</span><span class="L-ar">العصب</span></a>
+    <a href="cavity-reel-studio.html" ><span class="L-en">Fillings &amp; Crowns</span><span class="L-ar">الحشو والتركيبات</span></a>
+    <a href="scaling-reel-studio.html" ><span class="L-en">Scaling</span><span class="L-ar">الجير</span></a>
+    <a href="whitening-reel-studio.html" ><span class="L-en">Whitening</span><span class="L-ar">التبييض</span></a>
+    <a href="case-doc-studio.html" ><span class="L-en">Case Posts</span><span class="L-ar">التوثيق</span></a>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Language / اللغة"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ar" lang="ar">ع</button></div>
+    <button type="button" class="dn" id="dsDn"></button>
   </div>
 </div></nav>
+<script>
+(()=>{const h=document.documentElement,set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const L=()=>h.classList.contains('lang-ar')?'ar':'en';
+  const dirs=()=>{const d=L()==='ar'?'rtl':'ltr';document.querySelectorAll('[data-dir]').forEach(e=>e.dir=d);h.lang=L()};
+  const segs=()=>document.querySelectorAll('.dsnav [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===L())));
+  document.querySelectorAll('.dsnav [data-lang]').forEach(b=>b.onclick=()=>{if(b.dataset.lang===L())return;h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+b.dataset.lang);
+    set('drs-lang',b.dataset.lang);dirs();segs();document.dispatchEvent(new CustomEvent('drs-lang',{detail:b.dataset.lang}))});
+  const dn=document.getElementById('dsDn'),MODES=['auto','light','dark'];
+  const apply=()=>{const m=get('drs-daynight')||'auto',hr=new Date().getHours(),light=m==='light'||(m==='auto'&&hr>=6&&hr<18);
+    h.classList.toggle('theme-light',light);h.classList.toggle('theme-dark',!light);
+    dn.innerHTML=(light?'☀️':'🌙')+(m==='auto'?'<small>A</small>':'');
+    dn.title=dn.ariaLabel={auto:'Theme: automatic (day / night) · تلقائي',light:'Theme: day · نهاري',dark:'Theme: night · ليلي'}[m];
+    document.dispatchEvent(new CustomEvent('drs-daynight',{detail:light?'light':'dark'}))};
+  dn.onclick=()=>{const m=get('drs-daynight')||'auto';set('drs-daynight',MODES[(MODES.indexOf(m)+1)%3]);apply()};
+  apply();setInterval(apply,600000);segs();dirs();document.addEventListener('DOMContentLoaded',dirs)})();
+</script>
 <title>Dental Motion Graphics: ريلز أسنان وتصميم ابتسامة لأطباء الأسنان | Dental Reels &amp; Smile Design for Dentists</title>
-<meta name="claude:search" content="الموقع الرئيسي لأدوات ريلز الأسنان بتاعة Dental Motion Graphics: تصميم الابتسامة DSD، ريل علاج العصب من الأشعة، ريل الحشو مرحلة بمرحلة، ريل تنضيف الجير، ريل التبييض وقبل وبعد. صفحة داكنة فيها موبايلات بتعرض لقطات من الريلز وكروت لكل أداة بتفتح الأداة. كله شغال في المتصفح والصور مبتخرجش من الجهاز.">
+<meta name="claude:search" content="Dental Motion Graphics home: in-browser tools that turn dental case photos into Instagram/TikTok reels. Smile design DSD, endodontic reel from radiographs, fillings and crowns reel, scaling, whitening and before/after, case documentation posts. English and Arabic, day and night themes, live sample reel, before/after slider demo.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,600&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,600&family=Great+Vibes&display=swap">
 <style>
-/* VOICE a clinician's own studio: calm, premium, dark operatory
-   IDEA the reels themselves: phones on a dark tray, each showing a frame a studio makes
-   PICTURE three phones fanned across the band: a DSD frame, an endo frame, the end card
-   COLOUR near-black #07090c, enamel #e8ebee, gold #d9b45a (smile/endo), teal #5fd3df (cavity/scaling/whitening)
-   TYPE Cormorant Garamond italic for names, IBM Plex Sans Arabic for text, Bebas Neue for figures
-   LAYOUT title across the top, phones full width beneath, then a 3×2 grid of tools; phone: one column */
-:root{color-scheme:dark;--bg:#07090c;--panel:#0f1418;--panel2:#141b20;--line:#1f272e;--ink:#e8ebee;--mute:#8d97a2;--gold:#d9b45a;--gold2:#f1dc9c;--teal:#5fd3df;--teal2:#bff6fb}
+/* VOICE a clinician's own studio: calm, premium; English first, Arabic one tap away (html.lang-ar)
+   IDEA the reels themselves: a phone playing a real reel, two drawn phones floating beside it, parallax on the pointer
+   THEME day (light enamel) from 06:00 to 18:00, night (dark operatory) otherwise; the bar's ☀/☾ button overrides (html.theme-light / theme-dark)
+   TYPE Inter (EN) / IBM Plex Sans Arabic (AR) for text, Bebas Neue for figures, Cormorant Garamond italic for names */
+:root{color-scheme:dark;--bg:#07090c;--bg2:#0b1014;--panel:#0f1418;--panel2:#141b20;--line:#1f272e;--ink:#e8ebee;--mute:#8d97a2;--gold:#d9b45a;--gold2:#f1dc9c;--teal:#5fd3df;--teal2:#bff6fb;--shadow:0 30px 80px rgba(0,0,0,.5);--glow1:rgba(217,180,90,.16);--glow2:rgba(95,211,223,.12)}
+html.theme-light{color-scheme:light;--bg:#f7f4ee;--bg2:#efe9df;--panel:#ffffff;--panel2:#f4efe6;--line:#e3dccf;--ink:#15191d;--mute:#5c656e;--gold:#b98f2d;--gold2:#8a6a1d;--teal:#13838f;--teal2:#0d6670;--shadow:0 24px 60px rgba(60,45,20,.16);--glow1:rgba(217,180,90,.25);--glow2:rgba(95,211,223,.18)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;transition:background .5s,color .5s}
+html.lang-ar body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+html.lang-en .L-ar,html.lang-ar .L-en{display:none!important}
 a{color:inherit}
-.w{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance}
-.hero{padding-top:clamp(32px,5vw,64px);text-align:center}
-.hero .name{font:italic 600 clamp(22px,3vw,30px) "Cormorant Garamond",serif;color:var(--gold2);direction:ltr}
-.hero h1{font-size:clamp(32px,5vw,52px);font-weight:700;margin-top:8px}
-.hero p{color:var(--mute);max-width:58ch;margin:14px auto 0;font-size:17px}
-.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-decoration:none;font-weight:600;font-size:15px}
-.btn.pri{background:var(--gold);border-color:var(--gold);color:#16130b}
-.btn:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.tray{position:relative;margin-top:clamp(24px,4vw,44px);height:clamp(340px,62vw,540px);background:radial-gradient(60% 70% at 50% 60%,#16232a 0%,#0b1014 55%,var(--bg) 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
-.tray svg{position:absolute;inset:0;width:100%;height:100%}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
-.stats div{background:var(--bg);padding:18px 12px;text-align:center}
-.stats b{display:block;font:400 clamp(30px,4vw,40px)/1 "Bebas Neue",sans-serif;color:var(--gold2);letter-spacing:.02em;direction:ltr}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s;cursor:pointer}
+.btn:hover{transform:translateY(-2px);border-color:var(--gold)}
+.btn.pri{background:linear-gradient(135deg,#e7c66f,#c99b35);border-color:transparent;color:#16130b;box-shadow:0 10px 30px rgba(217,180,90,.35)}
+.btn.pri:hover{box-shadow:0 14px 38px rgba(217,180,90,.5)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(28px,5vw,64px);overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);z-index:-1;animation:drift 16s ease-in-out infinite alternate}
+.hero::before{width:520px;height:520px;background:var(--glow1);top:-120px;inset-inline-start:-140px}
+.hero::after{width:460px;height:460px;background:var(--glow2);bottom:-160px;inset-inline-end:-120px;animation-delay:-8s}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.12)}}
+.hgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;color:var(--gold2)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:#47c98a;box-shadow:0 0 0 0 rgba(71,201,138,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(71,201,138,0)}100%{box-shadow:0 0 0 0 rgba(71,201,138,0)}}
+.hero h1{font-size:clamp(34px,5.4vw,62px);font-weight:800;margin-top:16px;letter-spacing:-.02em}
+html.lang-ar .hero h1{letter-spacing:0}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--teal),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.hero p.sub{color:var(--mute);max-width:54ch;margin:16px 0 0;font-size:18px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--mute);font-size:14px}
+.trust>span::before{content:"✓ ";color:var(--teal);font-weight:700}
+.stage{position:relative;aspect-ratio:860/540;width:100%;max-width:640px;margin-inline:auto}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stage .px{transition:transform .25s ease-out}
+.stage .fl{animation:float 6s ease-in-out infinite}.stage .fl2{animation:float 7s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translateY(-12px)}}
+.stage video,.stage .vposter{position:absolute;left:36.05%;top:4.81%;width:27.9%;height:92.6%;object-fit:cover;border-radius:10.8% / 5.2%;background:#000}
+.stage .live{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);background:#e5484d;color:#fff;font:700 11px Inter,sans-serif;letter-spacing:.12em;padding:4px 10px;border-radius:999px;box-shadow:0 6px 20px rgba(229,72,77,.45)}
+.stage .live::before{content:"● "}
+.tag{position:absolute;padding:6px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);font-size:13px;font-weight:600;white-space:nowrap;animation:float 5s ease-in-out infinite}
+.tag b{color:var(--gold)}
+
+/* marquee */
+.marq{border-block:1px solid var(--line);margin-top:clamp(26px,4vw,48px);overflow:hidden;background:var(--bg2)}
+.marq .track{display:flex;gap:42px;width:max-content;padding:14px 0;animation:marq 38s linear infinite;font:400 22px/1 "Bebas Neue",sans-serif;letter-spacing:.06em;color:var(--mute)}
+.marq .track span::after{content:"✦";margin-inline-start:42px;color:var(--gold)}
+html.lang-ar .marq .track{animation-direction:reverse}
+@keyframes marq{to{transform:translateX(-50%)}}
+.marq:hover .track{animation-play-state:paused}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(28px,4vw,44px)}
+.stats div{padding:18px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.stats b{display:block;font:400 clamp(34px,4.4vw,48px)/1 "Bebas Neue",sans-serif;color:var(--gold);letter-spacing:.02em;direction:ltr}
 .stats span{font-size:14px;color:var(--mute)}
-section.band{padding-block:clamp(36px,5vw,72px)}
-.band h2{font-size:clamp(26px,3.4vw,36px)}
-.band .lead{color:var(--mute);margin:8px 0 26px;max-width:62ch}
-.ex{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:28px;align-items:center}
-.ex-phone{border-radius:34px;padding:10px;background:#0b0d10;border:1px solid #232a31;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.ex-phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:26px;background:#000;object-fit:cover}
-.ex-txt h3{margin:0 0 10px;font-size:22px}.ex-txt ul{margin:0 0 14px;padding-inline-start:20px;line-height:2}
-.ex-note{color:var(--mute);font-size:14px;margin:0 0 18px}
-@media(max-width:700px){.ex{grid-template-columns:1fr}.ex-phone{max-width:300px;margin:0 auto}}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.tool{display:grid;grid-template-rows:auto 1fr auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:border-color .2s,transform .2s}
-.tool:hover{border-color:var(--acc);transform:translateY(-2px)}
-.tool:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.tool .art{height:150px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,#0b1014),#0b1014 70%);display:grid;place-items:center;border-bottom:1px solid var(--line)}
-.tool .art svg{height:118px;width:auto}
-.tool .body{padding:16px 18px 6px}
-.tool .en{font:italic 600 22px "Cormorant Garamond",serif;color:var(--acc);direction:ltr;display:block;text-align:right}
+
+section.band{padding-block:clamp(40px,6vw,84px)}
+.band h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;letter-spacing:-.01em}
+.eyebrow{font:400 18px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:var(--teal);margin-bottom:10px}
+.band .lead{color:var(--mute);margin:10px 0 28px;max-width:62ch;font-size:17px}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* before / after demo */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+.baw{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);aspect-ratio:4/3;background:#1a0f12;user-select:none;touch-action:none;cursor:ew-resize}
+.baw svg{position:absolute;inset:0;width:100%;height:100%}
+.baw .after{clip-path:inset(0 0 0 var(--p,50%))}
+.baw .bar{position:absolute;top:0;bottom:0;left:var(--p,50%);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.8)}
+.baw .knob{position:absolute;top:50%;left:var(--p,50%);width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.baw .lb{position:absolute;top:14px;padding:5px 12px;border-radius:999px;font:700 13px Inter,sans-serif;background:rgba(0,0,0,.55);color:#fff}
+.baw .lb.l{left:14px}.baw .lb.r{right:14px;background:var(--gold);color:#16130b}
+.baw .note{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:600 12px Inter,sans-serif;color:rgba(255,255,255,.8);letter-spacing:.08em}
+.baw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.shades{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.shades button{all:unset;cursor:pointer;width:38px;height:52px;border-radius:8px;border:2px solid transparent;box-shadow:inset 0 -8px 12px rgba(0,0,0,.08)}
+.shades button[aria-pressed=true]{border-color:var(--gold);transform:translateY(-4px)}
+.shades button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* tools */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 22px}
+.filters button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600;color:var(--mute);transition:all .2s}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:1000px}
+.tool{position:relative;display:grid;grid-template-rows:auto 1fr auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:border-color .25s,box-shadow .25s,transform .25s,opacity .3s;transform-style:preserve-3d;--mx:50%;--my:0%}
+.tool::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+.tool:hover{border-color:var(--acc);box-shadow:var(--shadow)}.tool:hover::after{opacity:1}
+.tool.hide{display:none}
+.tool .art{height:156px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 24%,var(--bg2)),var(--bg2) 72%);display:grid;place-items:center;border-bottom:1px solid var(--line);overflow:hidden}
+.tool .art svg{height:118px;width:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tool:hover .art svg{transform:scale(1.1) rotate(-2deg)}
+.tool .body{padding:18px 20px 6px}
+.tool .en{font:italic 600 22px "Cormorant Garamond",serif;color:var(--acc);direction:ltr;display:block}
+html.theme-light .tool .en,html.theme-light .tool .go,html.theme-light .tool dt{color:color-mix(in srgb,var(--acc) 55%,#000)}
+html.lang-ar .tool .en{text-align:right}
 .tool h3{font-size:19px;margin:2px 0 8px}
 .tool p{margin:0;color:var(--mute);font-size:15px}
 .tool dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:12px 0 0;font-size:14px}
-.tool dt{color:var(--acc);font-weight:600}
-.tool dd{margin:0;color:#c9cfd4}
-.tool .go{padding:12px 18px 18px;font-weight:600;color:var(--acc);font-size:15px}
-.tool .new{display:inline-block;font-size:12px;font-weight:600;background:var(--acc);color:#07090c;border-radius:999px;padding:1px 9px;margin-inline-start:8px;vertical-align:middle}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-.step b{display:block;font:400 44px/1 "Bebas Neue",sans-serif;color:var(--gold)}
-.step h3{font-size:18px;margin:8px 0 6px}
-.step p{margin:0;color:var(--mute);font-size:15px}
-.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
-.rules div{border-top:1px solid var(--line);padding:16px 0}
-.rules b{display:block;margin-bottom:2px}
-.rules span{color:var(--mute);font-size:15px}
-.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
-.why div{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}
-.why b{display:block;font-size:17px;margin-bottom:4px;color:var(--gold2)}
+.tool dt{color:var(--acc);font-weight:600}.tool dd{margin:0;color:var(--ink);opacity:.85}
+.tool .go{padding:12px 20px 20px;font-weight:700;color:var(--acc);font-size:15px}
+.tool .new{display:inline-block;font:600 12px Inter,sans-serif;background:var(--acc);color:#07090c;border-radius:999px;padding:1px 9px;margin-inline-start:8px;vertical-align:middle}
+
+/* simple / pro */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mode{padding:24px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
+.mode.pro{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 12%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
+.mode h3{font-size:22px;margin-bottom:6px}.mode ul{margin:12px 0 0;padding-inline-start:20px;line-height:1.9;color:var(--mute)}
+.mode ul b{color:var(--ink)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;position:relative}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;position:relative}
+.step b{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font:400 30px/1 "Bebas Neue",sans-serif;color:#16130b;background:linear-gradient(135deg,#e7c66f,#c99b35)}
+.step h3{font-size:18px;margin:14px 0 6px}.step p{margin:0;color:var(--mute);font-size:15px}
+
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.why div{border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--panel);transition:transform .25s,border-color .25s}
+.why div:hover{transform:translateY(-4px);border-color:var(--teal)}
+.why i{font-style:normal;font-size:26px}.why b{display:block;font-size:17px;margin:6px 0 4px}
 .why span{color:var(--mute);font-size:15px;line-height:1.6}
-.cmp-wrap{overflow-x:auto;margin-top:18px}
+.cmp-wrap{overflow-x:auto;margin-top:22px}
 .cmp{width:100%;min-width:620px;border-collapse:collapse;font-size:15px}
-.cmp th,.cmp td{padding:11px 12px;border-top:1px solid var(--line);text-align:right;vertical-align:top}
-.cmp thead th{color:var(--mute);font-weight:500;border-top:0}
-.cmp th[scope=row]{font-weight:500}
-.cmp .us{background:rgba(217,180,90,.08);color:var(--gold2);font-weight:600}
+.cmp th,.cmp td{padding:12px;border-top:1px solid var(--line);text-align:start;vertical-align:top}
+.cmp thead th{color:var(--mute);font-weight:500;border-top:0}.cmp th[scope=row]{font-weight:500}
+.cmp .us{background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--gold2);font-weight:700}
 @media(max-width:600px){.cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;min-width:0;width:auto}.cmp thead{display:none}
-.cmp tr{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.cmp th[scope=row]{border-top:0;font-weight:600;font-size:16px}
-.cmp td{display:flex;justify-content:space-between;gap:12px;padding:8px 12px}
-.cmp td::before{content:attr(data-l);color:var(--mute);font-weight:400;flex:none}}
-footer{border-top:1px solid var(--line);padding-block:24px calc(24px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
-footer .w{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2);font-style:italic}
-.seo{margin:34px auto 10px;color:var(--mut,#9aa3ad);font-size:14.5px;line-height:1.75}.seo h2{font-size:18px;color:var(--ink,#e9edf2);margin:0 0 8px}.seo p{margin:0 0 10px}
+.cmp tr{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}.cmp th[scope=row]{border-top:0;font-weight:700;font-size:16px}
+.cmp td{display:flex;justify-content:space-between;gap:12px;padding:8px 12px}.cmp td::before{content:attr(data-l);color:var(--mute);font-weight:400;flex:none}}
+
+/* example */
+.ex{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:32px;align-items:center}
+.ex-phone{border-radius:36px;padding:10px;background:#0b0d10;border:1px solid #232a31;box-shadow:var(--shadow)}
+.ex-phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:28px;background:#000;object-fit:cover}
+.ex-txt h3{margin:0 0 10px;font-size:22px}.ex-txt ul{margin:0 0 14px;padding-inline-start:20px;line-height:2}
+.ex-note{color:var(--mute);font-size:14px;margin:0 0 18px}
+
+/* plans */
+.offer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0;padding:12px 16px;border-radius:16px;border:1.5px solid var(--gold);background:linear-gradient(90deg,var(--glow1),var(--glow2))}
+.offer .pill{background:var(--gold);color:#16130b;font-weight:700;border-radius:999px;padding:4px 12px;font-size:13px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,180,90,.6)}50%{box-shadow:0 0 0 8px rgba(217,180,90,0)}}
+.support{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 0;padding:10px 16px;border-radius:16px;border:1px solid rgba(71,201,138,.55);background:rgba(71,201,138,.08)}
+.support .dot{width:10px;height:10px;border-radius:50%;background:#47c98a;animation:ping 1.8s infinite}
+.price{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--panel);transition:transform .2s,border-color .2s}
+.price:hover{transform:translateY(-3px);border-color:var(--gold)}
+.price.all{border-color:var(--gold);background:linear-gradient(160deg,var(--glow1),var(--panel))}
+
+/* FAQ */
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0 18px;transition:border-color .2s}
+.faq details[open]{border-color:var(--teal)}
+.faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--teal);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 16px;color:var(--mute)}
+
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.rules div{border-top:1px solid var(--line);padding:16px 0}.rules b{display:block;margin-bottom:2px}.rules span{color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);padding-block:26px calc(90px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+footer .w{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
+.seo{margin:10px auto;color:var(--mute);font-size:14.5px;line-height:1.75}.seo h2{font-size:18px;color:var(--ink);margin:0 0 8px}.seo p{margin:0 0 10px}
 .soc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.soc a{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;color:var(--ink,#e9edf2);text-decoration:none;font-size:14px}
-.soc a:hover{border-color:var(--gold2)}
-.soc svg{width:17px;height:17px;fill:currentColor}
-@media(max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.tools,.steps,.rules,.why{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.tool{transition:none}.tool:hover{transform:none}}
+.soc a{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px}
+.soc a:hover{border-color:var(--gold2)}.soc svg{width:17px;height:17px;fill:currentColor}
+
+/* floating support */
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-end:18px;z-index:50;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border-radius:999px;background:#25d366;color:#06240f;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 12px 32px rgba(37,211,102,.45);transition:transform .2s}
+.fab:hover{transform:translateY(-3px) scale(1.03)}
+.fab svg{width:24px;height:24px;fill:currentColor}
+.fab small{display:block;font-weight:500;font-size:11px;opacity:.85;line-height:1.1}
+.fab::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:fabp 2.2s infinite}
+@keyframes fabp{70%{box-shadow:0 0 0 14px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+@media(max-width:900px){.hgrid,.ba,.modes{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.why{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{max-width:520px}}
+@media(max-width:700px){.ex{grid-template-columns:1fr}.ex-phone{max-width:300px;margin:0 auto}}
+@media(max-width:600px){.tools,.steps,.rules,.why{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fab span{display:none}.fab{padding:14px}.tag{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 
-<main dir="rtl">
-  <header class="hero w">
-    <div class="name">Dental Motion Graphics</div>
-    <h1>صور الحالة تدخل، وريل جاهز للنشر يطلع</h1>
-    <p>ست أدوات في موقع واحد. كل أداة بتحلل الصور لوحدها، وتظبطها على بعض، وتطلّع فيديو 1080×1920 فيه الأدوات متحركة فوق صورك الحقيقية.</p>
-    <div class="cta"><a class="btn pri" href="#tools">اختار الأداة</a><a class="btn" href="whitening-reel-studio.html">جرّب التبييض الجديد</a></div>
+<main data-dir>
+  <header class="hero">
+    <div class="w hgrid">
+      <div>
+        <span class="kicker"><i></i><span class="L-en">For dentists · works in your browser</span><span class="L-ar">لأي دكتور أسنان · شغال من المتصفح</span></span>
+        <h1><span class="L-en">Case photos in.<br><em>A ready-to-post reel</em> out.</span><span class="L-ar">صور الحالة تدخل،<br><em>وريل جاهز للنشر</em> يطلع</span></h1>
+        <p class="sub"><span class="L-en">Six tools for every kind of case. Each one analyses your photos and radiographs, aligns them, and makes a 1080×1920 video with the instruments animated over your real case.</span><span class="L-ar">ست أدوات لكل نوع حالة. كل أداة بتحلل صورك وأشعتك، وتظبطها على بعض، وتطلّع فيديو 1080×1920 فيه الأدوات متحركة فوق حالتك الحقيقية.</span></p>
+        <div class="cta"><a class="btn pri" href="#tools"><span class="L-en">Explore the tools</span><span class="L-ar">اختار الأداة</span> →</a><a class="btn" href="#demo"><span class="L-en">Try the slider</span><span class="L-ar">جرّب السلايدر</span></a></div>
+        <div class="trust"><span><span class="L-en">Photos never leave your device</span><span class="L-ar">الصور مبتطلعش من جهازك</span></span><span><span class="L-en">Mobile & desktop</span><span class="L-ar">موبايل وكمبيوتر</span></span><span><span class="L-en">Support always on</span><span class="L-ar">الدعم متاح علطول</span></span></div>
+      </div>
+      <div class="stage" id="stage" aria-label="A phone playing a real endo reel, with a smile-design frame and a case frame beside it">
+        <svg viewBox="170 10 860 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="enm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc0"/><stop offset="1" stop-color="#fbf8f1"/></linearGradient>
+            <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8434f"/><stop offset=".5" stop-color="#cf6f78"/><stop offset="1" stop-color="#963947"/></linearGradient>
+            <linearGradient id="xr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3238"/><stop offset="1" stop-color="#11161a"/></linearGradient>
+            <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1416"/><stop offset="1" stop-color="#090709"/></linearGradient>
+            <clipPath id="s1"><rect x="-120" y="-250" width="240" height="500" rx="26"/></clipPath>
+            <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity=".45"/></filter>
+            <g id="phone"><rect x="-132" y="-262" width="264" height="524" rx="36" fill="#1d2329"/><rect x="-132" y="-262" width="264" height="524" rx="36" fill="none" stroke="#3a444d" stroke-width="2"/></g>
+          </defs>
+          <g class="px" data-d="-18"><g class="fl"><g transform="translate(400 300) rotate(-11)" filter="url(#sh)"><use href="#phone"/>
+            <g clip-path="url(#s1)"><rect x="-120" y="-250" width="240" height="500" fill="#c88a6f"/><rect x="-120" y="-250" width="240" height="500" fill="url(#scr)" opacity=".35"/>
+              <text x="0" y="-188" text-anchor="middle" fill="#fff" font-family="Bebas Neue" font-size="34" letter-spacing="1">SMILE DESIGN</text>
+              <path d="M-110 -10 Q0 -60 110 -10 Q0 80 -110 -10Z" fill="url(#lip)"/><path d="M-92 -8 Q0 -40 92 -8 Q0 50 -92 -8Z" fill="#2a0d12"/>
+              <g fill="url(#enm)" stroke="#8a6a52" stroke-width=".8"><rect x="-16" y="-34" width="32" height="44" rx="7"/><rect x="16" y="-32" width="22" height="38" rx="6"/><rect x="-38" y="-32" width="22" height="38" rx="6"/><rect x="38" y="-28" width="16" height="34" rx="6"/><rect x="-54" y="-28" width="16" height="34" rx="6"/></g>
+              <path d="M0 -150 V150" stroke="#fff" stroke-dasharray="6 5" stroke-width="2"/><path d="M-70 8 Q0 26 70 8" stroke="#d9b45a" stroke-width="3" fill="none"/>
+              <g stroke="#f1dc9c" stroke-width="1.4"><path d="M-54 -50 V40M-38 -50 V40M-16 -50 V40M16 -50 V40M38 -50 V40M54 -50 V40"/></g>
+              <rect x="-58" y="150" width="116" height="30" rx="15" fill="#d9b45a"/><text x="0" y="170" text-anchor="middle" fill="#16130b" font-size="15" font-weight="700" font-family="Inter,sans-serif">W/L 78%</text></g></g></g></g>
+          <g class="px" data-d="18"><g class="fl2"><g transform="translate(800 300) rotate(11)" filter="url(#sh)"><use href="#phone"/>
+            <g clip-path="url(#s1)"><rect x="-120" y="-250" width="240" height="500" fill="#101418"/>
+              <text x="0" y="-188" text-anchor="middle" fill="#fff" font-family="Bebas Neue" font-size="30" letter-spacing="1">CEMENTATION</text>
+              <g font-family="Inter,sans-serif" font-size="14" fill="#fff" font-weight="700">
+                <circle cx="-84" cy="-120" r="12" fill="#5fd3df"/><text x="-64" y="-115">Try-in</text>
+                <circle cx="-84" cy="-80" r="12" fill="#5fd3df"/><text x="-64" y="-75">Sandblasting</text>
+                <circle cx="-84" cy="-40" r="12" fill="#5fd3df"/><text x="-64" y="-35">MDP primer</text>
+                <circle cx="-84" cy="0" r="12" fill="none" stroke="#5fd3df" stroke-width="3"/><text x="-64" y="5">Resin cement</text>
+                <circle cx="-84" cy="40" r="12" fill="none" stroke="#5fd3df" stroke-width="2" opacity=".5"/><text x="-64" y="45" opacity=".5">Light cure</text></g>
+              <rect x="-74" y="160" width="148" height="30" rx="15" fill="#5fd3df"/><text x="0" y="180" text-anchor="middle" fill="#062227" font-size="15" font-weight="700" font-family="Inter,sans-serif">Crown ✓</text></g></g></g></g>
+          <g class="px" data-d="6"><g transform="translate(600 286)" filter="url(#sh)"><use href="#phone"/></g></g>
+        </svg>
+        <div class="px" data-d="6" style="position:absolute;inset:0">
+          <video id="heroVid" src="examples/endo-sample.mp4" poster="examples/endo-sample.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+          <span class="live" style="left:50%;top:4.8%">LIVE REEL</span>
+        </div>
+        <span class="tag" style="top:8%;inset-inline-start:-2%"><b>✦</b> <span class="L-en">Canal curvature 25°</span><span class="L-ar">انحناء القناة 25°</span></span>
+        <span class="tag" style="bottom:12%;inset-inline-end:-2%;animation-delay:-2s"><b>✓</b> <span class="L-en">Auto-aligned</span><span class="L-ar">اتظبطت لوحدها</span></span>
+      </div>
+    </div>
+    <div class="marq" aria-hidden="true"><div class="track" id="marq">
+      <span>Endodontics</span><span>Fillings · Class I–VI</span><span>Crowns</span><span>Veneers</span><span>Inlays &amp; Onlays</span><span>Bridges</span><span>Smile Design</span><span>Whitening</span><span>Scaling</span><span>Before &amp; After</span><span>Case Posts</span>
+    </div></div>
+    <div class="w stats">
+      <div class="rv"><b data-count="6">6</b><span class="L-en">tools</span><span class="L-ar">أدوات</span></div>
+      <div class="rv"><b data-count="15">15</b><span class="L-en">colour themes + your clinic colour</span><span class="L-ar">لون + لون عيادتك</span></div>
+      <div class="rv"><b>1080×1920</b><span class="L-en">MP4, ready to post</span><span class="L-ar">فيديو MP4 جاهز</span></div>
+      <div class="rv"><b data-count="0">0</b><span class="L-en">photos uploaded anywhere</span><span class="L-ar">صور بتترفع في أي حتة</span></div>
+    </div>
   </header>
 
-  <div class="tray" role="img" aria-label="ثلاث موبايلات بتعرض لقطات من الريلز: تصميم ابتسامة، علاج عصب، وشاشة الختام">
-    <svg viewBox="170 10 860 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <defs>
-        <linearGradient id="enm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc0"/><stop offset="1" stop-color="#fbf8f1"/></linearGradient>
-        <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8434f"/><stop offset=".5" stop-color="#cf6f78"/><stop offset="1" stop-color="#963947"/></linearGradient>
-        <linearGradient id="xr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3238"/><stop offset="1" stop-color="#11161a"/></linearGradient>
-        <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1416"/><stop offset="1" stop-color="#090709"/></linearGradient>
-        <clipPath id="s1"><rect x="-120" y="-250" width="240" height="500" rx="26"/></clipPath>
-        <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity=".6"/></filter>
-        <g id="phone"><rect x="-132" y="-262" width="264" height="524" rx="36" fill="#1d2329"/><rect x="-132" y="-262" width="264" height="524" rx="36" fill="none" stroke="#3a444d" stroke-width="2"/></g>
-      </defs>
-      <!-- left: DSD frame -->
-      <g transform="translate(415 300) rotate(-10)" filter="url(#sh)"><use href="#phone"/>
-        <g clip-path="url(#s1)"><rect x="-120" y="-250" width="240" height="500" fill="#c88a6f"/><rect x="-120" y="-250" width="240" height="500" fill="url(#scr)" opacity=".35"/>
-          <text x="0" y="-188" text-anchor="middle" fill="#fff" font-family="Bebas Neue" font-size="34" letter-spacing="1">SMILE DESIGN</text>
-          <path d="M-110 -10 Q0 -60 110 -10 Q0 80 -110 -10Z" fill="url(#lip)"/><path d="M-92 -8 Q0 -40 92 -8 Q0 50 -92 -8Z" fill="#2a0d12"/>
-          <g fill="url(#enm)" stroke="#8a6a52" stroke-width=".8"><rect x="-16" y="-34" width="32" height="44" rx="7"/><rect x="16" y="-32" width="22" height="38" rx="6"/><rect x="-38" y="-32" width="22" height="38" rx="6"/><rect x="38" y="-28" width="16" height="34" rx="6"/><rect x="-54" y="-28" width="16" height="34" rx="6"/></g>
-          <path d="M0 -150 V150" stroke="#fff" stroke-dasharray="6 5" stroke-width="2"/><path d="M-70 8 Q0 26 70 8" stroke="#d9b45a" stroke-width="3" fill="none"/>
-          <g stroke="#f1dc9c" stroke-width="1.4"><path d="M-54 -50 V40M-38 -50 V40M-16 -50 V40M16 -50 V40M38 -50 V40M54 -50 V40"/></g>
-          <text x="0" y="66" text-anchor="middle" fill="#fff" font-size="13" font-family="Inter,sans-serif">0.618 · 1 · 1 · 0.618</text>
-          <rect x="-58" y="150" width="116" height="30" rx="15" fill="#d9b45a"/><text x="0" y="170" text-anchor="middle" fill="#16130b" font-size="15" font-weight="700" font-family="Inter,sans-serif">W/L 78%</text></g></g>
-      <!-- right: endo frame -->
-      <g transform="translate(785 300) rotate(10)" filter="url(#sh)"><use href="#phone"/>
-        <g clip-path="url(#s1)"><rect x="-120" y="-250" width="240" height="500" fill="url(#xr)"/>
-          <text x="0" y="-188" text-anchor="middle" fill="#fff" font-family="Bebas Neue" font-size="34" letter-spacing="1">OBTURATION</text>
-          <path d="M-50 -110 C-60 -60 -56 -40 -46 -20 C-40 40 -34 90 -22 130 L-10 130 C-14 70 -8 10 0 -10 C8 10 14 70 10 130 L22 130 C34 90 40 40 46 -20 C56 -40 60 -60 50 -110 C30 -122 -30 -122 -50 -110Z" fill="#cfd5da" opacity=".85"/>
-          <path d="M-14 -40 C-18 20 -18 80 -16 126" stroke="#ee8a3a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M14 -40 C18 20 18 80 16 126" stroke="#ee8a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-          <rect x="-26" y="-96" width="52" height="40" rx="8" fill="#f2ecdf"/>
-          <rect x="-74" y="160" width="148" height="30" rx="15" fill="#5fd3df"/><text x="0" y="180" text-anchor="middle" fill="#062227" font-size="15" font-weight="700" font-family="Inter,sans-serif">Master cone ✓</text></g></g>
-      <!-- centre: end card -->
-      <g transform="translate(600 286)" filter="url(#sh)"><use href="#phone"/>
-        <g clip-path="url(#s1)"><rect x="-120" y="-250" width="240" height="500" fill="#14181c"/>
-          <circle cx="0" cy="-70" r="78" fill="#1b2026" stroke="#d9b45a" stroke-width="3"/>
-          <path transform="translate(-48 -122) scale(3)" d="M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z" fill="#d9b45a"/>
-          <text x="0" y="-188" text-anchor="middle" fill="#fff" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="20">Your clinic logo</text>
-          <text x="0" y="48" text-anchor="middle" fill="#d9b45a" font-family="Bebas Neue" font-size="22" letter-spacing="1">DR. YOUR NAME</text>
-          <text x="0" y="118" text-anchor="middle" fill="#fff" font-family="Great Vibes,Cormorant Garamond,serif" font-style="italic" font-size="42">Thank You</text>
-          <text x="0" y="214" text-anchor="middle" fill="#8d97a2" font-size="11" font-family="Inter,sans-serif">Results vary from patient to patient</text></g></g>
-    </svg>
-  </div>
-  <div class="stats" dir="rtl">
-    <div><b>6</b><span>أدوات</span></div>
-    <div><b>1080×1920</b><span>فيديو MP4 جاهز</span></div>
-    <div><b>0</b><span>صور بتطلع من جهازك</span></div>
-    <div><b>EN · AR</b><span>كتابة الفيديو</span></div>
-  </div>
-
-  <section class="band w" id="tools">
-    <h2>الأدوات</h2>
-    <p class="lead">كل أداة بتشتغل لوحدها من الأول للآخر: بتحلل الصور، وبتطلع الريل، وتقدر تعدّل بإيدك لو حاجة محتاجة تظبيط.</p>
-    <div class="tools">
-      <a class="tool" href="smile-design-studio.html" style="--acc:#d9b45a">
-        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M10 50 Q80 0 150 50 Q80 110 10 50Z" fill="#cf6f78"/><path d="M24 52 Q80 22 136 52 Q80 92 24 52Z" fill="#2a0d12"/><g fill="#f6f1e6"><rect x="68" y="34" width="24" height="32" rx="6"/><rect x="50" y="36" width="17" height="27" rx="5"/><rect x="93" y="36" width="17" height="27" rx="5"/><rect x="38" y="40" width="12" height="22" rx="5"/><rect x="110" y="40" width="12" height="22" rx="5"/></g><path d="M80 8 V102" stroke="#fff" stroke-dasharray="4 4"/><path d="M40 64 Q80 78 120 64" stroke="#d9b45a" stroke-width="3" fill="none"/></svg></div>
-        <div class="body"><span class="en">Smile Design Studio</span><h3>تصميم الابتسامة DSD</h3><p>بيلاقي الشفايف والأسنان والعين لوحده، ويحلل النسب، ويصمم الأسنان الجديدة على صورة المريض.</p>
-          <dl><dt>بيدخل</dt><dd>صورة ابتسامة أمامية</dd><dt>بيطلع</dt><dd>تصميم، ريل قبل وبعد، وتقرير للمعمل</dd></dl></div>
-        <div class="go">افتح الأداة ←</div></a>
-      <a class="tool" href="endo-reel-studio.html" style="--acc:#e9c46a">
-        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="10" y="4" width="140" height="102" rx="10" fill="#1b2227"/><path d="M58 14 C54 34 56 44 62 54 C66 76 70 92 74 100 L78 100 C76 80 78 66 80 58 C82 66 84 80 82 100 L86 100 C90 92 94 76 98 54 C104 44 106 34 102 14 C92 8 68 8 58 14Z" fill="#cfd5da"/><path d="M74 40 C72 64 72 84 74 98M86 40 C88 64 88 84 86 98" stroke="#ee8a3a" stroke-width="4" fill="none"/><rect x="118" y="20" width="4" height="70" fill="#e9c46a"/><rect x="112" y="12" width="16" height="12" rx="3" fill="#e9c46a"/></svg></div>
-        <div class="body"><span class="en">Endo Reel Studio</span><h3>ريل علاج العصب</h3><p>من أشعة الحالة: خريطة القنوات، الفايلات والروتاري، الغسيل، الجوتا بيركا، والحشو.</p>
-          <dl><dt>بيدخل</dt><dd>Pre-op، W-L، Master cone، Obturation</dd><dt>بيطلع</dt><dd>ريل الحالة كاملة بالموشن</dd></dl></div>
-        <div class="go">افتح الأداة ←</div></a>
-      <a class="tool" href="cavity-reel-studio.html" style="--acc:#5fd3df">
-        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M30 20 C60 6 110 6 130 22 C146 36 144 80 128 94 C104 108 52 108 32 94 C14 80 14 34 30 20Z" fill="#efe7d6"/><path d="M62 38 C78 32 98 34 104 46 C108 60 100 66 106 80 C106 92 88 96 78 90 C66 84 72 72 60 66 C50 58 52 42 62 38Z" fill="#b98c4c"/><path d="M62 38 C78 32 98 34 104 46 C108 60 100 66 106 80 C106 92 88 96 78 90 C66 84 72 72 60 66 C50 58 52 42 62 38Z" fill="none" stroke="#5fd3df" stroke-width="3"/></svg></div>
-        <div class="body"><span class="en">Cavity Reel Studio <span class="new">جديد</span></span><h3>ريل الحشو والتركيبات</h3><p>حشو بأي Class، وكراون وفينير وInlay وOnlay وبريدج. بيظبط صور المراحل على نفس السنة، ويحرك الـ bur والتركيبة والـ curing light. صور من زوايا مختلفة؟ بيعرض قبل وبعد كل صورة لوحدها.</p>
-          <dl><dt>بيدخل</dt><dd>من 2 لـ 8 صور بالترتيب</dd><dt>بيطلع</dt><dd>ريل الحالة وقبل وبعد</dd></dl></div>
-        <div class="go">افتح الأداة ←</div></a>
-      <a class="tool" href="scaling-reel-studio.html" style="--acc:#7fdcc4">
-        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g fill="#f3ede0"><rect x="34" y="30" width="20" height="44" rx="7"/><rect x="56" y="26" width="22" height="50" rx="7"/><rect x="80" y="26" width="22" height="50" rx="7"/><rect x="104" y="30" width="20" height="44" rx="7"/></g><g fill="#c9a24e" opacity=".8"><rect x="34" y="62" width="20" height="12" rx="5"/><rect x="56" y="64" width="22" height="12" rx="5"/></g><path d="M86 70 L140 20" stroke="#c9d1d8" stroke-width="7" stroke-linecap="round"/><circle cx="86" cy="70" r="5" fill="#7fdcc4"/></svg></div>
-        <div class="body"><span class="en">Scaling Reel Studio</span><h3>ريل تنضيف الجير</h3><p>بيظبط صورة قبل على صورة بعد، ويعمل خريطة للجير، ويحرك الـ scaler والـ prophy فوقها.</p>
-          <dl><dt>بيدخل</dt><dd>صورة قبل وصورة بعد</dd><dt>بيطلع</dt><dd>ريل التنضيف والتلميع</dd></dl></div>
-        <div class="go">افتح الأداة ←</div></a>
-      <a class="tool" href="whitening-reel-studio.html" style="--acc:#bff6fb">
-        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g><rect x="18" y="24" width="14" height="24" rx="4" fill="#d6b881"/><rect x="36" y="24" width="14" height="24" rx="4" fill="#dcc497"/><rect x="54" y="24" width="14" height="24" rx="4" fill="#e1cda5"/><rect x="72" y="24" width="14" height="24" rx="4" fill="#e7d9ba"/><rect x="90" y="24" width="14" height="24" rx="4" fill="#eae2ce"/><rect x="108" y="24" width="14" height="24" rx="4" fill="#f2eee3"/><rect x="126" y="24" width="14" height="24" rx="4" fill="#f7f5ef"/></g><rect x="122" y="18" width="22" height="36" rx="6" fill="none" stroke="#5fd3df" stroke-width="3"/><path d="M24 74 H136" stroke="#bff6fb" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><path d="M80 66 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z" fill="#fff"/></svg></div>
-        <div class="body"><span class="en">Whitening Reel Studio <span class="new">جديد</span></span><h3>التبييض وقبل وبعد</h3><p>بيقص الصورة على الابتسامة لوحده، ويلاقي الأسنان، ويقدّر اللون، ويحرك الجل والضوء ودليل الألوان. وفيه وضع قبل وبعد لأي علاج.</p>
-          <dl><dt>بيدخل</dt><dd>صورة قبل، وصورة بعد لو موجودة</dd><dt>بيطلع</dt><dd>ريل تبييض أو قبل وبعد</dd></dl></div>
-        <div class="go">افتح الأداة ←</div></a>
-      <a class="tool" href="case-doc-studio.html" style="--acc:#f1dc9c">
-        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="34" y="6" width="92" height="98" rx="8" fill="#14191f" stroke="#2c353e"/><rect x="42" y="30" width="22" height="46" rx="3" fill="#59626b"/><rect x="69" y="30" width="22" height="46" rx="3" fill="#6b747d"/><rect x="96" y="30" width="22" height="46" rx="3" fill="#7d868f"/><rect x="42" y="14" width="40" height="5" rx="2" fill="#d9b45a"/><path d="M53 86 H107" stroke="#d9b45a" stroke-width="2"/><circle cx="53" cy="86" r="5" fill="#d9b45a"/><circle cx="80" cy="86" r="5" fill="#d9b45a"/><circle cx="107" cy="86" r="5" fill="#d9b45a"/></svg></div>
-        <div class="body"><span class="en">Case Documentation <span class="new">جديد</span></span><h3>توثيق الحالات</h3><p>بوست توثيق جاهز للحالة بقالب لكل تخصص: عصب، حشو، جراحة بالـ classification، تركيبات، معرض خطوات، وملخص حالة.</p>
-          <dl><dt>بيدخل</dt><dd>صور وأشعة الحالة</dd><dt>بيطلع</dt><dd>صورة 4:5 أو 1:1 أو ستوري</dd></dl></div>
-        <div class="go">افتح الأداة ←</div></a>
-    </div>
-  </section>
-
-  <section class="band w" id="examples" style="padding-top:0">
-    <h2>شوف قبل ما تشترك</h2>
-    <p class="lead">ريل كامل طالع من Endo Reel Studio من غير أي تعديل بالإيد: رفعنا 4 أشعات بس، والأداة عملت الباقي لوحدها.</p>
-    <div class="ex">
-      <div class="ex-phone"><video src="examples/endo-sample.mp4" poster="examples/endo-sample.jpg" controls playsinline muted loop preload="none"
-        aria-label="مثال: ريل علاج عصب من Endo Reel Studio" onerror="document.getElementById('examples').hidden=true"></video></div>
-      <div class="ex-txt">
-        <h3>ريل العصب <bdi dir="ltr" style="display:inline-block;color:var(--mute);font-size:16px;font-weight:500">Upper 5 · Single Canal</bdi></h3>
-        <ul>
-          <li>خريطة القناة بتترسم على الأشعة لوحدها</li>
-          <li>فتح الـ access، وتوسيع القناة بالـ rotary، وبعدها الـ irrigation والـ paper points</li>
-          <li>Master cone والـ sealer والـ obturation</li>
-          <li>كارت النهاية باسمك وصورتك، بالألوان اللي تختارها</li>
-        </ul>
-        <p class="ex-note">الأشعات حقيقية من الحالة التجريبية الموجودة جوه الأداة. الأدوات رسم توضيحي فوق الأشعة، والأشعة نفسها مبتتعدلش.</p>
-        <a class="btn pri" href="endo-reel-studio.html">جرّب ريل العصب ←</a>
+  <section class="band w" id="demo">
+    <div class="ba">
+      <div class="rv">
+        <div class="eyebrow">TRY IT</div>
+        <h2><span class="L-en">Drag to see the change</span><span class="L-ar">اسحب وشوف الفرق</span></h2>
+        <p class="lead"><span class="L-en">This is how the before &amp; after slider looks in your reels. Pick a starting shade and drag the line. (Drawn illustration: in the tools it runs on your own case photos.)</span><span class="L-ar">ده شكل سلايدر قبل وبعد في الريلز. اختار درجة اللون واسحب الخط. (رسم توضيحي: في الأدوات بيشتغل على صور حالتك.)</span></p>
+        <div class="shades" id="shades" role="group" aria-label="Starting shade"></div>
+      </div>
+      <div class="baw rv" id="baw" style="--p:50%">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c96a73"/><stop offset="1" stop-color="#8c3442"/></linearGradient></defs>
+          <rect width="400" height="300" fill="#d39a82"/><path d="M40 150 Q200 40 360 150 Q200 270 40 150Z" fill="url(#bl)"/><path d="M70 152 Q200 84 330 152 Q200 228 70 152Z" fill="#2a0d12"/>
+          <g id="tb" stroke="#7d5f45" stroke-width="1.2"><rect x="176" y="104" width="48" height="62" rx="12"/><rect x="132" y="108" width="40" height="56" rx="11"/><rect x="228" y="108" width="40" height="56" rx="11"/><rect x="100" y="116" width="30" height="46" rx="10"/><rect x="270" y="116" width="30" height="46" rx="10"/></g></svg>
+        <svg class="after" viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#d39a82"/><path d="M40 150 Q200 40 360 150 Q200 270 40 150Z" fill="url(#bl)"/><path d="M70 152 Q200 84 330 152 Q200 228 70 152Z" fill="#2a0d12"/>
+          <g fill="#f8f6f0" stroke="#cfc7b8" stroke-width="1.2"><rect x="176" y="104" width="48" height="62" rx="12"/><rect x="132" y="108" width="40" height="56" rx="11"/><rect x="228" y="108" width="40" height="56" rx="11"/><rect x="100" y="116" width="30" height="46" rx="10"/><rect x="270" y="116" width="30" height="46" rx="10"/></g>
+          <path d="M300 70 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 l12 -4Z" fill="#fff"/></svg>
+        <div class="bar"></div><div class="knob">⟷</div>
+        <span class="lb l">BEFORE</span><span class="lb r">AFTER</span><span class="note">ILLUSTRATION · RESULTS VARY</span>
+        <input type="range" min="0" max="100" value="50" id="baIn" aria-label="Before / after position">
       </div>
     </div>
   </section>
 
+  <section class="band w" id="tools" style="padding-top:0">
+    <div class="eyebrow">THE STUDIOS</div>
+    <h2><span class="L-en">One tool for every kind of case</span><span class="L-ar">أداة لكل نوع حالة</span></h2>
+    <p class="lead"><span class="L-en">Each tool runs from start to finish on its own: it analyses the photos, builds the reel, and lets you fix anything by hand.</span><span class="L-ar">كل أداة بتشتغل لوحدها من الأول للآخر: بتحلل الصور، وبتطلّع الريل، وتقدر تعدّل بإيدك لو حاجة محتاجة تظبيط.</span></p>
+    <div class="filters" id="filters" role="group" aria-label="Filter by specialty">
+      <button data-f="all" aria-pressed="true"><span class="L-en">All</span><span class="L-ar">الكل</span></button>
+      <button data-f="endo" aria-pressed="false">Endo</button>
+      <button data-f="resto" aria-pressed="false"><span class="L-en">Restorative &amp; Prostho</span><span class="L-ar">حشو وتركيبات</span></button>
+      <button data-f="cosm" aria-pressed="false"><span class="L-en">Cosmetic</span><span class="L-ar">تجميل</span></button>
+      <button data-f="perio" aria-pressed="false">Perio</button>
+      <button data-f="docs" aria-pressed="false"><span class="L-en">Case posts</span><span class="L-ar">توثيق</span></button>
+    </div>
+    <div class="tools">
+      <a class="tool rv" data-cat="cosm" href="smile-design-studio.html" style="--acc:#d9b45a">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M10 50 Q80 0 150 50 Q80 110 10 50Z" fill="#cf6f78"/><path d="M24 52 Q80 22 136 52 Q80 92 24 52Z" fill="#2a0d12"/><g fill="#f6f1e6"><rect x="68" y="34" width="24" height="32" rx="6"/><rect x="50" y="36" width="17" height="27" rx="5"/><rect x="93" y="36" width="17" height="27" rx="5"/><rect x="38" y="40" width="12" height="22" rx="5"/><rect x="110" y="40" width="12" height="22" rx="5"/></g><path d="M80 8 V102" stroke="#fff" stroke-dasharray="4 4"/><path d="M40 64 Q80 78 120 64" stroke="#d9b45a" stroke-width="3" fill="none"/></svg></div>
+        <div class="body"><span class="en">Smile Design Studio</span><h3><span class="L-en">Digital smile design</span><span class="L-ar">تصميم الابتسامة DSD</span></h3><p><span class="L-en">Finds the lips, teeth and eyes by itself, analyses the proportions and designs the new teeth on the patient's photo.</span><span class="L-ar">بيلاقي الشفايف والأسنان والعين لوحده، ويحلل النسب، ويصمم الأسنان الجديدة على صورة المريض.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">A frontal smile photo</span><span class="L-ar">صورة ابتسامة أمامية</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">Design, before/after reel, lab report</span><span class="L-ar">تصميم، ريل قبل وبعد، وتقرير للمعمل</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="endo" href="endo-reel-studio.html" style="--acc:#e9c46a">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="10" y="4" width="140" height="102" rx="10" fill="#1b2227"/><path d="M58 14 C54 34 56 44 62 54 C66 76 70 92 74 100 L78 100 C76 80 78 66 80 58 C82 66 84 80 82 100 L86 100 C90 92 94 76 98 54 C104 44 106 34 102 14 C92 8 68 8 58 14Z" fill="#cfd5da"/><path d="M74 40 C72 64 72 84 74 98M86 40 C88 64 88 84 86 98" stroke="#ee8a3a" stroke-width="4" fill="none"/><rect x="118" y="20" width="4" height="70" fill="#e9c46a"/><rect x="112" y="12" width="16" height="12" rx="3" fill="#e9c46a"/></svg></div>
+        <div class="body"><span class="en">Endo Reel Studio <span class="new">NEW</span></span><h3><span class="L-en">Root canal reel</span><span class="L-ar">ريل علاج العصب</span></h3><p><span class="L-en">From the case radiographs: canal map, files and rotary, irrigation, gutta-percha and obturation. Now with canal curvature, your own instruments and fluid colours.</span><span class="L-ar">من أشعة الحالة: خريطة القنوات، الفايلات والروتاري، الغسيل، الجوتا بيركا والحشو. ودلوقتي فيه انحناء القناة، وأدواتك انت، وألوان السوائل.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd>Pre-op, W-L, Master cone, Obturation</dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">The whole case as a motion reel</span><span class="L-ar">ريل الحالة كاملة بالموشن</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="resto" href="cavity-reel-studio.html" style="--acc:#5fd3df">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M30 20 C60 6 110 6 130 22 C146 36 144 80 128 94 C104 108 52 108 32 94 C14 80 14 34 30 20Z" fill="#efe7d6"/><path d="M62 38 C78 32 98 34 104 46 C108 60 100 66 106 80 C106 92 88 96 78 90 C66 84 72 72 60 66 C50 58 52 42 62 38Z" fill="#b98c4c"/><path d="M62 38 C78 32 98 34 104 46 C108 60 100 66 106 80 C106 92 88 96 78 90 C66 84 72 72 60 66 C50 58 52 42 62 38Z" fill="none" stroke="#5fd3df" stroke-width="3"/></svg></div>
+        <div class="body"><span class="en">Cavity Reel Studio <span class="new">NEW</span></span><h3><span class="L-en">Fillings, crowns &amp; veneers</span><span class="L-ar">ريل الحشو والتركيبات</span></h3><p><span class="L-en">Fillings of any class, plus crowns, veneers, inlays, onlays and bridges with the cementation steps. Aligns every stage on the same tooth; photos from different angles are shown whole.</span><span class="L-ar">حشو بأي Class، وكراون وفينير وInlay وOnlay وبريدج بخطوات الـ cementation. بيظبط كل مرحلة على نفس السنة، والصور اللي من زوايا مختلفة بتظهر كاملة.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">2–8 stage photos in order</span><span class="L-ar">من 2 لـ 8 صور بالترتيب</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">Case reel + before/after</span><span class="L-ar">ريل الحالة وقبل وبعد</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="perio" href="scaling-reel-studio.html" style="--acc:#7fdcc4">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g fill="#f3ede0"><rect x="34" y="30" width="20" height="44" rx="7"/><rect x="56" y="26" width="22" height="50" rx="7"/><rect x="80" y="26" width="22" height="50" rx="7"/><rect x="104" y="30" width="20" height="44" rx="7"/></g><g fill="#c9a24e" opacity=".8"><rect x="34" y="62" width="20" height="12" rx="5"/><rect x="56" y="64" width="22" height="12" rx="5"/></g><path d="M86 70 L140 20" stroke="#c9d1d8" stroke-width="7" stroke-linecap="round"/><circle cx="86" cy="70" r="5" fill="#7fdcc4"/></svg></div>
+        <div class="body"><span class="en">Scaling Reel Studio</span><h3><span class="L-en">Scaling &amp; polishing</span><span class="L-ar">ريل تنضيف الجير</span></h3><p><span class="L-en">Aligns the before photo on the after photo, maps the calculus and moves the scaler and prophy cup over it.</span><span class="L-ar">بيظبط صورة قبل على صورة بعد، ويعمل خريطة للجير، ويحرك الـ scaler والـ prophy فوقها.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">Before and after photos</span><span class="L-ar">صورة قبل وصورة بعد</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">Scaling &amp; polishing reel</span><span class="L-ar">ريل التنضيف والتلميع</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="cosm" href="whitening-reel-studio.html" style="--acc:#9fe7ef">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g><rect x="18" y="24" width="14" height="24" rx="4" fill="#d6b881"/><rect x="36" y="24" width="14" height="24" rx="4" fill="#dcc497"/><rect x="54" y="24" width="14" height="24" rx="4" fill="#e1cda5"/><rect x="72" y="24" width="14" height="24" rx="4" fill="#e7d9ba"/><rect x="90" y="24" width="14" height="24" rx="4" fill="#eae2ce"/><rect x="108" y="24" width="14" height="24" rx="4" fill="#f2eee3"/><rect x="126" y="24" width="14" height="24" rx="4" fill="#f7f5ef"/></g><rect x="122" y="18" width="22" height="36" rx="6" fill="none" stroke="#5fd3df" stroke-width="3"/><path d="M24 74 H136" stroke="#bff6fb" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><path d="M80 66 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z" fill="#fff"/></svg></div>
+        <div class="body"><span class="en">Whitening Reel Studio</span><h3><span class="L-en">Whitening and before/after</span><span class="L-ar">التبييض وقبل وبعد</span></h3><p><span class="L-en">Crops to the smile, finds the teeth, estimates the shade and animates gel, light and shade guide. Has a before/after mode for any treatment.</span><span class="L-ar">بيقص الصورة على الابتسامة لوحده، ويلاقي الأسنان، ويقدّر اللون، ويحرك الجل والضوء ودليل الألوان. وفيه وضع قبل وبعد لأي علاج.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">A before photo (+ after if you have it)</span><span class="L-ar">صورة قبل، وصورة بعد لو موجودة</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">Whitening or before/after reel</span><span class="L-ar">ريل تبييض أو قبل وبعد</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="docs endo resto" href="case-doc-studio.html" style="--acc:#f1dc9c">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="34" y="6" width="92" height="98" rx="8" fill="#14191f" stroke="#2c353e"/><rect x="42" y="30" width="22" height="46" rx="3" fill="#59626b"/><rect x="69" y="30" width="22" height="46" rx="3" fill="#6b747d"/><rect x="96" y="30" width="22" height="46" rx="3" fill="#7d868f"/><rect x="42" y="14" width="40" height="5" rx="2" fill="#d9b45a"/><path d="M53 86 H107" stroke="#d9b45a" stroke-width="2"/><circle cx="53" cy="86" r="5" fill="#d9b45a"/><circle cx="80" cy="86" r="5" fill="#d9b45a"/><circle cx="107" cy="86" r="5" fill="#d9b45a"/></svg></div>
+        <div class="body"><span class="en">Case Documentation</span><h3><span class="L-en">Case documentation posts</span><span class="L-ar">توثيق الحالات</span></h3><p><span class="L-en">Ready case posts with a template per specialty: endo, restorative, surgery with classification, prostho, step gallery and case sheet, each with several layouts.</span><span class="L-ar">بوست توثيق جاهز بقالب لكل تخصص: عصب، حشو، جراحة بالـ classification، تركيبات، معرض خطوات، وملخص حالة، وكل قالب ليه أكتر من شكل.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">Case photos &amp; radiographs</span><span class="L-ar">صور وأشعة الحالة</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">4:5, 1:1 or story image</span><span class="L-ar">صورة 4:5 أو 1:1 أو ستوري</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+    </div>
+  </section>
+
+  <section class="band w" style="padding-top:0">
+    <div class="eyebrow">TWO WAYS TO WORK</div>
+    <h2><span class="L-en">Simple when you're busy. Professional when it matters.</span><span class="L-ar">بسيط لما تكون مستعجل، واحترافي لما تحب تتحكم في كل حاجة</span></h2>
+    <p class="lead"><span class="L-en">Every tool has a switch at the top.</span><span class="L-ar">في كل أداة زرار فوق تختار منه.</span></p>
+    <div class="modes">
+      <div class="mode rv"><h3>⚡ <span class="L-en">Simple</span><span class="L-ar">بسيط</span></h3><p style="color:var(--mute);margin:0"><span class="L-en">Upload, check, export. The tool decides the rest.</span><span class="L-ar">ارفع، راجع، صدّر. والأداة تقرر الباقي.</span></p>
+        <ul><li><span class="L-en">Automatic alignment and detection</span><span class="L-ar">ظبط واكتشاف أوتوماتيك</span></li><li><span class="L-en">Smart defaults for every step</span><span class="L-ar">اختيارات جاهزة لكل خطوة</span></li><li><span class="L-en">A reel in minutes</span><span class="L-ar">ريل في دقايق</span></li></ul></div>
+      <div class="mode pro rv"><h3>🎛 <span class="L-en">Professional</span><span class="L-ar">احترافي</span></h3><p style="color:var(--mute);margin:0"><span class="L-en">Every option a clinician could want.</span><span class="L-ar">كل اختيار ممكن الدكتور يحتاجه.</span></p>
+        <ul><li><b><span class="L-en">Your instruments:</span><span class="L-ar">أدواتك:</span></b> <span class="L-en">names and photos (background removed automatically)</span><span class="L-ar">أساميها وصورها (الخلفية بتتشال لوحدها)</span></li>
+          <li><b><span class="L-en">Canal curvature:</span><span class="L-ar">انحناء القناة:</span></b> <span class="L-en">Schneider angle, animated</span><span class="L-ar">زاوية Schneider متحركة</span></li>
+          <li><b><span class="L-en">Cementation protocol:</span><span class="L-ar">خطوات التثبيت:</span></b> <span class="L-en">every step and product</span><span class="L-ar">كل خطوة وكل منتج</span></li>
+          <li><b><span class="L-en">Irrigation:</span><span class="L-ar">الإريجيشن:</span></b> <span class="L-en">NaOCl, saline or CHX, in your colours</span><span class="L-ar">NaOCl أو Saline أو CHX بألوانك</span></li></ul></div>
+    </div>
+  </section>
+
+  <section class="band w" id="examples" style="padding-top:0">
+    <div class="eyebrow">REAL OUTPUT</div>
+    <h2><span class="L-en">See it before you subscribe</span><span class="L-ar">شوف قبل ما تشترك</span></h2>
+    <p class="lead"><span class="L-en">A full reel from Endo Reel Studio with no manual editing: we uploaded 4 radiographs and the tool did the rest.</span><span class="L-ar">ريل كامل طالع من Endo Reel Studio من غير أي تعديل بالإيد: رفعنا 4 أشعات بس، والأداة عملت الباقي.</span></p>
+    <div class="ex">
+      <div class="ex-phone rv"><video src="examples/endo-sample.mp4" poster="examples/endo-sample.jpg" controls playsinline muted loop preload="none" aria-label="Example: a root canal reel from Endo Reel Studio" onerror="document.getElementById('examples').hidden=true"></video></div>
+      <div class="ex-txt rv">
+        <h3><span class="L-en">Endo reel</span><span class="L-ar">ريل العصب</span> <bdi dir="ltr" style="display:inline-block;color:var(--mute);font-size:16px;font-weight:500">Upper 5 · Single Canal</bdi></h3>
+        <ul>
+          <li><span class="L-en">The canal map draws itself on the radiograph</span><span class="L-ar">خريطة القناة بتترسم على الأشعة لوحدها</span></li>
+          <li><span class="L-en">Access, rotary shaping, irrigation and paper points</span><span class="L-ar">فتح الـ access، وتوسيع القناة بالـ rotary، والـ irrigation والـ paper points</span></li>
+          <li><span class="L-en">Master cone, sealer and obturation</span><span class="L-ar">Master cone والـ sealer والـ obturation</span></li>
+          <li><span class="L-en">End card in your colours, with your logo</span><span class="L-ar">كارت النهاية بألوانك ولوجو عيادتك</span></li>
+        </ul>
+        <p class="ex-note"><span class="L-en">The radiographs are real (the sample case inside the tool). Instruments are illustrations drawn over them; the radiographs themselves are never edited.</span><span class="L-ar">الأشعات حقيقية من الحالة التجريبية الموجودة جوه الأداة. الأدوات رسم توضيحي فوق الأشعة، والأشعة نفسها مبتتعدلش.</span></p>
+        <a class="btn pri" href="endo-reel-studio.html"><span class="L-en">Try the endo reel →</span><span class="L-ar">جرّب ريل العصب ←</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band w" style="padding-top:0">
+    <div class="eyebrow">HOW IT WORKS</div>
+    <h2><span class="L-en">From photos to reel in three steps</span><span class="L-ar">من الصور للريل في تلات خطوات</span></h2>
+    <p class="lead"><span class="L-en">The same steps in every tool: learn one, know them all.</span><span class="L-ar">نفس الخطوات في كل أداة، فلما تتعود على واحدة تعرف الباقي.</span></p>
+    <div class="steps">
+      <div class="step rv"><b>1</b><h3><span class="L-en">Upload the case</span><span class="L-ar">ارفع صور الحالة</span></h3><p><span class="L-en">In order, straight from your phone. The zoom and angle don't have to match exactly.</span><span class="L-ar">بالترتيب، ومن الموبايل عادي. مش لازم نفس الزوم أو الزاوية بالظبط.</span></p></div>
+      <div class="step rv"><b>2</b><h3><span class="L-en">Check the analysis</span><span class="L-ar">راجع التحليل</span></h3><p><span class="L-en">The tool aligns the photos and finds the teeth. If something is off, drag it or try another alignment.</span><span class="L-ar">الأداة بتظبط الصور وتحدد الأسنان لوحدها. لو حاجة مش راكبة، اسحب بصباعك أو جرّب محاذاة تانية.</span></p></div>
+      <div class="step rv"><b>3</b><h3><span class="L-en">Export the video</span><span class="L-ar">صدّر الفيديو</span></h3><p><span class="L-en">A 1080×1920 MP4 with your end card. Add music in Instagram or TikTok.</span><span class="L-ar">MP4 بمقاس 1080×1920 وكارت النهاية بتاعك. ضيف المزيكا من إنستجرام أو تيك توك.</span></p></div>
+    </div>
+  </section>
+
   <section class="band w" id="why" style="padding-top:0">
-    <h2>ليه <bdi dir="ltr">Dental Motion Graphics</bdi>؟</h2>
-    <p class="lead">أدوات معمولة لدكاترة الأسنان بالذات، مش برنامج مونتاج عام.</p>
+    <div class="eyebrow">WHY US</div>
+    <h2><span class="L-en">Made for dentists, not a generic video editor</span><span class="L-ar">معمولة لدكاترة الأسنان، مش برنامج مونتاج عام</span></h2>
     <div class="why">
-      <div><b>عاملها دكتور أسنان</b><span>معمولة بإيد دكتور أسنان ومتجربة على حالات حقيقية. كل مرحلة في الريل بتتكلم بلغة العيادة: <bdi dir="ltr">prep, W-L, master cone, composite</bdi>.</span></div>
-      <div><b>أوتوماتيك من الأول للآخر</b><span>الأداة بتظبط الصور على بعض، وبتلاقي التسوس <bdi dir="ltr">(cavity)</bdi> والابتسامة، وبتبني الريل لوحدها. التعديل بالإيد موجود لو احتجته بس.</span></div>
-      <div><b>صور المرضى في أمان</b><span>مفيش رفع على أي سيرفر. الصور بتتحلل وبتتحول لفيديو جوه المتصفح على جهازك.</span></div>
-      <div><b>شكل عيادتك مش شكل غيرك</b><span>15 لون ولون عيادتك، و12 شكل إطار، ولوجو عيادتك واسم الأكونت كعلامة مائية على كل فريم، واسمك وصورتك في آخر الريل. كده ريلزك متبقاش شبه ريلز أي دكتور تاني.</span></div>
-      <div><b>عربي وإنجليزي</b><span>الكلام اللي على الفيديو بالعربي أو بالإنجليزي، والأداة نفسها بالمصري.</span></div>
-      <div><b>بالجنيه، ومن الموبايل</b><span>من غير تسطيب ولا كارت دولار. تدفع على واتساب، وتشتغل من الموبايل أو الكمبيوتر.</span></div>
+      <div class="rv"><i>🦷</i><b><span class="L-en">Built by a dentist</span><span class="L-ar">عاملها دكتور أسنان</span></b><span><span class="L-en">Tested on real cases. Every stage speaks the clinic's language: prep, W-L, master cone, composite.</span><span class="L-ar">متجربة على حالات حقيقية، وكل مرحلة بتتكلم بلغة العيادة: prep, W-L, master cone, composite.</span></span></div>
+      <div class="rv"><i>⚙️</i><b><span class="L-en">Automatic end to end</span><span class="L-ar">أوتوماتيك من الأول للآخر</span></b><span><span class="L-en">It aligns the photos, finds the cavity and the smile, and builds the reel on its own.</span><span class="L-ar">بتظبط الصور على بعض، وبتلاقي الـ cavity والابتسامة، وبتبني الريل لوحدها.</span></span></div>
+      <div class="rv"><i>🔒</i><b><span class="L-en">Patient photos stay private</span><span class="L-ar">صور المرضى في أمان</span></b><span><span class="L-en">Nothing is uploaded to a server: photos are analysed and turned into video inside your browser.</span><span class="L-ar">مفيش رفع على أي سيرفر: الصور بتتحلل وتتحول لفيديو جوه المتصفح على جهازك.</span></span></div>
+      <div class="rv"><i>🎨</i><b><span class="L-en">Your clinic's look</span><span class="L-ar">شكل عيادتك</span></b><span><span class="L-en">15 colour themes or your clinic colour, 12 frames, your logo and @account as a watermark on every frame.</span><span class="L-ar">15 لون أو لون عيادتك، و12 إطار، ولوجو عيادتك واسم الأكونت كعلامة مائية على كل فريم.</span></span></div>
+      <div class="rv"><i>🌍</i><b><span class="L-en">English or Arabic</span><span class="L-ar">إنجليزي أو عربي</span></b><span><span class="L-en">The text on the video is in English or Arabic, your choice.</span><span class="L-ar">الكلام اللي على الفيديو بالإنجليزي أو بالعربي، على حسب اختيارك.</span></span></div>
+      <div class="rv"><i>💬</i><b><span class="L-en">Support always on</span><span class="L-ar">الدعم متاح علطول</span></b><span><span class="L-en">A question about any tool? Message us on WhatsApp and we'll answer.</span><span class="L-ar">أي سؤال في أي أداة؟ ابعتلنا على واتساب وهنرد عليك.</span></span></div>
     </div>
     <div class="cmp-wrap">
       <table class="cmp">
-        <thead><tr><th scope="col"></th><th scope="col" class="us">Dental Motion Graphics</th><th scope="col">برنامج مونتاج عام</th><th scope="col">مونتير</th></tr></thead>
+        <thead><tr><th scope="col"></th><th scope="col" class="us">Dental Motion Graphics</th><th scope="col"><span class="L-en">Generic video editor</span><span class="L-ar">برنامج مونتاج عام</span></th><th scope="col"><span class="L-en">Freelance editor</span><span class="L-ar">مونتير</span></th></tr></thead>
         <tbody>
-          <tr><th scope="row">فاهم مراحل علاج الأسنان</th><td class="us" data-l="Dental Motion Graphics">✓ مبني عليها</td><td data-l="برنامج مونتاج عام">لأ، بتعمل كل حاجة بإيدك</td><td data-l="مونتير">على حسب خبرته</td></tr>
-          <tr><th scope="row">بيظبط صور الحالة على بعض</th><td class="us" data-l="Dental Motion Graphics">✓ لوحده</td><td data-l="برنامج مونتاج عام">بإيدك</td><td data-l="مونتير">بإيده</td></tr>
-          <tr><th scope="row">الريل بياخد قد إيه</th><td class="us" data-l="Dental Motion Graphics">دقايق</td><td data-l="برنامج مونتاج عام">ساعات</td><td data-l="مونتير">أيام</td></tr>
-          <tr><th scope="row">صور المرضى بتروح فين</th><td class="us" data-l="Dental Motion Graphics">بتفضل على جهازك</td><td data-l="برنامج مونتاج عام">غالبًا بتترفع على النت</td><td data-l="مونتير">بتتبعت لحد تاني</td></tr>
-          <tr><th scope="row">Disclaimer على النتيجة</th><td class="us" data-l="Dental Motion Graphics">✓ تلقائي في كل ريل</td><td data-l="برنامج مونتاج عام">لازم تفتكره</td><td data-l="مونتير">لازم تفتكره</td></tr>
-          <tr><th scope="row">التكلفة</th><td class="us" data-l="Dental Motion Graphics">من ١٠٠ ج في الشهر</td><td data-l="برنامج مونتاج عام">اشتراك بالدولار أو وقتك</td><td data-l="مونتير">بتدفع على كل ريل</td></tr>
+          <tr><th scope="row"><span class="L-en">Knows the treatment stages</span><span class="L-ar">فاهم مراحل العلاج</span></th><td class="us" data-l="DMG">✓ <span class="L-en">built on them</span><span class="L-ar">مبني عليها</span></td><td data-l="Editor"><span class="L-en">No, you do it all by hand</span><span class="L-ar">لأ، كل حاجة بإيدك</span></td><td data-l="Freelancer"><span class="L-en">Depends on them</span><span class="L-ar">على حسب خبرته</span></td></tr>
+          <tr><th scope="row"><span class="L-en">Aligns the case photos</span><span class="L-ar">بيظبط صور الحالة على بعض</span></th><td class="us" data-l="DMG">✓ <span class="L-en">automatically</span><span class="L-ar">لوحده</span></td><td data-l="Editor"><span class="L-en">By hand</span><span class="L-ar">بإيدك</span></td><td data-l="Freelancer"><span class="L-en">By hand</span><span class="L-ar">بإيده</span></td></tr>
+          <tr><th scope="row"><span class="L-en">Time per reel</span><span class="L-ar">الريل بياخد قد إيه</span></th><td class="us" data-l="DMG"><span class="L-en">Minutes</span><span class="L-ar">دقايق</span></td><td data-l="Editor"><span class="L-en">Hours</span><span class="L-ar">ساعات</span></td><td data-l="Freelancer"><span class="L-en">Days</span><span class="L-ar">أيام</span></td></tr>
+          <tr><th scope="row"><span class="L-en">Where patient photos go</span><span class="L-ar">صور المرضى بتروح فين</span></th><td class="us" data-l="DMG"><span class="L-en">Stay on your device</span><span class="L-ar">بتفضل على جهازك</span></td><td data-l="Editor"><span class="L-en">Often uploaded</span><span class="L-ar">غالبًا بتترفع على النت</span></td><td data-l="Freelancer"><span class="L-en">Sent to someone else</span><span class="L-ar">بتتبعت لحد تاني</span></td></tr>
+          <tr><th scope="row"><span class="L-en">Disclaimer on results</span><span class="L-ar">Disclaimer على النتيجة</span></th><td class="us" data-l="DMG">✓ <span class="L-en">in every reel</span><span class="L-ar">تلقائي في كل ريل</span></td><td data-l="Editor"><span class="L-en">If you remember</span><span class="L-ar">لازم تفتكره</span></td><td data-l="Freelancer"><span class="L-en">If you remember</span><span class="L-ar">لازم تفتكره</span></td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="band w" id="plans" hidden style="padding-top:0">
-    <h2>الاشتراك</h2>
-    <p class="lead">كل أداة باشتراك لوحدها، شهري أو سنوي. ادفع بإنستاباي أو فودافون كاش، ويوصلك لينك تفعيل باسمك على واتساب: تدوس عليه والأداة تتفتح على جهازك.</p>
-    <p class="lead" style="color:#f1dc9c">⚠️ الاشتراك لجهاز واحد بس: الكود بيتعمل لرقم جهازك، ولو اتبعت لحد تاني مش هيشتغل عنده. اشترك من الجهاز اللي هتشتغل عليه.</p>
-    <div class="steps">
-      <div class="step"><b>1</b><h3>اختار الأدوات</h3><p>اللي محتاجها بس: تصميم الابتسامة، العصب، الحشو، الجير، أو التبييض.</p></div>
-      <div class="step"><b>2</b><h3>ادفع على واتساب</h3><p>شهري أو سنوي. السنوي أوفر من 12 شهر.</p></div>
-      <div class="step"><b>3</b><h3>دوس على لينك التفعيل</h3><p>من نفس الجهاز اللي بعت منه. الكود باسمك، لجهازك بس، ولحد تاريخ معين.</p></div>
-    </div>
-    <div class="offer" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0;padding:12px 16px;border-radius:16px;border:1.5px solid #d9b45a;background:linear-gradient(90deg,rgba(217,180,90,.18),rgba(95,211,223,.10))"><span style="background:#d9b45a;color:#16130b;font-weight:700;border-radius:999px;padding:4px 12px;font-size:13px;animation:offerPulse 1.6s ease-in-out infinite">🔥 عرض لفترة محدودة</span><b style="font-size:16px">الأسعار دي عرض لفترة محدودة: الحق قبل ما تتغير</b><span dir="ltr" style="color:#8d97a2;font-size:13px">Limited-time offer · grab it before prices change</span></div>
-    <style>@keyframes offerPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,180,90,.6)}50%{box-shadow:0 0 0 8px rgba(217,180,90,0)}}@media (prefers-reduced-motion:reduce){.offer span{animation:none!important}}</style>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 0;padding:10px 16px;border-radius:16px;border:1px solid rgba(71,201,138,.55);background:rgba(71,201,138,.08)"><span style="width:10px;height:10px;border-radius:50%;background:#47c98a;box-shadow:0 0 0 4px rgba(71,201,138,.25);animation:offerPulse 1.6s infinite"></span><b>💬 الدعم متاح علطول على واتساب</b><span style="color:#8d97a2;font-size:13px">أي سؤال أو مشكلة في أي أداة، ابعتلنا وهنرد عليك</span><span dir="ltr" style="color:#8d97a2;font-size:13px">Support always available</span></div>
-    <div id="priceList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:18px 0 6px"></div>
-    <div class="cta" style="justify-content:flex-start"><a class="btn pri" id="buyWa" target="_blank" rel="noopener" hidden>اشترك على واتساب</a><span id="myPlan" style="color:var(--mute);align-self:center"></span></div>
+    <div class="eyebrow">PLANS</div>
+    <h2><span class="L-en">Subscribe</span><span class="L-ar">الاشتراك</span></h2>
+    <p class="lead"><span class="L-en">Each tool has its own plan, monthly or yearly. Pay with InstaPay or Vodafone Cash and you get an activation link in your name on WhatsApp: tap it and the tool opens on your device.</span><span class="L-ar">كل أداة باشتراك لوحدها، شهري أو سنوي. ادفع بإنستاباي أو فودافون كاش، ويوصلك لينك تفعيل باسمك على واتساب: تدوس عليه والأداة تتفتح على جهازك.</span></p>
+    <p class="lead" style="color:var(--gold2)">⚠️ <span class="L-en">One device per plan: the code is made for your device number and won't work if it's sent to someone else. Subscribe from the device you'll work on.</span><span class="L-ar">الاشتراك لجهاز واحد بس: الكود بيتعمل لرقم جهازك، ولو اتبعت لحد تاني مش هيشتغل عنده. اشترك من الجهاز اللي هتشتغل عليه.</span></p>
+    <div class="offer"><span class="pill">🔥 <span class="L-en">Limited-time offer</span><span class="L-ar">عرض لفترة محدودة</span></span><b style="font-size:16px"><span class="L-en">These prices are a limited-time offer: grab them before they change</span><span class="L-ar">الأسعار دي عرض لفترة محدودة: الحق قبل ما تتغير</span></b></div>
+    <div class="support"><span class="dot"></span><b>💬 <span class="L-en">Support is always available on WhatsApp</span><span class="L-ar">الدعم متاح علطول على واتساب</span></b><span style="color:var(--mute);font-size:13px"><span class="L-en">Any question or problem with any tool, message us and we'll reply</span><span class="L-ar">أي سؤال أو مشكلة في أي أداة، ابعتلنا وهنرد عليك</span></span></div>
+    <div id="priceList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 6px"></div>
+    <div class="cta"><a class="btn pri" id="buyWa" target="_blank" rel="noopener" hidden><span class="L-en">Subscribe on WhatsApp</span><span class="L-ar">اشترك على واتساب</span></a><span id="myPlan" style="color:var(--mute);align-self:center"></span></div>
   </section>
 
-  <section class="band w" style="padding-top:0">
-    <h2>من الصور للريل في تلات خطوات</h2>
-    <p class="lead">نفس الخطوات في كل أداة، فلما تتعود على واحدة تعرف الباقي.</p>
-    <div class="steps">
-      <div class="step"><b>1</b><h3>ارفع صور الحالة</h3><p>بالترتيب، ومن الموبايل عادي. مش لازم نفس الزوم أو الزاوية بالظبط.</p></div>
-      <div class="step"><b>2</b><h3>راجع التحليل</h3><p>الأداة بتظبط الصور وتحدد الأسنان لوحدها. لو حاجة مش راكبة، تسحب بصباعك أو تجرّب محاذاة تانية.</p></div>
-      <div class="step"><b>3</b><h3>صدّر الفيديو</h3><p>MP4 بمقاس 1080×1920، وصورتك في الآخر. ضيف المزيكا من إنستجرام أو تيك توك.</p></div>
+  <section class="band w" id="faq" style="padding-top:0">
+    <div class="eyebrow">FAQ</div>
+    <h2><span class="L-en">Questions dentists ask</span><span class="L-ar">أسئلة الدكاترة</span></h2>
+    <div class="faq" style="margin-top:22px">
+      <details class="rv"><summary><span class="L-en">Do my patients' photos get uploaded anywhere?</span><span class="L-ar">صور المرضى بتترفع على أي حتة؟</span></summary><p><span class="L-en">No. Everything runs inside your browser on your own device: analysis, alignment and video export. Nothing is sent to a server.</span><span class="L-ar">لأ. كل حاجة بتشتغل جوه المتصفح على جهازك: التحليل والظبط وعمل الفيديو. مفيش أي حاجة بتتبعت لسيرفر.</span></p></details>
+      <details class="rv"><summary><span class="L-en">Does it work on my phone?</span><span class="L-ar">بيشتغل على الموبايل؟</span></summary><p><span class="L-en">Yes, on phones, tablets and computers, in Chrome, Safari or Edge. No app to install.</span><span class="L-ar">أيوه، على الموبايل والتابلت والكمبيوتر، من Chrome أو Safari أو Edge. من غير ما تسطّب حاجة.</span></p></details>
+      <details class="rv"><summary><span class="L-en">Can the video text be in Arabic?</span><span class="L-ar">ينفع الكلام اللي على الفيديو يبقى عربي؟</span></summary><p><span class="L-en">Yes. Each reel can be written in English or Arabic.</span><span class="L-ar">أيوه. كل ريل تقدر تكتبه بالإنجليزي أو بالعربي.</span></p></details>
+      <details class="rv"><summary><span class="L-en">What's the difference between Simple and Professional?</span><span class="L-ar">إيه الفرق بين بسيط واحترافي؟</span></summary><p><span class="L-en">Simple makes the reel automatically with smart defaults. Professional opens every option: your instruments and their photos, curvature, cementation steps, colours and texts.</span><span class="L-ar">بسيط بيعمل الريل أوتوماتيك باختيارات جاهزة. احترافي بيفتحلك كل الاختيارات: أدواتك وصورها، الانحناء، خطوات التثبيت، الألوان والنصوص.</span></p></details>
+      <details class="rv"><summary><span class="L-en">How do I pay and activate?</span><span class="L-ar">أدفع وأفعّل إزاي؟</span></summary><p><span class="L-en">Message us on WhatsApp from the tool's lock screen (it sends your device number), pay by InstaPay or Vodafone Cash, and tap the activation link we send back.</span><span class="L-ar">ابعتلنا على واتساب من شاشة القفل في الأداة (بتبعت رقم جهازك)، ادفع بإنستاباي أو فودافون كاش، ودوس على لينك التفعيل اللي هيوصلك.</span></p></details>
+      <details class="rv"><summary><span class="L-en">Is there music in the video?</span><span class="L-ar">الفيديو فيه مزيكا؟</span></summary><p><span class="L-en">The export is silent on purpose, so you can add trending music in Instagram or TikTok.</span><span class="L-ar">الفيديو بيطلع من غير صوت عشان تضيف المزيكا التريند من إنستجرام أو تيك توك.</span></p></details>
     </div>
   </section>
 
   <section class="band w" style="padding-top:0">
-    <h2>قواعد ثابتة في كل الأدوات</h2>
+    <h2><span class="L-en">Rules in every tool</span><span class="L-ar">قواعد ثابتة في كل الأدوات</span></h2>
     <div class="rules" style="margin-top:18px">
-      <div><b>الصور مبتطلعش من جهازك</b><span>كل التحليل والتصدير بيحصل جوه المتصفح. مفيش سيرفر ولا رفع.</span></div>
-      <div><b>كل نتيجة متعلّم عليها</b><span>"Real patient · results vary" على الحالات الحقيقية، و"Simulation" أو "Illustration" على المحاكاة والشرح.</span></div>
-      <div><b>الأدوات رسوم فوق صورك</b><span>الـ bur والفايل والجل والضوء رسوم توضيحية. الصور نفسها هي اللي حقيقية.</span></div>
-      <div><b>الأشعة متتعدلش</b><span>ريل العصب بيعرض الأشعة زي ما هي، من غير أي تحسين للنتيجة.</span></div>
+      <div><b><span class="L-en">Photos stay on your device</span><span class="L-ar">الصور مبتطلعش من جهازك</span></b><span><span class="L-en">All analysis and export happen in the browser. No server, no upload.</span><span class="L-ar">كل التحليل والتصدير بيحصل جوه المتصفح. مفيش سيرفر ولا رفع.</span></span></div>
+      <div><b><span class="L-en">Every result is labelled</span><span class="L-ar">كل نتيجة متعلّم عليها</span></b><span><span class="L-en">"Real patient · results vary" on real cases; "Simulation" or "Illustration" on simulations.</span><span class="L-ar">"Real patient · results vary" على الحالات الحقيقية، و"Simulation" أو "Illustration" على المحاكاة.</span></span></div>
+      <div><b><span class="L-en">Instruments are drawn over your photos</span><span class="L-ar">الأدوات رسوم فوق صورك</span></b><span><span class="L-en">The bur, files, gel and light are illustrations. Your photos are the real part.</span><span class="L-ar">الـ bur والفايل والجل والضوء رسوم توضيحية. صورك هي اللي حقيقية.</span></span></div>
+      <div><b><span class="L-en">Radiographs are never edited</span><span class="L-ar">الأشعة متتعدلش</span></b><span><span class="L-en">The endo reel shows the radiographs as they are, with no enhancement of the result.</span><span class="L-ar">ريل العصب بيعرض الأشعة زي ما هي، من غير أي تحسين للنتيجة.</span></span></div>
     </div>
   </section>
 </main>
-<section class="w seo" dir="rtl"><h2>لأي دكتور أسنان، في أي مكان</h2>
-<p>Dental Motion Graphics أدوات أونلاين لأطباء الأسنان وعيادات الأسنان: تسويق العيادة على إنستجرام وتيك توك وفيسبوك بفيديوهات من حالاتك الحقيقية.
-ريل علاج عصب من الأشعة، ريل حشو تجميلي، تنضيف جير، تبييض أسنان وقبل وبعد، تصميم ابتسامة رقمي DSD، وبوستات توثيق حالات. من غير مونتاج ومن غير برامج.</p>
+<section class="w seo" data-dir><h2><span class="L-en">For any dentist, anywhere</span><span class="L-ar">لأي دكتور أسنان، في أي مكان</span></h2>
 <p dir="ltr" lang="en">Online tools for dentists and dental clinics worldwide: dental marketing videos made from your own cases. Endodontic (root canal) reels from radiographs,
-composite filling reels, scaling and polishing, teeth whitening before &amp; after, digital smile design (DSD) and dental case documentation posts.
-No editing skills, no software to install. Works on mobile and desktop, and patient photos never leave your device.</p></section>
-<footer dir="rtl"><div class="w" style="margin-bottom:16px"><b style="color:var(--ink,#e9edf2)">تابعنا · Follow us</b><div class="soc">
+composite filling and crown reels, scaling and polishing, teeth whitening before &amp; after, digital smile design (DSD) and dental case documentation posts.
+No editing skills, no software to install. Works on mobile and desktop, and patient photos never leave your device.</p>
+<p dir="rtl" lang="ar">Dental Motion Graphics أدوات أونلاين لأطباء الأسنان وعيادات الأسنان: تسويق العيادة على إنستجرام وتيك توك وفيسبوك بفيديوهات من حالاتك الحقيقية.
+ريل علاج عصب من الأشعة، ريل حشو وتركيبات، تنضيف جير، تبييض أسنان وقبل وبعد، تصميم ابتسامة رقمي DSD، وبوستات توثيق حالات. من غير مونتاج ومن غير برامج.</p></section>
+<footer data-dir><div class="w" style="margin-bottom:16px"><b style="color:var(--ink)"><span class="L-en">Follow us</span><span class="L-ar">تابعنا</span></b><div class="soc">
 <a href="https://www.facebook.com/profile.php?id=61597587323002" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>Facebook</a>
 <a href="https://www.instagram.com/_dental_motion_graphics/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM16 2H8a6 6 0 0 0-6 6v8a6 6 0 0 0 6 6h8a6 6 0 0 0 6-6V8a6 6 0 0 0-6-6zm4.2 14A4.2 4.2 0 0 1 16 20.2H8A4.2 4.2 0 0 1 3.8 16V8A4.2 4.2 0 0 1 8 3.8h8A4.2 4.2 0 0 1 20.2 8z"/></svg>Instagram</a>
 <a href="https://wa.me/201553173351" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a>
-</div></div><div class="w"><i>Dental Motion Graphics</i><span>كل الأدوات شغالة على الموبايل والكمبيوتر · <bdi dir="ltr">© 2026 Dental Motion Graphics</bdi> · كل الحقوق محفوظة</span></div></footer>
+</div></div><div class="w"><i>Dental Motion Graphics</i><span><span class="L-en">Works on mobile and desktop</span><span class="L-ar">شغالة على الموبايل والكمبيوتر</span> · <bdi dir="ltr">© 2026 Dental Motion Graphics</bdi> · <span class="L-en">All rights reserved</span><span class="L-ar">كل الحقوق محفوظة</span></span></div></footer>
+<a class="fab" href="https://wa.me/201553173351" target="_blank" rel="noopener" aria-label="Support on WhatsApp, always available"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span><span class="L-en">Support</span><span class="L-ar">الدعم</span><small><span class="L-en">always available</span><span class="L-ar">متاح علطول</span></small></span></a>
 <script>
+(()=>{
+/* no site bar (single-page builds): set language and day/night here */
+const H=document.documentElement;if(!/lang-(en|ar)/.test(H.className)){let l='en';try{l=localStorage.getItem('drs-lang')==='ar'?'ar':'en'}catch(e){}
+  const hr=new Date().getHours();H.classList.add('lang-'+l,hr>=6&&hr<18?'theme-light':'theme-dark');document.querySelectorAll('[data-dir]').forEach(e=>e.dir=l==='ar'?'rtl':'ltr')}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* reveal on scroll + count-up */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);
+  e.target.querySelectorAll('[data-count]').forEach(b=>{const n=+b.dataset.count;if(reduce||!n)return;const t0=performance.now();const tick=t=>{const u=Math.min(1,(t-t0)/1100);b.textContent=Math.round(n*(1-Math.pow(1-u,3)));if(u<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}),{threshold:.15});
+$$('.rv').forEach(el=>io.observe(el));
+/* hero: play the real reel while it is on screen; phones follow the pointer */
+const v=$('#heroVid');if(v){new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!reduce)v.play().catch(()=>{});else v.pause()},{threshold:.2}).observe(v)}
+const st=$('#stage');if(st&&!reduce){st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  st.querySelectorAll('.px').forEach(g=>{const d=+g.dataset.d;g.style.transform=`translate(${x*d}px,${y*Math.abs(d)*.6}px)`})});
+  st.addEventListener('pointerleave',()=>st.querySelectorAll('.px').forEach(g=>g.style.transform=''))}
+/* marquee: duplicate once for a seamless loop */
+const mq=$('#marq');if(mq)mq.innerHTML+=mq.innerHTML;
+/* before / after slider with selectable starting shade */
+const ba=$('#baw'),bi=$('#baIn');if(ba&&bi){const set=p=>ba.style.setProperty('--p',p+'%');bi.addEventListener('input',()=>set(bi.value));
+  const SH=[['A1','#efe6d2'],['A2','#e6d6b4'],['A3','#dcc597'],['A3.5','#d4b884'],['B3','#d8c182'],['C3','#c8b796']],tb=$('#tb'),box=$('#shades');
+  const pick=i=>{tb.setAttribute('fill',SH[i][1]);box.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))};
+  SH.forEach(([n,c],i)=>{const b=document.createElement('button');b.style.background=c;b.title=n;b.setAttribute('aria-label','Shade '+n);b.onclick=()=>pick(i);box.appendChild(b)});pick(2);
+  if(!reduce){let t0=null;const intro=t=>{if(!t0)t0=t;const u=(t-t0)/1800;if(u>=1){set(50);bi.value=50;return}set(50+38*Math.sin(u*Math.PI*2)*(1-u));requestAnimationFrame(intro)};
+    new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();requestAnimationFrame(intro)}},{threshold:.5}).observe(ba)}}
+/* tool filter */
+$$('#filters button').forEach(b=>b.onclick=()=>{const f=b.dataset.f;$$('#filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $$('.tool').forEach(t=>t.classList.toggle('hide',f!=='all'&&!t.dataset.cat.split(' ').includes(f)))});
+/* tool cards: tilt and spotlight under the pointer */
+if(!reduce&&matchMedia('(hover:hover)').matches)$$('.tool').forEach(t=>{t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%');t.style.transform=`rotateX(${(.5-y)*6}deg) rotateY(${(x-.5)*8}deg) translateY(-4px)`});
+  t.addEventListener('pointerleave',()=>{t.style.transform=''})});
+})();
 /* public site: lock / unlock badges on the tool cards and the subscription section (only when the lock script is on the page) */
-document.addEventListener('drs-licenses',e=>{const D=window.DRS,L=e.detail||[];document.getElementById('plans').hidden=false;
+let LIC=null;
+function drawPlans(){if(!LIC)return;const D=window.DRS,L=LIC,en=document.documentElement.classList.contains('lang-ar')?false:true;document.getElementById('plans').hidden=false;
   const ids={'smile-design-studio.html':'smile','endo-reel-studio.html':'endo','cavity-reel-studio.html':'cavity','scaling-reel-studio.html':'scaling','whitening-reel-studio.html':'whitening','case-doc-studio.html':'docs'};
+  const money=n=>en?'EGP '+n.toLocaleString('en-US'):D.egp(n),date=e=>en?new Date(e+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):D.fmt(e);
   let on=0;document.querySelectorAll('a.tool').forEach(a=>{const id=ids[a.getAttribute('href')];if(!id)return;const p=D.forTool(L,id),go=a.querySelector('.go');
-    if(p){on++;go.textContent='✓ مفعّلة لحد '+D.fmt(p.e)+' · افتح ←'}else go.textContent='🔒 للمشتركين · افتح ←'});
-  const PN={smile:'تصميم الابتسامة',endo:'ريل العصب',cavity:'ريل الحشو',scaling:'ريل الجير',whitening:'التبييض وقبل وبعد',docs:'توثيق الحالات',all:'كل الأدوات الـ 6'};
+    if(p){on++;go.textContent=en?'✓ Active until '+date(p.e)+' · Open →':'✓ مفعّلة لحد '+D.fmt(p.e)+' · افتح ←'}else go.textContent=en?'🔒 Subscribers · Open →':'🔒 للمشتركين · افتح ←'});
+  const PN={smile:['Smile Design','تصميم الابتسامة'],endo:['Endo reel','ريل العصب'],cavity:['Fillings & crowns','ريل الحشو والتركيبات'],scaling:['Scaling reel','ريل الجير'],whitening:['Whitening & before/after','التبييض وقبل وبعد'],docs:['Case posts','توثيق الحالات'],all:['All 6 tools','كل الأدوات الـ 6']};
   document.getElementById('priceList').innerHTML=['all','endo','smile','cavity','scaling','whitening','docs'].map(k=>{const p=D.prices[k];
-    return `<div style="border:1px solid ${k==='all'?'#d9b45a':'var(--line,#232a31)'};border-radius:16px;padding:14px 16px;background:${k==='all'?'rgba(217,180,90,.08)':'transparent'}"><b style="font-size:17px">${PN[k]}</b>${k==='all'?' <span style="color:#d9b45a;font-size:13px">الأوفر</span>':''}<div style="margin-top:4px;color:var(--mute,#8d97a2)"><b style="color:inherit;font-size:20px;color:#f1dc9c">${D.egp(p[0])}</b> / شهر · <b style="font-size:16px;color:#e8ebee">${D.egp(p[1])}</b> / سنة</div>${D.limits&&D.limits[k]?`<div style="margin-top:4px;font-size:13px;color:#bff6fb">لحد ${D.limits[k].toLocaleString('ar-EG')} فيديوهات في الشهر</div>`:''}</div>`}).join('');
-  const b=document.getElementById('buyWa');if(D.wa){b.hidden=false;b.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('عاوز أشترك في أدوات Dental Motion Graphics\nرقم جهازي: '+D.device)}
-  const me=L.find(p=>p.e>=D.today());document.getElementById('myPlan').textContent=(me?('مفعّل لـ Dr. '+me.n+' في '+on+' أداة · '):(D.wa?'':'للاشتراك كلّمنا على واتساب · '))+'رقم جهازك: '+D.device});
+    return `<div class="price${k==='all'?' all':''}"><b style="font-size:17px">${PN[k][en?0:1]}</b>${k==='all'?` <span style="color:var(--gold);font-size:13px;font-weight:700">${en?'BEST VALUE':'الأوفر'}</span>`:''}<div style="margin-top:4px;color:var(--mute)"><b style="font-size:22px;color:var(--gold2)">${money(p[0])}</b> / ${en?'month':'شهر'} · <b style="font-size:16px;color:var(--ink)">${money(p[1])}</b> / ${en?'year':'سنة'}</div>${D.limits&&D.limits[k]?`<div style="margin-top:4px;font-size:13px;color:var(--teal)">${en?'Up to '+D.limits[k]+' videos a month':'لحد '+D.limits[k].toLocaleString('ar-EG')+' فيديوهات في الشهر'}</div>`:''}</div>`}).join('');
+  const b=document.getElementById('buyWa');if(D.wa){b.hidden=false;b.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent((en?'I want to subscribe to Dental Motion Graphics tools\nMy device number: ':'عاوز أشترك في أدوات Dental Motion Graphics\nرقم جهازي: ')+D.device)}
+  const me=L.find(p=>p.e>=D.today());document.getElementById('myPlan').textContent=(me?((en?'Active for Dr. ':'مفعّل لـ Dr. ')+me.n+(en?' in '+on+' tools · ':' في '+on+' أداة · ')):'')+(en?'Your device number: ':'رقم جهازك: ')+D.device}
+document.addEventListener('drs-licenses',e=>{LIC=e.detail||[];drawPlans()});
+document.addEventListener('drs-lang',drawPlans);
 </script>
 <script>// The home page has no script of its own.
 </script>
