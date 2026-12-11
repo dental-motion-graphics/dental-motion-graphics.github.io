@@ -510,7 +510,7 @@ function wmOverlay(){if((!WM.img&&!WM.text)||typeof cv==='undefined')return;cons
   c.font=`600 ${fs}px Inter, "IBM Plex Sans Arabic", sans-serif`;if(WM.text){tw=c.measureText(WM.text).width}
   h=lh+(WM.text?fs*1.3+(lh?10*u:0):0);const bw=Math.max(w,tw);
   const big=WM.pos==='c'?2.2:1;
-  const x0=WM.pos==='c'?W/2:WM.pos[1]==='l'?pad+bw/2:W-pad-bw/2, y0=WM.pos==='c'?H/2-h*big/2:WM.pos[0]==='t'?pad+90*u:H-pad-330*u-h;
+  const x0=WM.pos==='c'?W/2:WM.pos[1]==='l'?pad+bw/2:W-pad-bw/2, y0=WM.pos==='c'?H/2-h*big/2:WM.pos[0]==='t'?pad+90*u:H-pad-(H/W>1.6?330:120)*u-h;  // reels keep the bottom clear for the disclaimer; posts only for their footer
   c.translate(x0,y0);c.scale(big,big);
   c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=14*u;
   if(WM.img)c.drawImage(WM.img,-w/2,0,w,lh);
@@ -931,11 +931,11 @@ function mouthFocus(img){if(typeof autoDetect!=='function')return null;try{const
     if(W<40||W>img.width*.6)return null;return{x:(L.cR[0]+L.cL[0])/2/k/img.width,y:(L.uL[1]+L.lL[1])/2/k/img.height,w:W/img.width}}catch(e){return null}}
 function photo(c,P,o,x,y,w,h,r){const p=o.p,key=D.tpl+o.i,img=oriented(p);r=RAD(r);c.save();rrect(c,x,y,w,h,r);c.clip();c.fillStyle=P.photo;c.fillRect(x,y,w,h);
   const iw=img.width,ih=img.height,cov=Math.max(w/iw,h/ih),con=Math.min(w/iw,h/ih),zmin=con/cov;
-  if(p.z==null){p.z=1;
+  const bk=Math.round(w)+'x'+Math.round(h);if(p.z==null||(p.zAuto&&p.zk!==bk)){p.z=1;p.zAuto=true;p.zk=bk;
     // a face photo in the smile template: centre the smile, about half the box wide
     if(D.tpl==='smile'){if(p.mouth===undefined)p.mouth=mouthFocus(img);const M=p.mouth;if(M){p.fx=M.x;p.fy=M.y+M.w*.05;p.z=clampD(w*.5/(M.w*iw*cov),1,3)}}
     // a radiograph much wider or taller than its box is shown whole, on black
-    else if((key==='surgery0'||D.tpl==='sheet')&&cov/con>1.45)p.z=zmin}
+    else if((key==='surgery0'||D.tpl==='sheet'||D.tpl==='endo')&&cov/con>1.45)p.z=zmin}
   p.z=clampD(p.z,zmin,4);const s=cov*p.z,dw=iw*s,dh=ih*s;
   const dx=dw<=w?x+(w-dw)/2:clampD(x+w/2-(p.fx??.5)*dw,x+w-dw,x),dy=dh<=h?y+(h-dh)/2:clampD(y+h/2-(p.fy??.5)*dh,y+h-dh,y);
   c.imageSmoothingQuality='high';c.drawImage(img,dx,dy,dw,dh);c.restore();
@@ -1133,7 +1133,7 @@ const isXray=k=>/^endo/.test(k)||k==='surgery0';
 function selUI(){const p=S.sel&&D.ph[S.sel];$('#zoom').disabled=!p;['#rotL','#rotR','#flip','#resetPh'].forEach(q=>$(q).disabled=!p);
   $('#selName').textContent=p?'('+((D.lab[S.sel]??'')||'صورة '+(+S.sel.replace(/\D+/,'')+1))+')':'(المس صورة في البوست)';
   if(p){$('#zoom').value=p.z||1;$('#zoom_o').textContent=Math.round((p.z||1)*100)+'%'}const xr=!!p&&isXray(S.sel);$('#flip').hidden=xr;$('#xrNote').hidden=!xr}
-$('#zoom').oninput=e=>{const p=D.ph[S.sel];if(!p)return;p.z=+e.target.value;draw()};
+$('#zoom').oninput=e=>{const p=D.ph[S.sel];if(!p)return;p.z=+e.target.value;p.zAuto=false;draw()};
 $('#rotL').onclick=()=>{const p=D.ph[S.sel];if(!p)return;p.rot=((p.rot||0)+270)%360;p.fx=p.fy=.5;draw()};
 $('#rotR').onclick=()=>{const p=D.ph[S.sel];if(!p)return;p.rot=((p.rot||0)+90)%360;p.fx=p.fy=.5;draw()};
 $('#flip').onclick=()=>{const p=D.ph[S.sel];if(!p||isXray(S.sel))return;p.flip=!p.flip;p.fx=1-(p.fx??.5);draw()};

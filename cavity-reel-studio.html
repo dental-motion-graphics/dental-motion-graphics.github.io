@@ -510,7 +510,7 @@ function wmOverlay(){if((!WM.img&&!WM.text)||typeof cv==='undefined')return;cons
   c.font=`600 ${fs}px Inter, "IBM Plex Sans Arabic", sans-serif`;if(WM.text){tw=c.measureText(WM.text).width}
   h=lh+(WM.text?fs*1.3+(lh?10*u:0):0);const bw=Math.max(w,tw);
   const big=WM.pos==='c'?2.2:1;
-  const x0=WM.pos==='c'?W/2:WM.pos[1]==='l'?pad+bw/2:W-pad-bw/2, y0=WM.pos==='c'?H/2-h*big/2:WM.pos[0]==='t'?pad+90*u:H-pad-330*u-h;
+  const x0=WM.pos==='c'?W/2:WM.pos[1]==='l'?pad+bw/2:W-pad-bw/2, y0=WM.pos==='c'?H/2-h*big/2:WM.pos[0]==='t'?pad+90*u:H-pad-(H/W>1.6?330:120)*u-h;  // reels keep the bottom clear for the disclaimer; posts only for their footer
   c.translate(x0,y0);c.scale(big,big);
   c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=14*u;
   if(WM.img)c.drawImage(WM.img,-w/2,0,w,lh);
