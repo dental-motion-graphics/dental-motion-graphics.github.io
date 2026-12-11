@@ -58,6 +58,8 @@ html.drs-locked #drs-gate{display:block}
   <div class="drs-dev"><span style="color:#8d97a2;font-size:14px"><span class="L-en">Your device number</span><span class="L-ar">رقم جهازك</span></span><b id="drs-dev"></b><button type="button" id="drs-devcp"><span class="L-en">Copy number</span><span class="L-ar">انسخ الرقم</span></button></div>
   <div class="drs-warn">⚠️ <span class="L-en">One device per plan. The code is made for this device's number and won't work if it's sent to someone else. Subscribe from the device you'll work on, don't use private browsing, and don't clear the browser data, so the number stays the same.</span><span class="L-ar">الاشتراك لجهاز واحد بس. الكود بيتعمل لرقم الجهاز ده، ولو اتبعت لحد تاني مش هيشتغل عنده. اشترك من الجهاز اللي هتشتغل عليه، ومتفتحش الموقع في وضع التصفح الخفي، ومتمسحش بيانات المتصفح علشان رقم الجهاز ميتغيرش.</span></div>
   <a class="drs-btn" id="drs-buy" target="_blank" rel="noopener"></a>
+  <a class="drs-btn drs-alt" id="drs-trial" target="_blank" rel="noopener" hidden>🎁 <span class="L-en">Ask for a free 1-day trial (1 full video)</span><span class="L-ar">اطلب تجربة مجانية ليوم واحد (فيديو كامل)</span></a>
+  <button class="drs-btn drs-alt" id="drs-free" type="button">👀 <span class="L-en">Try it now for free (videos carry a watermark)</span><span class="L-ar">جرّب دلوقتي ببلاش (الفيديو عليه علامة مائية)</span></button>
   <div class="drs-or"><span class="L-en">Have an activation code?</span><span class="L-ar">عندك كود تفعيل؟</span></div>
   <textarea id="drs-code" placeholder="Paste the code here · الصق الكود هنا" aria-label="Activation code" spellcheck="false" autocomplete="off"></textarea>
   <button class="drs-btn drs-alt" id="drs-go" type="button"><span class="L-en">Activate</span><span class="L-ar">فعّل</span></button>
@@ -129,26 +131,28 @@ async function add(code){const p=await check(code);if(!p)return{err:T("This code
   const a=load().filter(c=>c!==p.code);a.push(p.code);save(a);return{p}}
 // monthly video limit (LIMITS in build.py): counted per code and calendar month in this browser.
 // Clearing the browser data also clears the device number, so the code stops working too.
-let ACTIVE=null;const month=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+let ACTIVE=null,PREVIEW=false;const TRIAL_VIDEOS=1;const month=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const nextMonth=()=>{const d=now();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long'})};
 const ukey=()=>'drs-use-'+ACTIVE.i+'-'+month();
 // the count is kept twice (localStorage and a cookie) and the higher one wins, so deleting one copy does not reset it
 const ck=k=>{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=(\\d+)'));return m?+m[1]:0};
 const used=()=>Math.max(+(localStorage.getItem(ukey())||0)||0,ck(ukey()));
 const setUsed=n=>{localStorage.setItem(ukey(),String(n));document.cookie=ukey()+'='+n+';path=/;max-age='+(45*864e2)+';SameSite=Strict'+(location.protocol==='https:'?';Secure':'')};
-function quota(){if(!TOOL||!LIMITS[TOOL]||!ACTIVE)return null;const u=used(),max=LIMITS[TOOL];return{used:u,max,left:Math.max(0,max-u),reset:nextMonth()}}
-function useOne(){const q=quota();if(!q)return null;setUsed(q.used+1);ev('video_made',{code_id:ACTIVE.i,used:q.used+1});const r=quota();document.dispatchEvent(new CustomEvent('drs-quota',{detail:r}));return r}
-const ok=()=>!TOOL||!!ACTIVE;
-Object.defineProperty(window,'DRS',{value:Object.freeze({valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA,device:DEV,prices:PRICES,limits:LIMITS,egp,quota,useOne,ok}),writable:false,configurable:false});
+function quota(){if(!TOOL||!ACTIVE)return null;const max=ACTIVE.p==='trial'?TRIAL_VIDEOS:LIMITS[TOOL];if(!max)return null;const u=used();return{used:u,max,left:Math.max(0,max-u),reset:nextMonth(),trial:ACTIVE.p==='trial'}}
+function useOne(){const q=quota();if(!q)return null;setUsed(q.used+1);if(ACTIVE.p==='trial'&&$('drs-badge'))badge(ACTIVE);ev('video_made',{code_id:ACTIVE.i,used:q.used+1});const r=quota();document.dispatchEvent(new CustomEvent('drs-quota',{detail:r}));return r}
+const ok=()=>!TOOL||!!ACTIVE||PREVIEW;
+// free preview: the tool works, but every frame carries a big watermark (trialMark in theme.js) and videos export at 720p
+const free=()=>!!TOOL&&!ACTIVE&&PREVIEW;
+Object.defineProperty(window,'DRS',{value:Object.freeze({valid,forTool,check,tool:TOOL,names:NAMES,fmt,today,wa:WA,device:DEV,prices:PRICES,limits:LIMITS,egp,quota,useOne,ok,free}),writable:false,configurable:false});
 if(TOOL){
   const click=HTMLAnchorElement.prototype.click;
-  Object.defineProperty(HTMLAnchorElement.prototype,'click',{value:function(){if(this.hasAttribute('download')&&!ACTIVE){html.classList.add('drs-locked');return}return click.call(this)},writable:false,configurable:false});
-  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&!ACTIVE){e.preventDefault();html.classList.add('drs-locked')}},true);
-  document.addEventListener('contextmenu',e=>{if(!ACTIVE&&e.target.closest&&e.target.closest('video,canvas'))e.preventDefault()},true);
-  setInterval(()=>{if(ACTIVE)return;if(!html.classList.contains('drs-locked'))html.classList.add('drs-locked');if(!document.getElementById('drs-gate'))location.reload()},1500);
+  Object.defineProperty(HTMLAnchorElement.prototype,'click',{value:function(){if(this.hasAttribute('download')&&!ACTIVE&&!PREVIEW){html.classList.add('drs-locked');return}return click.call(this)},writable:false,configurable:false});
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&!ACTIVE&&!PREVIEW){e.preventDefault();html.classList.add('drs-locked')}},true);
+  document.addEventListener('contextmenu',e=>{if(!ACTIVE&&!PREVIEW&&e.target.closest&&e.target.closest('video,canvas'))e.preventDefault()},true);
+  setInterval(()=>{if(ACTIVE||PREVIEW)return;if(!html.classList.contains('drs-locked'))html.classList.add('drs-locked');if(!document.getElementById('drs-gate'))location.reload()},1500);
 }
 function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep';document.body.appendChild(b)}
-  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);b.textContent=T('✓ Active for Dr. '+p.n+' · until '+fmt(p.e),'✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e));b.classList.toggle('warn',left<=5);b.title=T('Code: ','الكود: ')+p.i;
+  const left=Math.round((new Date(p.e)-new Date(today()))/864e5);const q=p.p==='trial'?quota():null;b.textContent=q?T('🎁 Free trial · '+q.left+' video left · until '+fmt(p.e),'🎁 تجربة مجانية · باقي '+q.left+' فيديو · لحد '+fmt(p.e)):T('✓ Active for Dr. '+p.n+' · until '+fmt(p.e),'✓ مفعّلة لـ Dr. '+p.n+' · لحد '+fmt(p.e));b.classList.toggle('warn',left<=5);b.title=T('Code: ','الكود: ')+p.i;
   b.onclick=()=>b.remove()}
 async function run(){
   // a code in the link (#k=…) activates on any page, then the fragment is cleared
@@ -165,7 +169,15 @@ async function run(){
   if(DEVCHANGED){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T("Your device number changed because this device doesn't match the one the code was made for. If this is your device, send the new number on WhatsApp and we'll move your plan.",'رقم جهازك اتغيّر، لأن بيانات الجهاز مش زي اللي اتسجّل عليها الكود. لو ده جهازك فعلاً ابعت الرقم الجديد على واتساب وهننقل الاشتراك.');ev('device_changed',{})}
   if(off){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=OFFMSG}
   if(CANCELLED&&CANCELLED.t.includes(TOOL)){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=CANCELMSG}
-  const expired=!off&&L.find(q=>q.t.includes(TOOL));if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T('Your plan for this tool ended on '+fmt(expired.e)+'. Renew it on WhatsApp.','اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.')}
+  const expired=!off&&L.find(q=>q.t.includes(TOOL)&&q.p!=='trial');if(expired){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T('Your plan for this tool ended on '+fmt(expired.e)+'. Renew it on WhatsApp.','اشتراكك في الأداة دي خلص يوم '+fmt(expired.e)+'. جدّده من واتساب.')}
+  // free preview (this visit only) and the 3-day trial request (once per device: hidden once this device has had a trial code)
+  $('drs-free').onclick=()=>{PREVIEW=true;html.classList.remove('drs-locked');ev('preview_start',{});
+    let b=$('drs-badge');if(!b){b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';document.body.appendChild(b)}
+    b.textContent=T('👀 Free preview · videos carry a watermark · tap to subscribe','👀 تجربة ببلاش · الفيديو عليه علامة مائية · دوس للاشتراك');b.onclick=()=>{PREVIEW=false;html.classList.add('drs-locked');b.remove()};
+    document.dispatchEvent(new CustomEvent('drs-quota',{detail:null}));document.dispatchEvent(new CustomEvent('drs-theme'))};
+  const hadTrial=L.some(q=>q.p==='trial');
+  if(hadTrial&&!p){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T('Your free trial has ended. Subscribe to keep making clean videos.','التجربة المجانية خلصت. اشترك علشان تكمل تعمل فيديوهات من غير علامة مائية.')}
+  if(WA&&!hadTrial){const tr=$('drs-trial');tr.hidden=false;tr.href='https://wa.me/'+WA+'?text='+encodeURIComponent('عاوز تجربة مجانية ليوم واحد لـ '+ar+' ('+en+')\nI want a free 1-day trial\nرقم جهازي / Device: '+DEV);tr.addEventListener('click',()=>ev('trial_click',{}))}
   const buy=$('drs-buy');let plan='y',scope='one';
   $('drs-one').textContent=T(en+' only',ar+' بس');$('drs-all').textContent=T('All 6 tools','كل الأدوات الـ 6');
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
@@ -603,6 +615,17 @@ function mountThemePicker(){const el=document.getElementById('themePick');if(!el
   opt('الوضوح','op',[[1,'واضح'],[.85,'عادي'],[.55,'خفيف']]);
   setTheme(TH.id,true);setFrame(TH.frame,true)}
 if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',mountThemePicker):setTimeout(mountThemePicker);
+
+/* free preview on the public site (window.DRS.free()): a big tiled watermark over the whole frame, drawn inside render
+   (build.py's wrapper) so it is in the preview and in every exported frame; cropping cannot remove it */
+function trialMark(){if(!(window.DRS&&DRS.free&&DRS.free())||typeof cv==='undefined')return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,u=Math.min(W,H)/1080;
+  c.save();c.setLineDash([]);c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=8*u;c.textAlign='center';c.textBaseline='middle';c.direction='ltr';
+  c.translate(W/2,H/2);c.rotate(-Math.PI/7);c.font=`800 ${46*u}px Inter, sans-serif`;c.fillStyle='rgba(255,255,255,.26)';
+  const R=Math.hypot(W,H)/2,step=230*u,txt='FREE PREVIEW  ·  DENTAL MOTION GRAPHICS  ·  ';
+  for(let y=-R,i=0;y<=R;y+=step,i++)c.fillText(txt+txt+txt,(i%2)*200*u,y);
+  c.rotate(Math.PI/7);c.fillStyle='rgba(0,0,0,.55)';c.shadowBlur=0;c.fillRect(-W/2,-70*u,W,140*u);
+  c.fillStyle='#fff';c.font=`800 ${50*u}px Inter, sans-serif`;c.fillText('Made with Dental Motion Graphics',0,-18*u);
+  c.font=`600 ${30*u}px Inter, sans-serif`;c.fillStyle='#f1dc9c';c.fillText('Free preview · subscribe for clean videos',0,32*u);c.restore()}
 
 const {autoDetect}=(()=>{const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,u)=>a+(b-a)*u;
@@ -1097,7 +1120,7 @@ const LAY={
 function render(){const[w,h]=FORMATS[D.fmt]||FORMATS.p;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;D.hit=[];const P=PAL();bgFill(c,P,w,h);(LAY[D.tpl]||LAY.endo)(c,P,w,h)}
 
-{const _r=render;render=function(){const o=_r.apply(this,arguments);themeOverlay();wmOverlay();return o}}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);themeOverlay();wmOverlay();trialMark();return o}}
 /* Simple / Professional mode, shared by every tool (Dr. Abdullah, 11 Dec 2026).
    Simple = the quick path with few settings. Professional = every option. Anything with class "pro" shows only in Professional.
    The choice is saved in localStorage (drs-mode) for all tools; a change fires the 'drs-mode' event. The switch mounts in
@@ -1227,6 +1250,7 @@ $('#ringR').oninput=e=>{D.ring.r=+e.target.value;$('#ringR_o').textContent=Math.
 let dl=null;(async()=>{try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}})();
 function say(t,err){const m=$('#saveMsg');m.hidden=!t;m.textContent=t||'';m.className='msg'+(err?' err':'')}
 $('#save').onclick=async()=>{if(window.DRS&&DRS.ok&&!DRS.ok()){say('الأداة دي للمشتركين بس.',true);return}
+  const dq=window.DRS&&DRS.quota?DRS.quota():null;if(dq&&!dq.left){say('خلص بوست التجربة المجانية. اشترك علشان تكمل · Free trial used: subscribe to continue.',true);return}if(dq)DRS.useOne();
   await fontsReady;draw();const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.93));if(!blob){say('مقدرتش أعمل الصورة.',true);return}
   const fn='case_'+D.tpl+'_'+D.fmt+'.jpg';
   if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();say('اتحفظت. لو التحميل ما بدأش على الموبايل، اضغط على الصورة ضغطة طويلة واختار حفظ.')}catch(e){say('مقدرتش أحفظ الصورة هنا.',true)}return}
