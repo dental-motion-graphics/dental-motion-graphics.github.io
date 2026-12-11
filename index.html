@@ -68,14 +68,14 @@ html.drs-locked #drs-gate{display:block}
 </div></div>
 <script>
 (()=>{
-const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 4};
+const TOOL='',WA='201553173351',PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkVaH6xW3rqRJyQ3TrblCMrXYIosBwtDdii56NjN4PqSvV0JCRwy8frx7AExbRtfFeBVFST7lnVxpDpdHizC3jQ==',KEY='drs-codes',PRICES={"smile": [100, 1000], "endo": [400, 4000], "cavity": [100, 1000], "scaling": [100, 1000], "whitening": [100, 1000], "ortho": [100, 1000], "implant": [100, 1000], "docs": [100, 1000], "all": [800, 6000]},LIMITS={"endo": 4};
 // analytics events (only when build.py GA_ID is set: then gtag exists); no names, no photos
 const ev=(name,o)=>{try{window.gtag&&gtag('event',name,{tool:TOOL||'home',device:DEV,...o})}catch(e){}};
 const LANG=(()=>{try{return localStorage.getItem('drs-lang')==='ar'?'ar':'en'}catch(e){return'en'}})(),T=(e,a)=>LANG==='ar'?a:e;
 const egp=n=>LANG==='ar'?n.toLocaleString('ar-EG')+' ج':'EGP '+n.toLocaleString('en-US');
 document.addEventListener('drs-lang',()=>{if(html.classList.contains('drs-locked'))location.reload()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#drs-gate [data-l]');if(!b)return;try{localStorage.setItem('drs-lang',b.dataset.l)}catch(x){}location.reload()});
-const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد'],docs:['Case Documentation','توثيق الحالات']};
+const NAMES={smile:['Smile Design Studio','تصميم الابتسامة'],endo:['Endo Reel Studio','ريل العصب'],cavity:['Cavity Reel Studio','ريل الحشو'],scaling:['Scaling Reel Studio','ريل الجير'],whitening:['Whitening Reel Studio','التبييض وقبل وبعد'],docs:['Case Documentation','توثيق الحالات'],ortho:['Ortho Progress Studio','ريل التقويم'],implant:['Implant Reel Studio','ريل الزراعة']};
 const html=document.documentElement;if(TOOL)html.classList.add('drs-locked');
 if(window.top!==window.self){html.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}
 // this device's id (random, made once, kept for every page of the site); a code works only on the device it names.
@@ -179,11 +179,11 @@ async function run(){
   if(hadTrial&&!p){$('drs-msg').className='drs-msg drs-bad';$('drs-msg').textContent=T('Your free trial has ended. Subscribe to keep making clean videos.','التجربة المجانية خلصت. اشترك علشان تكمل تعمل فيديوهات من غير علامة مائية.')}
   if(WA&&!hadTrial){const tr=$('drs-trial');tr.hidden=false;tr.href='https://wa.me/'+WA+'?text='+encodeURIComponent('عاوز تجربة مجانية ليوم واحد لـ '+ar+' ('+en+')\nI want a free 1-day trial\nرقم جهازي / Device: '+DEV);tr.addEventListener('click',()=>ev('trial_click',{}))}
   const buy=$('drs-buy');let plan='y',scope='one';
-  $('drs-one').textContent=T(en+' only',ar+' بس');$('drs-all').textContent=T('All 6 tools','كل الأدوات الـ 6');
+  $('drs-one').textContent=T(en+' only',ar+' بس');$('drs-all').textContent=T('All '+Object.keys(NAMES).length+' tools','كل الأدوات الـ '+Object.keys(NAMES).length);
   const upd=()=>{document.querySelectorAll('#drs-gate .drs-plan').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===plan)));
     document.querySelectorAll('#drs-gate .drs-scope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
     const pr=PRICES[scope==='all'?'all':TOOL];$('drs-pm').innerHTML='<b>'+egp(pr[0])+'</b> / '+T('month','شهر');$('drs-py').innerHTML='<b>'+egp(pr[1])+'</b> / '+T('year','سنة');$('drs-save').textContent=T('Save ','وفّر ')+egp(pr[0]*12-pr[1]);
-    const what=scope==='all'?'كل الأدوات الـ 6 (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
+    const what=scope==='all'?'كل الأدوات الـ '+Object.keys(NAMES).length+' (Dental Motion Graphics)':ar+' ('+en+')',per=plan==='m'?['شهري',egp(pr[0])]:['سنوي',egp(pr[1])];
     const lim=scope==='one'&&LIMITS[TOOL]?' · '+LIMITS[TOOL]+' فيديو في الشهر':'';
     const txt=(expired?'عاوز أجدد اشتراك ':'عاوز أشترك في ')+what+lim+'\nالمدة: '+per[0]+' ('+per[1]+')\nرقم جهازي: '+DEV;
     if(WA){buy.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);buy.textContent=T((expired?'Renew ':'Subscribe ')+(plan==='m'?'monthly':'yearly')+' for '+per[1]+' on WhatsApp',(expired?'جدّد ':'اشترك ')+per[0]+' بـ '+per[1]+' على واتساب')}
@@ -246,6 +246,8 @@ html.theme-light body:has(.hero) .dsnav{--nb:#fbf9f5;--nl:#e3dccf;--ni:#15191d;-
     <a href="cavity-reel-studio.html" ><span class="L-en">Fillings &amp; Crowns</span><span class="L-ar">الحشو والتركيبات</span></a>
     <a href="scaling-reel-studio.html" ><span class="L-en">Scaling</span><span class="L-ar">الجير</span></a>
     <a href="whitening-reel-studio.html" ><span class="L-en">Whitening</span><span class="L-ar">التبييض</span></a>
+    <a href="ortho-reel-studio.html" ><span class="L-en">Ortho</span><span class="L-ar">التقويم</span></a>
+    <a href="implant-reel-studio.html" ><span class="L-en">Implants</span><span class="L-ar">الزراعة</span></a>
     <a href="case-doc-studio.html" ><span class="L-en">Case Posts</span><span class="L-ar">التوثيق</span></a>
   </div>
   <div class="ctl">
@@ -471,7 +473,7 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
       <div>
         <span class="kicker"><i></i><span class="L-en">For dentists · works in your browser</span><span class="L-ar">لأي دكتور أسنان · شغال من المتصفح</span></span>
         <h1><span class="L-en">Case photos in.<br><em>A ready-to-post reel</em> out.</span><span class="L-ar">صور الحالة تدخل،<br><em>وريل جاهز للنشر</em> يطلع</span></h1>
-        <p class="sub"><span class="L-en">Six tools for every kind of case. Each one analyses your photos and radiographs, aligns them, and makes a 1080×1920 video with the instruments animated over your real case.</span><span class="L-ar">ست أدوات لكل نوع حالة. كل أداة بتحلل صورك وأشعتك، وتظبطها على بعض، وتطلّع فيديو 1080×1920 فيه الأدوات متحركة فوق حالتك الحقيقية.</span></p>
+        <p class="sub"><span class="L-en">Eight tools for every kind of case. Each one analyses your photos and radiographs, aligns them, and makes a 1080×1920 video with the instruments animated over your real case.</span><span class="L-ar">8 أدوات لكل نوع حالة. كل أداة بتحلل صورك وأشعتك، وتظبطها على بعض، وتطلّع فيديو 1080×1920 فيه الأدوات متحركة فوق حالتك الحقيقية.</span></p>
         <div class="cta"><a class="btn pri" href="#tools"><span class="L-en">Explore the tools</span><span class="L-ar">اختار الأداة</span> →</a><a class="btn" href="#demo"><span class="L-en">Try the slider</span><span class="L-ar">جرّب السلايدر</span></a></div>
         <div class="trust"><span><span class="L-en">Photos never leave your device</span><span class="L-ar">الصور مبتطلعش من جهازك</span></span><span><span class="L-en">Mobile & desktop</span><span class="L-ar">موبايل وكمبيوتر</span></span><span><span class="L-en">Support always on</span><span class="L-ar">الدعم متاح علطول</span></span><span><span class="L-en">Free to try</span><span class="L-ar">تجربة ببلاش</span></span></div>
       </div>
@@ -515,10 +517,10 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
       </div>
     </div>
     <div class="marq" aria-hidden="true"><div class="track" id="marq">
-      <span>Endodontics</span><span>Fillings · Class I–VI</span><span>Crowns</span><span>Veneers</span><span>Inlays &amp; Onlays</span><span>Bridges</span><span>Smile Design</span><span>Whitening</span><span>Scaling</span><span>Before &amp; After</span><span>Case Posts</span>
+      <span>Endodontics</span><span>Fillings · Class I–VI</span><span>Crowns</span><span>Veneers</span><span>Inlays &amp; Onlays</span><span>Bridges</span><span>Orthodontics</span><span>Implants</span><span>Smile Design</span><span>Whitening</span><span>Scaling</span><span>Before &amp; After</span><span>Case Posts</span>
     </div></div>
     <div class="w stats">
-      <div class="rv"><b data-count="6">6</b><span class="L-en">tools</span><span class="L-ar">أدوات</span></div>
+      <div class="rv"><b data-count="8">8</b><span class="L-en">tools</span><span class="L-ar">أدوات</span></div>
       <div class="rv"><b data-count="15">15</b><span class="L-en">colour themes + your clinic colour</span><span class="L-ar">لون + لون عيادتك</span></div>
       <div class="rv"><b>1080×1920</b><span class="L-en">MP4, ready to post</span><span class="L-ar">فيديو MP4 جاهز</span></div>
       <div class="rv"><b data-count="0">0</b><span class="L-en">photos uploaded anywhere</span><span class="L-ar">صور بتترفع في أي حتة</span></div>
@@ -556,6 +558,8 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
       <button data-f="endo" aria-pressed="false">Endo</button>
       <button data-f="resto" aria-pressed="false"><span class="L-en">Restorative &amp; Prostho</span><span class="L-ar">حشو وتركيبات</span></button>
       <button data-f="cosm" aria-pressed="false"><span class="L-en">Cosmetic</span><span class="L-ar">تجميل</span></button>
+      <button data-f="ortho" aria-pressed="false"><span class="L-en">Ortho</span><span class="L-ar">تقويم</span></button>
+      <button data-f="implant" aria-pressed="false"><span class="L-en">Implants</span><span class="L-ar">زراعة</span></button>
       <button data-f="perio" aria-pressed="false">Perio</button>
       <button data-f="docs" aria-pressed="false"><span class="L-en">Case posts</span><span class="L-ar">توثيق</span></button>
     </div>
@@ -584,6 +588,16 @@ footer i{font:italic 600 18px "Cormorant Garamond",serif;color:var(--gold2)}
         <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g><rect x="18" y="24" width="14" height="24" rx="4" fill="#d6b881"/><rect x="36" y="24" width="14" height="24" rx="4" fill="#dcc497"/><rect x="54" y="24" width="14" height="24" rx="4" fill="#e1cda5"/><rect x="72" y="24" width="14" height="24" rx="4" fill="#e7d9ba"/><rect x="90" y="24" width="14" height="24" rx="4" fill="#eae2ce"/><rect x="108" y="24" width="14" height="24" rx="4" fill="#f2eee3"/><rect x="126" y="24" width="14" height="24" rx="4" fill="#f7f5ef"/></g><rect x="122" y="18" width="22" height="36" rx="6" fill="none" stroke="#5fd3df" stroke-width="3"/><path d="M24 74 H136" stroke="#bff6fb" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><path d="M80 66 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z" fill="#fff"/></svg></div>
         <div class="body"><span class="en">Whitening Reel Studio</span><h3><span class="L-en">Whitening and before/after</span><span class="L-ar">التبييض وقبل وبعد</span></h3><p><span class="L-en">Crops to the smile, finds the teeth, estimates the shade and animates gel, light and shade guide. Has a before/after mode for any treatment.</span><span class="L-ar">بيقص الصورة على الابتسامة لوحده، ويلاقي الأسنان، ويقدّر اللون، ويحرك الجل والضوء ودليل الألوان. وفيه وضع قبل وبعد لأي علاج.</span></p>
           <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">A before photo (+ after if you have it)</span><span class="L-ar">صورة قبل، وصورة بعد لو موجودة</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">Whitening or before/after reel</span><span class="L-ar">ريل تبييض أو قبل وبعد</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="ortho" href="ortho-reel-studio.html" style="--acc:#8fd3ff">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><g fill="#f3ede0"><rect x="30" y="30" width="18" height="34" rx="6" transform="rotate(-10 39 47)"/><rect x="51" y="27" width="20" height="38" rx="7" transform="rotate(6 61 46)"/><rect x="74" y="26" width="22" height="40" rx="7"/><rect x="99" y="27" width="20" height="38" rx="7" transform="rotate(-6 109 46)"/><rect x="122" y="30" width="18" height="34" rx="6" transform="rotate(10 131 47)"/></g><path d="M30 46 Q85 40 140 46" stroke="#c9d1d8" stroke-width="2.5" fill="none"/><path d="M20 94 H140" stroke="#29323a" stroke-width="5" stroke-linecap="round"/><path d="M20 94 H104" stroke="#8fd3ff" stroke-width="5" stroke-linecap="round"/><g fill="#8fd3ff"><circle cx="20" cy="94" r="5"/><circle cx="62" cy="94" r="5"/><circle cx="104" cy="94" r="7"/></g></svg></div>
+        <div class="body"><span class="en">Ortho Progress Studio <span class="new">NEW</span></span><h3><span class="L-en">Ortho progress reel</span><span class="L-ar">ريل التقويم شهر بشهر</span></h3><p><span class="L-en">Upload the case month by month: every photo is aligned to the first, then a reel with a month counter, timeline, aligner count, time-lapse and before/after.</span><span class="L-ar">ارفع صور الحالة شهر بشهر: كل صورة بتتظبط على أول صورة، وريل فيه عدّاد شهور وخط زمني وعدد الـ aligners وتايم لابس وقبل وبعد.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">2–12 photos, start to finish</span><span class="L-ar">من 2 لـ 12 صورة بالترتيب</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">Progress reel + before/after</span><span class="L-ar">ريل التقدّم وقبل وبعد</span></dd></dl></div>
+        <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
+      <a class="tool rv" data-cat="implant" href="implant-reel-studio.html" style="--acc:#e7c66f">
+        <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M20 70 Q80 54 140 70 L140 110 L20 110Z" fill="#cdb995"/><path d="M20 68 Q80 40 140 68 Q80 56 20 68Z" fill="#d97a85"/><defs><linearGradient id="tiC" x1="0" x2="1"><stop offset="0" stop-color="#5f6871"/><stop offset=".45" stop-color="#f4f7fa"/><stop offset="1" stop-color="#4b535b"/></linearGradient></defs><path d="M71 60 h18 l-2 34 q-7 12 -14 0z" fill="url(#tiC)"/><g stroke="#3a424a" stroke-width="1.3"><path d="M72 66 l16 3M72 73 l16 3M72 80 l16 3M73 87 l14 3"/></g><path d="M74 42 h12 l3 18 h-18z" fill="#e7c66f"/><path d="M58 26 q-3 -14 9 -12 q6 -5 13 -1 q7 -4 13 1 q12 -2 9 12 q-2 12 -9 16 h-26 q-7 -4 -9 -16z" fill="#fff"/></svg></div>
+        <div class="body"><span class="en">Implant Reel Studio <span class="new">NEW</span></span><h3><span class="L-en">Implant reel</span><span class="L-ar">ريل الزراعة</span></h3><p><span class="L-en">From the radiographs: finds the implant by itself, then planning with size callouts, drilling, placement, healing, abutment and crown.</span><span class="L-ar">من الأشعة: بيلاقي الزرعة لوحده، وبعدها التخطيط بالمقاسات، والدريل، والزرعة، والالتئام، والدعامة والتركيبة.</span></p>
+          <dl><dt><span class="L-en">In</span><span class="L-ar">بيدخل</span></dt><dd><span class="L-en">Pre-op X-ray (+ post-op, final, photos)</span><span class="L-ar">أشعة قبل (+ بعد ونهائية وصور)</span></dd><dt><span class="L-en">Out</span><span class="L-ar">بيطلع</span></dt><dd><span class="L-en">The implant story as a reel</span><span class="L-ar">قصة الزرعة كلها في ريل</span></dd></dl></div>
         <div class="go"><span class="L-en">Open the tool →</span><span class="L-ar">افتح الأداة ←</span></div></a>
       <a class="tool rv" data-cat="docs endo resto" href="case-doc-studio.html" style="--acc:#f1dc9c">
         <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="34" y="6" width="92" height="98" rx="8" fill="#14191f" stroke="#2c353e"/><rect x="42" y="30" width="22" height="46" rx="3" fill="#59626b"/><rect x="69" y="30" width="22" height="46" rx="3" fill="#6b747d"/><rect x="96" y="30" width="22" height="46" rx="3" fill="#7d868f"/><rect x="42" y="14" width="40" height="5" rx="2" fill="#d9b45a"/><path d="M53 86 H107" stroke="#d9b45a" stroke-width="2"/><circle cx="53" cy="86" r="5" fill="#d9b45a"/><circle cx="80" cy="86" r="5" fill="#d9b45a"/><circle cx="107" cy="86" r="5" fill="#d9b45a"/></svg></div>
@@ -748,12 +762,12 @@ if(!reduce&&matchMedia('(hover:hover)').matches)$$('.tool').forEach(t=>{t.addEve
 /* public site: lock / unlock badges on the tool cards and the subscription section (only when the lock script is on the page) */
 let LIC=null;
 function drawPlans(){if(!LIC)return;const D=window.DRS,L=LIC,en=document.documentElement.classList.contains('lang-ar')?false:true;document.getElementById('plans').hidden=false;
-  const ids={'smile-design-studio.html':'smile','endo-reel-studio.html':'endo','cavity-reel-studio.html':'cavity','scaling-reel-studio.html':'scaling','whitening-reel-studio.html':'whitening','case-doc-studio.html':'docs'};
+  const ids={'smile-design-studio.html':'smile','endo-reel-studio.html':'endo','cavity-reel-studio.html':'cavity','scaling-reel-studio.html':'scaling','whitening-reel-studio.html':'whitening','ortho-reel-studio.html':'ortho','implant-reel-studio.html':'implant','case-doc-studio.html':'docs'};
   const money=n=>en?'EGP '+n.toLocaleString('en-US'):D.egp(n),date=e=>en?new Date(e+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):D.fmt(e);
   let on=0;document.querySelectorAll('a.tool').forEach(a=>{const id=ids[a.getAttribute('href')];if(!id)return;const p=D.forTool(L,id),go=a.querySelector('.go');
     if(p){on++;go.textContent=en?'✓ Active until '+date(p.e)+' · Open →':'✓ مفعّلة لحد '+D.fmt(p.e)+' · افتح ←'}else go.textContent=en?'🔒 Subscribers · Open →':'🔒 للمشتركين · افتح ←'});
-  const PN={smile:['Smile Design','تصميم الابتسامة'],endo:['Endo reel','ريل العصب'],cavity:['Fillings & crowns','ريل الحشو والتركيبات'],scaling:['Scaling reel','ريل الجير'],whitening:['Whitening & before/after','التبييض وقبل وبعد'],docs:['Case posts','توثيق الحالات'],all:['All 6 tools','كل الأدوات الـ 6']};
-  document.getElementById('priceList').innerHTML=['all','endo','smile','cavity','scaling','whitening','docs'].map(k=>{const p=D.prices[k];
+  const PN={smile:['Smile Design','تصميم الابتسامة'],endo:['Endo reel','ريل العصب'],cavity:['Fillings & crowns','ريل الحشو والتركيبات'],scaling:['Scaling reel','ريل الجير'],whitening:['Whitening & before/after','التبييض وقبل وبعد'],ortho:['Ortho progress','ريل التقويم'],implant:['Implant reel','ريل الزراعة'],docs:['Case posts','توثيق الحالات'],all:['All 8 tools','كل الأدوات الـ 8']};
+  document.getElementById('priceList').innerHTML=['all','endo','implant','ortho','smile','cavity','scaling','whitening','docs'].map(k=>{const p=D.prices[k];
     return `<div class="price${k==='all'?' all':''}"><b style="font-size:17px">${PN[k][en?0:1]}</b>${k==='all'?` <span style="color:var(--gold);font-size:13px;font-weight:700">${en?'BEST VALUE':'الأوفر'}</span>`:''}<div style="margin-top:4px;color:var(--mute)"><b style="font-size:22px;color:var(--gold2)">${money(p[0])}</b> / ${en?'month':'شهر'} · <b style="font-size:16px;color:var(--ink)">${money(p[1])}</b> / ${en?'year':'سنة'}</div>${D.limits&&D.limits[k]?`<div style="margin-top:4px;font-size:13px;color:var(--teal)">${en?'Up to '+D.limits[k]+' videos a month':'لحد '+D.limits[k].toLocaleString('ar-EG')+' فيديوهات في الشهر'}</div>`:''}</div>`}).join('');
   const b=document.getElementById('buyWa');if(D.wa){b.hidden=false;b.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent((en?'I want to subscribe to Dental Motion Graphics tools\nMy device number: ':'عاوز أشترك في أدوات Dental Motion Graphics\nرقم جهازي: ')+D.device)}
   const me=L.find(p=>p.e>=D.today());document.getElementById('myPlan').textContent=(me?((en?'Active for Dr. ':'مفعّل لـ Dr. ')+me.n+(en?' in '+on+' tools · ':' في '+on+' أداة · ')):'')+(en?'Your device number: ':'رقم جهازك: ')+D.device}
