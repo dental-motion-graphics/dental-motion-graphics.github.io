@@ -785,6 +785,35 @@ function segmentCavity(refImg,prepW,valid,nextW){
     for(let i=0;i<w*h;i++)if(mask[i]&&L2[i]!==big)mask[i]=0}
   return finalizeCavity(mask,w,h,k)}
 
+/* ---- region of an indirect restoration (crown, veneers, bridge, onlay): where the aligned photos change from one stage to the next.
+   imgs[0] is the reference; every photo is colour-normalised onto the one before it, so a lighting change is not taken for a restoration.
+   valids: white where a warped photo really covers the frame (null for the reference). Returns the same shape as segmentCavity, or null. */
+function changeRegion(refImg,imgs,valids){if(!imgs||imgs.length<2)return null;
+  const T=toCanvas(refImg,420),w=T.w,h=T.h,k=T.s,N=w*h,rd=(src,b)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(b)x.filter=`blur(${b}px)`;x.drawImage(src,0,0,w,h);return x.getImageData(0,0,w,h).data};
+  const D=imgs.map(im=>rd(im,1.5)),V=valids.map(v=>v?rd(v,0):null),TM=imgs.map(im=>toothMap(rd(im,0),w,h));
+  const ok=new Uint8Array(N).fill(1);V.forEach(v=>{if(v)for(let i=0;i<N;i++)if(v[i*4]<200)ok[i]=0});
+  const bd=Math.round(Math.min(w,h)*.04);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<bd||y<bd||x>=w-bd||y>=h-bd)ok[y*w+x]=0;
+  const tm=new Float32Array(N);TM.forEach(m=>{for(let i=0;i<N;i++)tm[i]=Math.max(tm[i],m[i])});const tb=blurMap(tm,w,h,w/40);
+  const diff=new Float32Array(N),pair=(A,B,ta,tb2)=>{const st=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];let n=0;
+      for(let i=0;i<N;i++){if(!ok[i]||ta[i]<.5||tb2[i]<.5)continue;n++;for(let c=0;c<3;c++){const a=A[i*4+c],b=B[i*4+c];st[c][0]+=a;st[c][1]+=a*a;st[c][2]+=b;st[c][3]+=b*b}}
+      const f=st.map(q=>{const ma=n?q[0]/n:128,sa=n?Math.sqrt(Math.max(1,q[1]/n-ma*ma)):40,mb=n?q[2]/n:128,sb=n?Math.sqrt(Math.max(1,q[3]/n-mb*mb)):40;return[ma,sa,mb,sb]});
+      for(let i=0;i<N;i++){if(!ok[i])continue;const j=i*4,a=[A[j],A[j+1],A[j+2]],b=[0,1,2].map(c=>(B[j+c]-f[c][2])/f[c][3]*f[c][1]+f[c][0]);
+        const Ya=.299*a[0]+.587*a[1]+.114*a[2],Yb=.299*b[0]+.587*b[1]+.114*b[2],ya=(a[0]+a[1])/2-a[2],yb=(b[0]+b[1])/2-b[2];
+        diff[i]=Math.max(diff[i],Math.abs(Ya-Yb)+1.3*Math.abs(ya-yb)+.5*Math.abs((a[0]-a[1])-(b[0]-b[1])))}};
+  for(let i=1;i<D.length;i++)pair(D[i-1],D[i],TM[i-1],TM[i]);if(D.length>2)pair(D[0],D[D.length-1],TM[0],TM[D.length-1]);
+  const sc=new Float32Array(N);for(let i=0;i<N;i++)sc[i]=ok[i]?diff[i]*sstep(.15,.5,tb[i]):0;
+  const sm=blurMap(sc,w,h,w/70);let mx=0;for(const v of sm)mx=Math.max(mx,v);changeRegion.dbg={w,h,mx};if(mx<14)return null;
+  const thr=Math.max(12,mx*.33),lab=new Int32Array(N).fill(-1),comps=[];
+  for(let i=0;i<N;i++){if(sm[i]<thr||lab[i]>=0)continue;const q=[i];lab[i]=comps.length;let a=0,s=0,sx=0,sy=0;
+    while(q.length){const p=q.pop(),x=p%w,y=(p/w)|0;a++;s+=sm[p];sx+=x;sy+=y;for(const o of[p-1,p+1,p-w,p+w]){if(o<0||o>=N||lab[o]>=0||sm[o]<thr)continue;if((o===p-1&&x===0)||(o===p+1&&x===w-1))continue;lab[o]=comps.length;q.push(o)}}
+    const cx=sx/a,cy=sy/a,cen=1-.6*Math.min(1,Math.hypot(cx/w-.5,cy/h-.5)/.5);comps.push({id:comps.length,a,s,score:s*cen})}
+  const cand=comps.filter(c=>c.a>N*.002).sort((p,q)=>q.score-p.score);if(!cand.length)return null;const best=cand[0];if(best.a>N*.55)return null;
+  // the restoration plus its close neighbours (veneers on several teeth, a bridge's pontic and abutments)
+  const keep=new Set([best.id]);cand.slice(1,6).forEach(c=>{if(c.score>best.score*.35)keep.add(c.id)});
+  const m0=new Float32Array(N);for(let i=0;i<N;i++)m0[i]=keep.has(lab[i])?1:0;const mb=blurMap(m0,w,h,Math.max(2,w/90)),mask=new Uint8Array(N);for(let i=0;i<N;i++)mask[i]=mb[i]>.3?1:0;
+  {const L2=new Int32Array(N).fill(-1);let big=-1,bn=0,id=0;for(let i=0;i<N;i++){if(!mask[i]||L2[i]>=0)continue;const q=[i];L2[i]=id;let n=0;while(q.length){const p=q.pop(),x=p%w;n++;for(const o of[p-1,p+1,p-w,p+w]){if(o<0||o>=N||!mask[o]||L2[o]>=0)continue;if((o===p-1&&x===0)||(o===p+1&&x===w-1))continue;L2[o]=id;q.push(o)}}if(n>bn){bn=n;big=id}id++}
+    for(let i=0;i<N;i++)if(mask[i]&&L2[i]!==big)mask[i]=0}
+  return finalizeCavity(mask,w,h,k)}
 /* marching squares: longest closed iso-line of a scalar field (edge-keyed, so linking is exact) */
 function isoLine(F,w,h,iso){const adj=new Map(),pos=new Map(),v=(x,y)=>F[y*w+x];
   const H=(x,y)=>{const k='h'+(y*w+x);if(!pos.has(k)){const a=v(x,y),b=v(x+1,y),t=(iso-a)/((b-a)||1e-9);pos.set(k,[x+t,y])}return k};
