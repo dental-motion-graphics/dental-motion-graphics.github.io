@@ -102,7 +102,11 @@ const $=id=>document.getElementById(id);
 const unb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const today=()=>{const d=now();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let keyP=null;const key=()=>keyP||(keyP=crypto.subtle.importKey('spki',unb(PUB),{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
-async function check(code){code=(code||'').trim().replace(/\s+/g,'');const m=code.match(/^([\w-]+)\.([\w-]+)$/);if(!m)return null;
+// the code may come pasted with the link, the whole WhatsApp message, line breaks or invisible direction marks (RLM/LRM,
+// copied from an Arabic message): pull out payload ("eyJ…", base64 of '{"') + "." + the 86-character signature
+const pick=c=>{c=String(c||'').replace(/[\s\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u00ad]+/g,'');try{c=decodeURIComponent(c)}catch(e){}
+  const m=c.match(/eyJ[\w-]+\.[\w-]{86}/);return m?m[0]:c};
+async function check(code){code=pick(code);const m=code.match(/^([\w-]+)\.([\w-]+)$/);if(!m)return null;
   try{const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await key(),unb(m[2]),new TextEncoder().encode(m[1]));if(!ok)return null;
     const p=JSON.parse(new TextDecoder().decode(unb(m[1])));return p&&p.n&&Array.isArray(p.t)&&p.e?{...p,code}:null}catch(e){return null}}
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
@@ -156,7 +160,7 @@ function badge(p){let b=$('drs-badge');if(!b){b=document.createElement('div');b.
   b.onclick=()=>b.remove()}
 async function run(){
   // a code in the link (#k=…) activates on any page, then the fragment is cleared
-  let linkErr='';const h=location.hash.match(/[#&]k=([\w.-]+)/);if(h){linkErr=(await add(h[1])).err||'';history.replaceState(null,'',location.pathname+location.search)}
+  let linkErr='';const h=location.hash.match(/[#&]k=(.+)$/);if(h){linkErr=(await add(h[1])).err||'';history.replaceState(null,'',location.pathname+location.search)}
   if(linkErr&&!TOOL){const b=document.createElement('div');b.id='drs-badge';b.className='drs-keep warn';b.style.maxWidth='min(92vw,520px)';b.style.borderRadius='14px';b.textContent='⚠️ '+linkErr+T(' Your device number: ',' رقم جهازك: ')+DEV;b.onclick=()=>b.remove();document.body.appendChild(b)}
   const L=await valid();document.dispatchEvent(new CustomEvent('drs-licenses',{detail:L}));
   if(!TOOL)return;
@@ -206,7 +210,7 @@ else document.readyState==='loading'?document.addEventListener('DOMContentLoaded
 <!-- site bar: injected by build.py at the top of every page of dist/site/ and dist/web/. {{CUR}} marks the current page.
      It also owns the site language (EN default, AR one tap away: localStorage drs-lang, html.lang-en / lang-ar, event drs-lang;
      elements with [data-dir] get ltr/rtl) and the day/night theme (drs-daynight: auto | light | dark; auto = light 06:00–18:00
-     local time; html.theme-light / theme-dark, event drs-daynight). Text in both languages: <span class=L-en>…</span><span class=L-ar>…</span>. -->
+     local time; html.theme-light / theme-dark, event drs-daynight). The tool pages follow both through shared/i18n.js and ui-light.css. Text in both languages: <span class=L-en>…</span><span class=L-ar>…</span>. -->
 <script>
 (()=>{const h=document.documentElement,g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const lang=g('drs-lang')==='ar'?'ar':'en';h.classList.remove('lang-en','lang-ar');h.classList.add('lang-'+lang);
