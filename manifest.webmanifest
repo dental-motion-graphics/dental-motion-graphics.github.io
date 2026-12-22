@@ -1,0 +1,79 @@
+{
+ "name": "Dental Motion Graphics",
+ "short_name": "Dental MG",
+ "id": "/",
+ "start_url": "workspace.html?app=1",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "window-controls-overlay",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#0d0e12",
+ "theme_color": "#0d0e12",
+ "lang": "ar",
+ "dir": "auto",
+ "categories": [
+  "medical",
+  "productivity",
+  "photo"
+ ],
+ "description": "Everything a dentist needs: reels from real cases, smile design, clinic manager, lab, CBCT and more. Data stays on your device.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "My workspace · مساحتي",
+   "url": "workspace.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Clinic Manager · إدارة العيادة",
+   "url": "clinic-manager.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Endo reel · ريل العصب",
+   "url": "endo-reel-studio.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Smile Design · تصميم الابتسامة",
+   "url": "smile-design-studio.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
