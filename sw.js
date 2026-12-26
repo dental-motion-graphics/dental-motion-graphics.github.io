@@ -1,7 +1,7 @@
-// Dental Motion Graphics app (service worker), public site only. Copied to dist/web/sw.js by build.py with 20261225171826 = build time.
+// Dental Motion Graphics app (service worker), public site only. Copied to dist/web/sw.js by build.py with 20261226135220 = build time.
 // Pages: network first, the last copy when offline (so an upload reaches everyone at once). Fonts: cache first.
-// revoked.json / offer.json are never cached here: the lock must see a real fetch (OFFLINE_DAYS rule). Videos are not cached.
-const V = '20261225171826', PAGES = 'dmg-pages', FONTS = 'dmg-fonts', SKIP = /\/(revoked|offer)\.json$|\.mp4$/;
+// revoked.json / offer.json / assistant.json (answers taught in the panel) are never cached here: the lock must see a real fetch (OFFLINE_DAYS rule). Videos are not cached.
+const V = '20261226135220', PAGES = 'dmg-pages', FONTS = 'dmg-fonts', SKIP = /\/(revoked|offer|assistant)\.json$|\.mp4$/;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(PAGES).then(c => c.addAll(['./', 'workspace.html', 'manifest.webmanifest', 'icon-192.png'])).catch(() => {}));
   self.skipWaiting();
