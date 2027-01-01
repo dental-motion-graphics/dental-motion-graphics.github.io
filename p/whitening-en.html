@@ -1,0 +1,76 @@
+<!doctype html><!-- © 2026 Dental Motion Graphics. All rights reserved. Copying, reverse engineering or redistributing this code is prohibited. --><html lang=en dir=ltr><head><script data-k>(function(){var k=new TextEncoder().encode(location.hostname+"|dmg"),bad=0,Z=function(d){var o=new Uint8Array(d.length*4+4096),n=0,p=0,bb=0,bc=0,N=d.length,B=function(k){while(bc<k){if(p>=N)throw 0;bb|=d[p++]<<bc;bc+=8}var v=bb&((1<<k)-1);bb>>>=k;bc-=k;return v},G=function(k){if(n+k>o.length){if(n+k>67108864)throw 0;var t=new Uint8Array(Math.max(o.length*2,n+k));t.set(o);o=t}},H=function(l,m){var c=new Uint16Array(16),f=new Uint16Array(16),s=new Uint16Array(m),i;for(i=0;i<m;i++)c[l[i]]++;c[0]=0;for(i=1;i<16;i++)f[i]=f[i-1]+c[i-1];for(i=0;i<m;i++)if(l[i])s[f[l[i]]++]=i;return[c,s]},D=function(h){var c=0,f=0,x=0,k,q,C=h[0];for(k=1;k<16;k++){if(!bc){if(p>=N)throw 0;bb=d[p++];bc=8}c|=bb&1;bb>>>=1;bc--;q=C[k];if(c-q<f)return h[1][x+c-f];x+=q;f=(f+q)<<1;c<<=1}throw 0},LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],CO=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],last,t,i,L,T,FL,FD,a,len,s,ln,ds,j;do{last=B(1);t=B(2);if(t===0){bb=0;bc=0;if(p+4>N)throw 0;len=d[p]|d[p+1]<<8;if((d[p+2]|d[p+3]<<8)!==(~len&65535))throw 0;p+=4;if(p+len>N)throw 0;G(len);o.set(d.subarray(p,p+len),n);n+=len;p+=len;continue}if(t===1){if(!FL){a=new Uint8Array(288);for(i=0;i<288;i++)a[i]=i<144?8:i<256?9:i<280?7:8;FL=H(a,288);a=new Uint8Array(30);for(i=0;i<30;i++)a[i]=5;FD=H(a,30)}L=FL;T=FD}else if(t===2){var hl=B(5)+257,hd=B(5)+1,hc=B(4)+4,cl=new Uint8Array(19),ch,ls,y,r,v;for(i=0;i<hc;i++)cl[CO[i]]=B(3);ch=H(cl,19);ls=new Uint8Array(hl+hd);for(i=0;i<hl+hd;){y=D(ch);if(y<16)ls[i++]=y;else{if(y===16){if(!i)throw 0;v=ls[i-1];r=3+B(2)}else if(y===17){v=0;r=3+B(3)}else{v=0;r=11+B(7)}if(i+r>hl+hd)throw 0;while(r--)ls[i++]=v}}L=H(ls.subarray(0,hl),hl);T=H(ls.subarray(hl),hd)}else throw 0;for(;;){s=D(L);if(s<256){G(1);o[n++]=s}else if(s===256)break;else{s-=257;if(s>28)throw 0;ln=LB[s]+B(LE[s]);ds=D(T);if(ds>29)throw 0;j=DB[ds]+B(DE[ds]);if(j>n)throw 0;G(ln);while(ln--){o[n]=o[n-j];n++}}}}while(!last);return o.subarray(0,n)};window.__x=function(b){var c=document.currentScript;if(bad){c.remove();return}var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)^k[i%k.length]^((i*131)&255);var t="";try{t=new TextDecoder().decode(Z(u))}catch(x){}if(t.slice(0,6)!=="//dmg\n"){bad=1;c.remove();var f=function(){document.documentElement.innerHTML="<body style=\"background:#0d0e12;color:#f1dc9c;font:600 20px system-ui;display:grid;place-items:center;height:100vh;margin:0;text-align:center\"><div>This is not the official Dental Motion Graphics site.<br><br>\u062f\u064a \u0645\u0634 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0631\u0633\u0645\u064a\u0629.<br><br><a style=\"color:#d9b45a\" href=\"https://dental-motion-graphics.github.io/\">dental-motion-graphics.github.io</a></div></body>"};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();return}var e=document.createElement("script");e.text=t;c.parentNode.insertBefore(e,c.nextSibling);e.text="";e.remove();c.remove()}})()</script><script>__x("GbSjk7bTL0SAxG94f84NSkxgkchh1NqyJc76BEd6rbjMVUHsIxkeOGv1y1LfPmKet6+ypBBWlS02FSlu09kQgCsuYchcSGdeeu1E3MtZDQgalYFNVnhPUEnKholrKijiQ1RunTW1Ccilw079cl0avOl9gEMBSJHqEcTtuRBrelSxOyrjY/x7UAdvtCzASCPZyPq1Mytdqe+4+NEixGBKEQUu9RKB3yKKrGSQ/GD0dRAYM9w+oGj105+FU7TzmEiS7CU9hmpHtUjGvZY3NwAN40xq9tfgw4RLiW9KxM94apfJaykN9UBRfebnvyABtDjrN2At8Yic/bH8ovclQeB6S6zpP1PjVgLyOpBrbxY2O0kLXT/otJQckPBlkppLBN5Fi2wz2FlG7s4SwO603pwZCKvsUFApULmM0INwwK22TxsJOuzVXt7cMQeADtJjp/SwW9fXaAYIdziYfdvSOwZiDGh4pzW4LcVmBzOH0cXpHu6x82Is3plb8yup0j+ef0Thhi3DzhWXw11iNACEQFSNfoPmSS+cqNy5McmRRkskU2odA+XciRZL4Hgyh+ncTO1T5F83B7NHDsp1ylVCwNbUHc+KWKv+3i7QzC2vpCKbMpJ7gUH7erhcp1Ce7tYUttYrM6LvDHL1UbZx8rDzojQdbeXWgJ1Luz1nSD9K74g1QA6EC2o=")</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Teeth whitening, explained</title><meta http-equiv=Content-Security-Policy content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=robots content="noindex"><meta name=description content="A short, step-by-step illustrated guide from your dental clinic."><meta property=og:type content=website><meta property=og:title content="Teeth whitening, explained"><meta property=og:description content="A short, step-by-step illustrated guide from your dental clinic."><meta property=og:image content="https://dental-motion-graphics.github.io/p/whitening.jpg"><meta property=og:image:width content=1200><meta property=og:image:height content=630><meta name=twitter:card content=summary_large_image><link rel=icon href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111'/><path d='M8 5c3 0 5 2 8 2s5-2 8-2c4 0 6 4 5 9-1 4-3 6-4 11-.5 3-3 3-3.6 0L20 19c-.5-2-3.5-2-4 0l-1.4 6c-.6 3-3.1 3-3.6 0-1-5-3-7-4-11C3 9 4 5 8 5z' fill='%23d9b45a'/></svg>"><meta name=theme-color content="#0b1014"><meta name=format-detection content="telephone=no"><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link rel=preload as=script href="patient.js?55073e5d"><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap"></head><body><style>
+:root{--a:#5fd3df;--a2:#9fe7ef;--d:#062227;--bg:#0b1014;--fg:#eef3f6;--mut:#a3b0ba;--line:rgba(255,255,255,.12);--ui:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color-scheme:dark}
+html.en{--ui:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg)}
+body{font:400 17px/1.6 var(--ui);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overflow:hidden}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit}
+#app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;padding-top:env(safe-area-inset-top,0px)}
+@media(min-width:700px){#app{border-inline:1px solid var(--line)}}
+/* top: how far we are, and whose clinic this is */
+#segs{display:flex;gap:4px;padding:10px 14px 0;flex:none}
+#segs i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+#segs b{display:block;height:100%;width:100%;background:var(--a);transform:scaleX(0);transform-origin:left}
+html[dir=rtl] #segs b{transform-origin:right}
+#who{display:flex;align-items:center;gap:11px;padding:10px 14px 6px;flex:none;min-height:60px}
+#who .bg{width:42px;height:42px;flex:none;border-radius:50%;background:var(--a);color:var(--d);display:grid;place-items:center;font-weight:700;font-size:19px;line-height:1}
+#who .nm{min-width:0;flex:1;line-height:1.35}
+#who b{display:block;font-size:16.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who span{display:block;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:15px;color:var(--fg);flex:none}
+.ib:active{background:rgba(255,255,255,.1)}
+:is(.ib,.bt,a,button):focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+/* the drawing */
+#stage{position:relative;flex:1 1 0;min-height:120px;overflow:hidden;touch-action:pan-y;cursor:pointer}
+#stage canvas{position:absolute;inset:0;width:100%;height:calc(100% - 2px);display:block}
+#stage::after{content:"";position:absolute;inset:auto -2px 0;height:20%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+#stage::before{content:"";position:absolute;inset:0 -2px auto;height:12%;background:linear-gradient(var(--bg),transparent);pointer-events:none;z-index:1}
+#stage.front::after{height:5%}
+#tag{position:absolute;inset-inline:0;top:0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.66);z-index:1;pointer-events:none}
+/* the words: every step sits in the same cell, so the height never jumps */
+#txt{display:grid;flex:none;padding:8px 20px 2px;text-align:center}
+#txt>div{grid-area:1/1;visibility:hidden;opacity:0;transform:translateY(8px)}
+#txt>.on{visibility:visible;opacity:1;transform:none;transition:opacity .35s,transform .35s}
+#txt small{display:block;font-size:14px;font-weight:700;color:var(--a)}
+#txt h1,#txt h2{margin:0;font-size:clamp(23px,7vw,30px);line-height:1.3;font-weight:700;text-wrap:balance}
+#txt p{margin:3px auto 0;font-size:17.5px;line-height:1.5;color:#d5dee4;max-width:24em;text-wrap:balance}
+.note{margin:8px auto 0;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-size:16px;line-height:1.5;text-align:start;max-width:24em;white-space:pre-line;overflow-wrap:anywhere}
+.note b{display:block;font-size:13.5px;color:var(--a2)}
+#ctl{display:flex;justify-content:center;align-items:center;gap:10px;flex:none;padding:2px 14px 4px}
+#ctl .ib{min-width:56px}
+#ctl svg,.bt svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}
+html[dir=rtl] #ctl .fl{transform:scaleX(-1)}
+/* the clinic's button, always there */
+#cta{flex:none;display:flex;gap:10px;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.bt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:10px 16px;border-radius:15px;font-weight:700;font-size:17px;line-height:1.3;text-align:center;border:1px solid var(--line);background:rgba(255,255,255,.07)}
+.bt.go{flex:1;background:var(--a);border-color:var(--a);color:var(--d)}
+.bt:active{filter:brightness(.92)}
+/* after the last step */
+#end{flex:1 1 0;min-height:0;overflow:auto;padding:10px 18px 24px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+#end .hi{text-align:center;padding-top:6px}
+#end h2{margin:0;font-size:24px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+#end .hi p{margin:4px 0 0;color:var(--mut)}
+#end h3{margin:6px 0 0;font-size:18px;font-weight:700}
+#end .note{max-width:none;margin:0;width:100%}
+.qa{display:grid;gap:12px;margin:0}
+.qa div{border-inline-start:3px solid var(--a);padding-inline-start:13px}
+.qa dt{font-weight:700;color:var(--a2)}.qa dd{margin:1px 0 0;color:#d5dee4}
+.row{display:grid;gap:10px}
+.fine{margin:0;font-size:14px;line-height:1.6;color:var(--mut)}
+.fine a{color:var(--a2)}
+#warn{flex:none;margin:8px 14px 0;padding:9px 13px;border-radius:12px;background:#33260d;color:#ffe2a8;font-size:15px;line-height:1.5}
+@media(max-height:600px){body{font-size:16px}#who{min-height:52px;padding-block:6px 2px}#txt h1,#txt h2{font-size:22px}#txt p{font-size:16.5px}#cta{padding-block:5px calc(8px + env(safe-area-inset-bottom,0px))}.bt{min-height:48px}}
+@media(prefers-reduced-motion:reduce){#txt>.on{transition:none}}
+</style>
+<div id="app">
+  <div id="segs" aria-hidden="true"></div>
+  <header id="who"><div class="bg" aria-hidden="true"></div><div class="nm"><b></b><span></span></div><button type="button" class="ib" id="lang"></button></header>
+  <p id="warn" role="status" hidden></p>
+  <div id="stage"><div id="tag"></div></div>
+  <div id="txt" aria-live="polite"></div>
+  <div id="ctl"><button type="button" class="ib" id="prev"><svg class="fl" viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5 1.8-1.8L11.6 12l5.7-5.7z"/></svg></button><button type="button" class="ib" id="pp"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><button type="button" class="ib" id="nx"><svg class="fl" viewBox="0 0 24 24"><path d="m8.500 4.500 7.500 7.500-7.500 7.500-1.800-1.800L12.400 12 6.700 6.300z"/></svg></button></div>
+  <section id="end" hidden></section>
+  <div id="cta" hidden></div>
+</div>
+<script src="patient.js?55073e5d"></script></body></html>
